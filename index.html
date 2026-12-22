@@ -468,7 +468,6 @@
   body:not([data-page="me"]) #meCard { display: none; }
   body[data-page="focus"] #toolsPanel .tabs, body[data-page="learn"] #toolsPanel .tabs { display: none; }
   body[data-page="me"] #tabFocus, body[data-page="me"] #tabLearn { display: none; }
-  body[data-page="me"] #toolsTitle { display: none; }
   .pagetitle { margin: 0 0 14px; font-size: 1.35rem; }
   .bnav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20;
@@ -717,6 +716,95 @@
   .subjs { margin-top: 18px; }
   .subjs button { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; width: 100%; padding: 9px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .86rem; text-align: left; cursor: pointer; }
   .subjs .progress { grid-column: 1 / -1; margin: 0; }
+  /* ================= v43: one calm, friendly look =================
+     three kinds of button only: .btn (main), .chip (soft), .aclink (text) */
+  :root { --pri: #ffb84d; --on-pri: #2b1900; --soft: rgba(255,255,255,.1); --soft2: rgba(255,255,255,.17); }
+  body.light { --soft: rgba(21,26,46,.06); --soft2: rgba(21,26,46,.1); }
+  .card, .panel, body.light .card { border: 0; border-radius: 28px; padding: 24px 22px; background: var(--glass); box-shadow: 0 18px 50px rgba(0,0,0,.22); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); }
+  body:not(.light) { --glass: rgba(27,32,62,.8); --muted: rgba(255,255,255,.74); }
+  .card::before { display: none; }
+  .btn, body.light .btn { min-height: 50px; padding: 12px 26px !important; border-radius: 999px; background: var(--pri); color: var(--on-pri); font-size: 1rem !important; font-weight: 700; box-shadow: none; transition: transform .15s, filter .2s; }
+  .btn:hover { transform: none; filter: brightness(1.05); } .btn:active, .chip:active { transform: scale(.97); }
+  .chip, .round, body.light .chip, body.light .round, .tabs .chip { min-height: 42px; padding: 9px 16px; border: 0; background: var(--soft); color: var(--ink); font-size: .9rem; font-weight: 600; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .chip:hover, .round:not(:disabled):hover { background: var(--soft2); }
+  .chip[aria-pressed="true"], .acmain, body.light .chip[aria-pressed="true"], body.light .acmain, .musmoods button[aria-pressed="true"], body.light .musmoods button[aria-pressed="true"] { background: var(--pri) !important; color: var(--on-pri) !important; }
+  .chip:disabled { opacity: .4; cursor: default; }
+  .wide { width: 100%; margin-top: 14px; }
+  .aclink { min-height: 40px; padding: 8px 12px; font-size: .9rem; font-weight: 600; text-decoration: none; opacity: 1; color: var(--muted); }
+  .aclink:hover { color: var(--ink); }
+  .qactions .icon { font-weight: 600; }
+  /* switches: soft track, light thumb */
+  .seg, body.light .seg { padding: 4px; border: 0; background: var(--soft); }
+  .seg .chip, body.light .seg .chip { min-height: 38px; padding: 7px 16px; color: var(--muted); }
+  .seg > .seg-thumb, body.light .seg > .seg-thumb { top: 4px; bottom: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  body:not(.light) .seg > .seg-thumb { background: rgba(255,255,255,.2); box-shadow: none; }
+  .seg .chip[aria-pressed="true"], .seg .chip[aria-selected="true"], body.light .seg .chip[aria-pressed="true"], body.light .seg .chip[aria-selected="true"] { background: transparent !important; color: var(--ink) !important; }
+  #eTabs .chip[aria-selected="true"], body.light #eTabs .chip[aria-selected="true"] { background: var(--pri); color: var(--on-pri); }
+  #eTabs { flex-wrap: wrap; }
+  .facts .fact, .fact, .company, .word, body.light .fact, body.light .company, body.light .word { border: 0; background: var(--soft); box-shadow: none; }
+  input:not([type=range]):not([type=checkbox]), select, textarea { min-height: 44px; border-radius: 14px !important; border-color: transparent !important; font-size: 16px !important; }
+  input, select, textarea, body.light input, body.light select, body.light textarea { background-color: var(--soft) !important; }
+  .goal input[type=checkbox] { width: 22px; height: 22px; }
+  /* folds */
+  .fold { width: 100%; }
+  .fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: .95rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::after { content: ""; width: 7px; height: 7px; margin: 0 6px 4px 12px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .5; transition: transform .25s; }
+  .fold[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+  /* Today */
+  .content { margin-top: 18px; }
+  .city { font-size: clamp(1.9rem, 7vw, 2.4rem); letter-spacing: -.01em; }
+  .now { margin: 4px 0 0; color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .now span:not(:empty) + span:not(:empty)::before { content: " · "; }
+  .quote { margin: 26px 0 0; padding: 0; border: 0; text-align: left; }
+  .quote blockquote { font-size: clamp(1.35rem, 5.4vw, 1.7rem); line-height: 1.45; font-weight: 600; text-wrap: balance; }
+  .qactions { justify-content: flex-start; margin: 10px 0 0 -12px; } .qactions .icon { padding: 8px 12px; }
+  .company { margin-top: 20px; border-radius: 20px; }
+  .company .tip { color: var(--muted); }
+  #cityMore { margin-top: 8px; } #cityMore .geo { margin-top: 0; } .facts { grid-template-columns: 1fr 1fr; }
+  .linerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: .9rem; color: var(--muted); }
+  .linerow .pick { max-width: 60%; margin: 0; }
+  .nav { margin-top: 14px; } .nav .btn { flex: 1; max-width: 320px; } .round { width: 50px; height: 50px; padding: 0; }
+  .backrow { display: flex; justify-content: center; } .backrow .aclink { margin-top: 6px; }
+  .conv { flex-wrap: nowrap; justify-content: space-between; } .conv .chev { display: none; } .conv label, .conv b { white-space: nowrap; } .conv input { min-width: 0; padding: 5px 10px; }
+  /* Focus */
+  .tctl { gap: 14px; } .tctl .twide { min-height: 56px; font-size: 1.1rem !important; }
+  .tlinks { margin-top: -6px; } #soundBox { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .tsound { border: 0; padding-top: 6px; } .tmusic { margin-top: 14px; } .awake { margin-top: 18px; }
+  .musopts, body.light .musopts { border: 0; background: var(--soft); }
+  .musmoods button { min-height: 58px; padding: 10px 4px; }
+  #sndPick { width: 100%; } #sndPick .chip { flex: 1; padding: 6px 2px; font-size: .84rem; white-space: nowrap; }
+  /* Learn */
+  .word { padding: 28px 20px 20px; border-radius: 22px; text-align: center; }
+  .wordtop { flex-direction: column; align-items: center; gap: 6px; } .word .w { font-size: 2.1rem; }
+  .wzh { margin-top: 12px; font-size: 1.05rem; color: var(--ink); } .wex { margin-top: 8px; color: var(--muted); }
+  .word .presets { flex-direction: row-reverse; gap: 10px; margin-top: 22px !important; } .word .presets .chip { flex: 1; min-height: 50px; font-size: 1rem; }
+  #wKnow { background: var(--pri) !important; color: var(--on-pri) !important; }
+  .wprog { margin-top: 18px; font-size: .82rem; } .wprog .progress { margin-top: 8px; }
+  .quiz { margin-top: 0; } .qhead .pick { margin: 0; max-width: 62%; padding: 8px 12px; }
+  .qtext { margin: 20px 0 16px; font-size: 1.15rem; line-height: 1.5; }
+  .opts { grid-template-columns: 1fr; } .opt, body.light .opt { min-height: 52px; padding: 13px 16px; border-radius: 16px; border: 1.5px solid transparent; background: var(--soft); font-size: 1rem; }
+  .opt.right, body.light .opt.right { background: rgba(60,180,110,.24); border-color: #3cb46e; } .opt.wrong, body.light .opt.wrong { background: rgba(224,86,74,.2); border-color: #e0564a; }
+  .quiz > .presets { justify-content: center; } #qNext.btn { width: 100%; }
+  .exstart { margin-top: 10px; padding-top: 4px; } .exam .qacts .chip { flex: 1 1 40%; min-height: 48px; }
+  .exstart .qacts .chip { flex: 1; }
+  .exdots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; } .exdots button { width: 100%; height: 34px; border: 0; background: var(--soft); }
+  /* Me: one grouped list, everyday tools first */
+  body[data-page="me"] #toolsPanel { margin-top: 0; } #meCard { order: 8; padding: 0; overflow: hidden; } .melist { margin-top: -1px; }
+  .melist { gap: 0; } .melist .chip, body.light .melist .chip { min-height: 54px; padding: 12px 22px; border-radius: 0; background: transparent; font-weight: 500; font-size: 1rem; }
+  .melist .chip + .chip:not([hidden]) { box-shadow: inset 0 1px 0 var(--line); } .melist .chip:hover { background: var(--soft); }
+  .stats-sum .fact { padding: 10px 12px; }
+  #settings .hint, body.light #settings .hint { color: var(--muted); margin-top: 18px; line-height: 2; }
+  body[data-page="today"] .hint { display: none; } @media (hover: hover) and (pointer: fine) { body #settings .hint { display: block !important; } }
+  /* Reminders */
+  .days { justify-content: space-between; margin: 14px 0; } .day, body.light .day { width: 40px; height: 40px; border: 0; background: var(--soft); color: var(--muted); font-weight: 600; }
+  .day[aria-pressed="true"], body.light .day[aria-pressed="true"] { background: var(--pri); color: var(--on-pri); }
+  .switch[aria-checked="true"], body.light .switch[aria-checked="true"] { background: #34c759; }
+  #rForm .presets > * { flex: 1; } .panel .rlist { margin-top: 18px; } .rlist li, body.light .rlist li { background: var(--soft); border-radius: 16px; }
+  /* bottom bar */
+  .bnav, body.light .bnav { border: 0; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+  .bnav button { min-height: 46px; } .lens, body.light .lens { background: rgba(255,184,77,.28); box-shadow: none; } body:not(.light) .lens { background: rgba(255,184,77,.2); box-shadow: none; }
+  .bnav button[aria-current="page"] { color: #7a4300; }
 </style>
 </head>
 <body>
@@ -744,38 +832,9 @@
 
     </div>
 
-    <div class="mode seg" role="group" id="modeGroup">
-      <button class="chip" id="modeDaily" type="button"></button>
-      <button class="chip" id="modeRandom" type="button"></button>
-    </div>
-
     <section class="content" id="content" aria-live="polite">
-      <div class="cityrow">
-        <div>
-          <p class="eyebrow"><span id="eyebrow"></span>
-            <select id="cityPick" class="pick" aria-label="city"></select></p>
-          <p class="city" id="city"></p>
-        </div>
-        <div class="clock" aria-live="off">
-          <div class="t" id="clock"></div>
-          <div class="p" id="period"></div>
-        </div>
-      </div>
-      <p class="geo" id="geo"></p>
-      <div class="tags" id="tags"></div>
-      <div class="facts">
-        <div class="fact"><div class="k" id="kDiff"></div><div class="v" id="vDiff"></div></div>
-        <div class="fact"><div class="k" id="kWx"></div><div class="v" id="vWx"></div></div>
-        <div class="fact"><div class="k" id="kDist"></div><div class="v" id="vDist"></div></div>
-        <div class="fact"><div class="k" id="kFlight"></div><div class="v" id="vFlight"></div></div>
-      </div>
-      <div class="conv">
-        <label for="convIn" id="convL"></label>
-        <input type="time" id="convIn">
-        <span class="chev" aria-hidden="true"></span>
-        <b id="convOut"></b>
-        <button class="chip" id="newsBtn" type="button"></button>
-      </div>
+      <h2 class="city" id="city"></h2>
+      <p class="now" aria-live="off"><span id="clock"></span><span id="period"></span><span id="wxNow"></span></p>
 
       <div class="quote">
         <blockquote id="quote"></blockquote>
@@ -796,6 +855,25 @@
           <a class="colink" id="companyLink" target="_blank" rel="noopener noreferrer"></a>
         </div>
       </div>
+      <details class="fold" id="cityMore">
+        <summary id="cityMoreT"></summary>
+        <p class="geo" id="geo"></p>
+        <div class="tags" id="tags"></div>
+        <div class="facts">
+          <div class="fact"><div class="k" id="kDiff"></div><div class="v" id="vDiff"></div></div>
+          <div class="fact"><div class="k" id="kWx"></div><div class="v" id="vWx"></div></div>
+          <div class="fact"><div class="k" id="kDist"></div><div class="v" id="vDist"></div></div>
+          <div class="fact"><div class="k" id="kFlight"></div><div class="v" id="vFlight"></div></div>
+        </div>
+        <div class="conv">
+          <label for="convIn" id="convL"></label>
+          <input type="time" id="convIn">
+          <span class="chev" aria-hidden="true"></span>
+          <b id="convOut"></b>
+        </div>
+        <label class="linerow"><span id="pickL"></span><select id="cityPick" class="pick"></select></label>
+        <button class="chip wide" id="newsBtn" type="button"></button>
+      </details>
     </section>
 
     <div class="nav">
@@ -803,10 +881,11 @@
       <button class="btn" id="btn" type="button"></button>
       <button class="round" id="nextBtn" type="button" aria-label="Forward"><span class="chev"></span></button>
     </div>
+    <div class="backrow"><button class="aclink" id="modeDaily" type="button" hidden></button></div>
   </main>
 
   <section class="panel mecard" id="meCard">
-    <h2 class="pagetitle" id="meTitle"></h2>
+    <h2 class="pagetitle" id="meTitle" hidden></h2>
     <div class="melist">
       <button class="chip" id="syncBtn" type="button" hidden></button>
       <button class="chip" id="installRow" type="button" hidden></button>
@@ -814,7 +893,7 @@
       <button class="chip" id="setBtn" type="button"></button>
       <button class="chip" id="editBtn" type="button"></button>
       <div class="chip merow"><span id="notifyLbl"></span><button class="gswitch" id="notifyBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
-      <button class="chip" id="langBtn" type="button"></button>
+      <button class="chip" id="langBtn" type="button" hidden></button>
     </div>
   </section>
 
@@ -825,7 +904,7 @@
       <button class="chip" id="tabFocus" role="tab" type="button" aria-selected="true"></button>
       <button class="chip" id="tabGoals" role="tab" type="button" aria-selected="false"></button>
       <button class="chip" id="tabStats" role="tab" type="button" aria-selected="false"></button>
-      <button class="chip" id="tabMine" role="tab" type="button" aria-selected="false"></button>
+      <button class="chip" id="tabMine" hidden role="tab" type="button" aria-selected="false"></button>
       <button class="chip" id="tabLearn" role="tab" type="button" aria-selected="false"></button>
       <button class="chip" id="tabRemind" role="tab" type="button" aria-selected="false"></button>
     </div>
@@ -848,7 +927,7 @@
           <div class="tlinks"><button class="aclink" id="tReset" type="button"></button><button class="aclink" id="zenBtn" type="button"></button></div>
           <div class="tmsg" id="tMsg"></div>
           <button class="chip" id="tBreak" type="button" hidden></button>
-          <div class="tsrow awake" id="awakeRow" hidden><span class="tslabel" id="awakeL"></span><button class="gswitch" id="optAwake" type="button" role="switch"><span class="knob"></span></button></div>
+          <details class="fold" id="soundBox"><summary id="soundBoxT"></summary>
           <div class="tsound">
             <div class="tsrow"><span class="tslabel" id="sndLabel"></span><button class="gswitch" id="noiseBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
             <div class="seg seg-sm" id="sndPick" role="group"></div>
@@ -857,19 +936,23 @@
           <div class="tsound tmusic">
             <div class="tsrow"><span class="tslabel" id="musLabel"></span></div>
             <div class="musmoods" id="musMoods"></div>
+            <details class="fold sub" id="ownMus"><summary id="ownMusT"></summary>
             <div class="musgrid" id="musOpen"></div>
             <form class="musform" id="musForm">
               <input id="musUrl" type="url" inputmode="url" autocomplete="off">
               <button class="chip" id="musSave" type="submit"></button>
             </form>
+            </details>
             <div class="musplayer" id="musPlayer"></div>
-            <div class="musopts">
+            <div class="musopts" id="musOpts">
               <div class="tsrow"><span id="optAutoL"></span><button class="gswitch" id="optAuto" type="button" role="switch"><span class="knob"></span></button></div>
-              <div class="tsrow"><span id="optLayerL"></span><button class="gswitch" id="optLayer" type="button" role="switch"><span class="knob"></span></button></div>
+              <div class="tsrow" hidden><span id="optLayerL"></span><button class="gswitch" id="optLayer" type="button" role="switch"><span class="knob"></span></button></div>
               <div class="tsrow"><span id="optFadeL"></span><button class="gswitch" id="optFade" type="button" role="switch"><span class="knob"></span></button></div>
             </div>
             <div class="mushint" id="musHint"></div>
           </div>
+          <div class="tsrow awake" id="awakeRow" hidden><span class="tslabel" id="awakeL"></span><button class="gswitch" id="optAwake" type="button" role="switch"><span class="knob"></span></button></div>
+          </details>
         </div>
       </div>
     </div>
@@ -878,7 +961,6 @@
       <div class="progress"><i id="goalBar" style="width:0"></i></div>
     </div>
     <div id="paneStats" role="tabpanel" hidden>
-      <div class="presets" style="margin-bottom:10px"><button class="chip" id="reviewBtn" type="button"></button></div>
       <div class="bars" id="bars"></div>
       <div class="stats-sum">
         <div class="fact"><div class="k" id="kWeek"></div><div class="v" id="vWeek"></div></div>
@@ -886,10 +968,15 @@
         <div class="fact"><div class="k" id="kStreak"></div><div class="v" id="vStreak"></div></div>
       </div>
       <div class="heat"><h4 id="heatT"></h4><div class="heatgrid" id="heatGrid"></div><p class="tmsg" id="heatInfo"></p></div>
+      <button class="chip wide" id="reviewBtn" type="button"></button>
       <div class="subjs" id="subjs"></div>
       <div class="board" id="board" hidden></div>
     </div>
     <div id="paneLearn" role="tabpanel" hidden>
+      <div class="seg segtabs" id="lSeg" role="tablist">
+        <button class="chip" id="lWords" type="button" role="tab" data-l="words"></button>
+        <button class="chip" id="lQuiz" type="button" role="tab" data-l="quiz"></button>
+      </div>
       <div class="word">
         <div class="wordtop">
           <div><span class="w" id="wWord"></span> <span class="pos" id="wPos"></span></div>
@@ -905,15 +992,14 @@
       </div>
       <div class="exam quiz" id="exam" hidden></div>
       <div class="quiz" id="quizBox">
-        <label class="qsubj"><span id="qSubjLbl"></span><select id="qFilters" class="pick"></select></label>
-        <div class="qhead"><span class="tag" id="qSubject"></span><span class="tmsg" id="qScore"></span></div>
+        <div class="qhead"><select id="qFilters" class="pick"></select><span class="tmsg" id="qScore"></span></div>
         <p class="qtext" id="qText"></p>
         <div class="opts" id="qOpts"></div>
         <p class="qexp" id="qExp" hidden></p>
         <div class="presets" style="margin-top:10px">
           <button class="chip" id="qNext" type="button"></button>
         </div>
-        <div class="exstart"><h4 id="exT"></h4><p class="tmsg" id="exD"></p><div class="qacts" id="exBtns"></div></div>
+        <details class="fold exstart"><summary id="exT"></summary><p class="tmsg" id="exD"></p><div class="qacts" id="exBtns"></div></details>
       </div>
     </div>
     <div id="paneRemind" role="tabpanel" hidden>
@@ -1024,7 +1110,7 @@
   </div>
 </div>
 <div class="modal" id="settings" hidden>
-  <div class="box ebox" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="box ebox" id="sBox" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <div class="ehead"><h3 id="sTitle"></h3><button class="chip" id="sClose" type="button"></button></div>
     <div class="sgrid" id="sGrid"></div>
   </div>
@@ -1079,26 +1165,26 @@
 /* ================= Data ================= */
 const UI = {
   zh: {
-    heading: "每日鼓勵", title: "Skyline Daily Boost · 每日鼓勵", btn: "換一組", lang: "English",
-    eyebrow: "今日城市", daily: "今日一組", random: "隨機探索",
+    heading: "每日鼓勵", title: "Skyline Daily Boost · 每日鼓勵", btn: "換一個城市", lang: "English",
+    eyebrow: "今日城市", daily: "回到今天", random: "隨機探索",
     copy: "複製", copiedShort: "已複製", on: "開", off: "關", copied: "已複製到剪貼簿", fav: "收藏", faved: "已收藏",
     favAdded: "已加入收藏", favRemoved: "已取消收藏",
     favs: "收藏", panel: "我的收藏", favSub: n => `${n} 句你選擇留下的話`, empty: "還沒有收藏。看到喜歡的句子，按下方的「收藏」，它就會留在這裡。",
     remove: "移除", founded: "創立", hq: "總部", tipLabel: "學習小提示：",
     streak: n => `連續 ${n} 天`, local: "當地時間",
     period: { night: "夜晚", dawn: "清晨", day: "白天", dusk: "黃昏" },
-    hint: "快捷鍵：<kbd>空白</kbd> 換一組　<kbd>左</kbd><kbd>右</kbd> 上一組／下一組　<kbd>F</kbd> 收藏　<kbd>C</kbd> 複製　<kbd>L</kbd> 語言　<kbd>Z</kbd> 禪模式"
+    hint: "快捷鍵：<kbd>空白</kbd> 換一個　<kbd>左</kbd><kbd>右</kbd> 上一組／下一組　<kbd>F</kbd> 收藏　<kbd>C</kbd> 複製　<kbd>L</kbd> 語言　<kbd>Z</kbd> 全螢幕"
   },
   en: {
-    heading: "Daily Boost", title: "Skyline Daily Boost", btn: "New set", lang: "中文",
-    eyebrow: "Today's city", daily: "Today's set", random: "Explore",
+    heading: "Daily Boost", title: "Skyline Daily Boost", btn: "Show me another", lang: "中文",
+    eyebrow: "Today's city", daily: "Back to today", random: "Explore",
     copy: "Copy", copiedShort: "Copied", on: "on", off: "off", copied: "Copied to clipboard", fav: "Save", faved: "Saved",
     favAdded: "Saved", favRemoved: "Removed",
     favs: "Saved", panel: "My collection", favSub: n => `${n} quote${n === 1 ? "" : "s"} you chose to keep`, empty: "Nothing saved yet. When a quote speaks to you, tap Save under it and it will live here.",
     remove: "Remove", founded: "Founded", hq: "HQ", tipLabel: "Learning tip: ",
     streak: n => `${n}-day streak`, local: "Local time",
     period: { night: "Night", dawn: "Dawn", day: "Day", dusk: "Dusk" },
-    hint: "Shortcuts: <kbd>Space</kbd> new set · <kbd>Left</kbd><kbd>Right</kbd> back / forward · <kbd>F</kbd> save · <kbd>C</kbd> copy · <kbd>L</kbd> language · <kbd>Z</kbd> zen"
+    hint: "Shortcuts: <kbd>Space</kbd> another city · <kbd>Left</kbd><kbd>Right</kbd> back / forward · <kbd>F</kbd> save · <kbd>C</kbd> copy · <kbd>L</kbd> language · <kbd>Z</kbd> full screen"
   }
 };
 
@@ -1254,7 +1340,7 @@ const CO_URL = {apple: "https://www.apple.com", microsoft: "https://www.microsof
 
 Object.assign(UI.zh, {
   diff: "與你的時差", dist: h => `距離${h}`, distNone: "距離", flight: "飛行約", hrs: "小時", same: "相同",
-  focus: "專注", goalsTab: "今日目標", start: "開始", pause: "暫停", resume: "繼續", reset: "重設",
+  focus: "專注", goalsTab: "目標", start: "開始", pause: "暫停", resume: "繼續", reset: "重設",
   tIdle: "選好時間，按開始。", tRun: "專注中，手機先放一邊。", tPaused: "已暫停。",
   tBreak: n => `休息 ${n} 分鐘`, tBreakRun: "休息中，站起來動一動。", tBreakDone: "休息結束，準備好就開始下一輪。", tAway: n => `你離開時完成了 ${n} 分鐘專注，已幫你記錄。`, awake: "計時中保持螢幕開啟",
   heatT: "過去 12 週", heatTip: "點一格看當天的專注時間。", bFail: "排行榜暫時連不上，請稍後再試。",
@@ -1263,7 +1349,7 @@ Object.assign(UI.zh, {
   set: "設定", sTitle: "設定", theme: "主題", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
   font: "字體大小", fS: "小", fM: "中", fL: "大", fXL: "特大", unit: "溫度單位", clock: "時間格式", auto: "自動", h12: "12 小時", h24: "24 小時",
   home: "我的所在地（用來算距離）", homeAuto: "自動（依時區）", homeNone: "不顯示距離", langK: "語言",
-  zen: "禪模式", zExit: "離開", zSound: "聲音",
+  zen: "全螢幕", zExit: "離開", zSound: "聲音",
   review: "今日回顧", rvTitle: d => `今日回顧 · ${d}`, rvFocus: "專注", rvRounds: "專注輪數", rvQuiz: "答題", rvGoals: "目標", rvWords: "認識的單字", rvStreak: "連續天數",
   rvCard: "存成圖卡", rvCardTitle: "今日回顧",
   board: "本週專注排行", bJoin: "加入排行榜", bLeave: "退出", bName: "顯示名稱", bEmpty: "還沒有人上榜，成為第一個吧！", bNeed: "登入同步後就能加入全球排行榜。", bJoined: "已加入排行榜", bLeft: "已退出排行榜",
@@ -1275,7 +1361,7 @@ Object.assign(UI.zh, {
   notifyBlocked: "通知已被封鎖。請到瀏覽器的網站設定（網址列左側的圖示）把這個網站的通知改成「允許」，再回來按一次。",
   notifyTestTitle: "Daily Boost", notifyTest: "通知已開啟。專注結束和提醒時間到時，會在這裡通知你。",
   notifySent: "已送出一則測試通知", notifyOnToast: "通知已開啟",
-  share: "圖卡", download: "下載圖片", nativeShare: "分享", close: "關閉",
+  share: "分享", download: "下載圖片", nativeShare: "分享", close: "關閉",
   saveHint: "如果下載沒反應，長按或右鍵圖片另存。",
   signIn: "登入", account: "帳號", musLabel: "你的音樂", moods: [["Lo-fi", "輕鬆節奏"], ["Chill", "放鬆慢一點"], ["Classical", "古典專注"]],
   optAuto: "按開始就播放，結束自動暫停", optLayer: "同時播背景聲音", optFade: "最後 10 秒慢慢變小聲",
@@ -1312,6 +1398,7 @@ Object.assign(UI.zh, {
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
   subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限題" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
+  cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
   ex: { t: "模擬考", d: "依上面選的科目出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
   subjT: "各科正確率", subjTip: "從最弱的科目排起，點一下直接練習。", subjNone: "答幾題之後，這裡會顯示你最需要加強的科目。",
@@ -1321,7 +1408,7 @@ Object.assign(UI.zh, {
   rCal: "行事曆", rDel: "刪除", everyday: "每天", weekdays5: "週一到週五", weekend: "週末",
   rHint: "網頁或主畫面 App 開著時，時間到會跳通知。手機上想在網頁關著時也收到提醒，請按「行事曆」把它加進手機行事曆。",
   rTitle: "Skyline Daily Boost 提醒", rCalHint: "已下載行事曆檔，打開它即可加入行事曆",
-  edit: "自訂", eTitle: "自訂內容", close: "關閉",
+  edit: "加入自己的內容", eTitle: "自訂內容", close: "關閉",
   pickRandom: "不固定", pinned: "已固定城市，之後每天都會是這裡", unpinned: "城市改回隨機",
   wx: "當地天氣", wxNA: "—", conv: "你的時間", news: "當地新聞",
   wTitle: "世界頻道", wUS: "美國城市", wMine: "我的城市", wWorld: "世界", wLocal: "當地時間", wDiff: "時差",
@@ -1343,7 +1430,7 @@ Object.assign(UI.zh, {
 });
 Object.assign(UI.en, {
   diff: "Time vs you", dist: h => `From ${h}`, distNone: "Distance", flight: "Flight time", hrs: "h", same: "Same",
-  focus: "Focus", goalsTab: "Today's goals", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset",
+  focus: "Focus", goalsTab: "Goals", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset",
   tIdle: "Pick a length and press Start.", tRun: "Focusing. Put your phone away.", tPaused: "Paused.",
   tBreak: n => `Take a ${n}-min break`, tBreakRun: "On a break. Stand up and stretch.", tBreakDone: "Break's over. Start the next round when you're ready.", tAway: n => `You finished ${n} minutes of focus while away. It's been logged.`, awake: "Keep the screen on while timing",
   heatT: "Last 12 weeks", heatTip: "Tap a square to see that day's focus time.", bFail: "Can't reach the leaderboard right now. Try again later.",
@@ -1352,7 +1439,7 @@ Object.assign(UI.en, {
   set: "Settings", sTitle: "Settings", theme: "Theme", tAuto: "System", tDark: "Dark", tLight: "Light",
   font: "Text size", fS: "S", fM: "M", fL: "L", fXL: "XL", unit: "Temperature", clock: "Clock", auto: "Auto", h12: "12-hour", h24: "24-hour",
   home: "My location (for distances)", homeAuto: "Auto (by time zone)", homeNone: "Don't show distance", langK: "Language",
-  zen: "Zen mode", zExit: "Exit", zSound: "Sound",
+  zen: "Full screen", zExit: "Exit", zSound: "Sound",
   review: "Today's review", rvTitle: d => `Today's review · ${d}`, rvFocus: "Focus", rvRounds: "Rounds", rvQuiz: "Questions", rvGoals: "Goals", rvWords: "Words learned", rvStreak: "Streak",
   rvCard: "Save as card", rvCardTitle: "Today's review",
   board: "Weekly focus leaderboard", bJoin: "Join leaderboard", bLeave: "Leave", bName: "Display name", bEmpty: "No one here yet. Be the first!", bNeed: "Sign in to sync to join the global leaderboard.", bJoined: "You're on the leaderboard", bLeft: "You left the leaderboard",
@@ -1364,7 +1451,7 @@ Object.assign(UI.en, {
   notifyBlocked: "Alerts are blocked for this site. Open the site settings (the icon left of the address bar), set Notifications to Allow, then tap Enable alerts again.",
   notifyTestTitle: "Daily Boost", notifyTest: "Alerts are on. You'll hear from us when a focus session ends and at your reminder times.",
   notifySent: "Test alert sent", notifyOnToast: "Alerts on",
-  share: "Card", download: "Download", nativeShare: "Share", close: "Close",
+  share: "Share", download: "Download", nativeShare: "Share", close: "Close",
   saveHint: "If the download doesn't start, long-press or right-click the image to save it.",
   signIn: "Sign in", account: "Account", musLabel: "Your music", moods: [["Lo-fi", "easy beats"], ["Chill", "slow down"], ["Classical", "deep focus"]],
   optAuto: "Play when I start, pause when it ends", optLayer: "Also play background sound", optFade: "Fade out in the last 10 seconds",
@@ -1401,6 +1488,7 @@ Object.assign(UI.en, {
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
   subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
+  cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   due: n => `${n} to review today`, noDue: "All reviews done for today",
   ex: { t: "Mock exam", d: "Uses the subject chosen above. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
   subjT: "Accuracy by subject", subjTip: "Weakest first. Tap one to practice it.", subjNone: "Answer a few questions and your weakest subjects will show up here.",
@@ -1410,7 +1498,7 @@ Object.assign(UI.en, {
   rCal: "Calendar", rDel: "Delete", everyday: "Every day", weekdays5: "Weekdays", weekend: "Weekends",
   rHint: "While the page or home-screen app is open, you'll get a notification on time. To get reminders on your phone even when it's closed, tap \"Calendar\" to add it to your phone's calendar.",
   rTitle: "Skyline Daily Boost reminder", rCalHint: "Calendar file downloaded. Open it to add the reminder.",
-  edit: "Customize", eTitle: "Customize content", close: "Close",
+  edit: "Add your own", eTitle: "Customize content", close: "Close",
   pickRandom: "Not pinned", pinned: "City pinned. It will stay here every day.", unpinned: "City back to random",
   wx: "Weather", wxNA: "—", conv: "Your time", news: "Local news",
   wTitle: "World channels", wUS: "US cities", wMine: "My cities", wWorld: "World", wLocal: "Local time", wDiff: "Time diff",
@@ -1704,7 +1792,7 @@ function tickClock() {
   const c = cities[st.city];
   const fmt = new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-US", { timeZone: c.tz, hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: hc() });
   $("clock").textContent = fmt.format(new Date());
-  $("period").textContent = `${UI[lang].local} · ${UI[lang].period[periodOf(localHour(c.tz))]}`;
+  $("period").textContent = UI[lang].period[periodOf(localHour(c.tz))];
 }
 
 function render(animate) {
@@ -1720,12 +1808,8 @@ function render(animate) {
   if (window.sdbSyncLabel) window.sdbSyncLabel();
   if (window.sdbDrawAccount) window.sdbDrawAccount();
   $("btn").textContent = ui.btn;
-  $("eyebrow").textContent = ui.eyebrow;
-  $("modeDaily").textContent = ui.daily;
-  $("modeRandom").textContent = ui.random;
-  $("modeDaily").setAttribute("aria-pressed", mode === "daily");
-  $("modeRandom").setAttribute("aria-pressed", mode === "random");
-
+  $("modeDaily").textContent = ui.daily; $("modeDaily").hidden = mode === "daily";
+  $("cityMoreT").textContent = ui.cityMore(c.name); $("pickL").textContent = ui.pickL;
   $("city").textContent = c.name;
   $("geo").textContent = c.geo;
   $("tags").innerHTML = (c.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("");
@@ -1770,7 +1854,7 @@ function render(animate) {
 
   $("favToggle").textContent = `${ui.favs}${favs.length ? " " + favs.length : ""}`;
   $("streak").textContent = ui.streak(streak);
-  $("hint").innerHTML = ui.hint;
+  $("hint").innerHTML = ui.hint; if ($("hint").parentNode.id !== "sBox") $("sBox").append($("hint"));
   renderFavs();
   tickClock();
 
@@ -1862,7 +1946,6 @@ $("langBtn").onclick = toggleLang;
 $("favBtn").onclick = toggleFav;
 $("copyBtn").onclick = copyQuote;
 $("modeDaily").onclick = () => { mode = "daily"; store.set("sdb.mode", mode); go(dailyState()); };
-$("modeRandom").onclick = newSet;
 $("favToggle").onclick = () => { renderFavs(); $("favs").hidden = false; };
 $("favClose").onclick = () => { $("favs").hidden = true; };
 $("favs").onclick = e => { if (e.target.id === "favs") $("favs").hidden = true; };
@@ -1905,6 +1988,7 @@ document.addEventListener("keydown", e => {
   if (space && (zen || page === "focus")) { e.preventDefault(); startPause(); drawZen(); return; }
   if (k === "l") return toggleLang();
   if (!zen && page === "learn") { // 1–4 answer, N next
+    if (!exam && learnPane !== "quiz") return;
     const box = exam ? $("exam") : $("quizBox"), b = /^[1-4]$/.test(k) ? box.querySelectorAll(".opt")[+k - 1] : k === "n" ? box.querySelector(exam ? '[data-ex="next"]' : "#qNext") : null;
     if (b && !b.disabled) b.click();
     return;
@@ -1984,7 +2068,10 @@ function drawTimer() {
   $("tBreak").hidden = timer.status !== "done"; $("tBreak").textContent = ui.tBreak(bMin);
   $("awakeRow").hidden = !("wakeLock" in navigator); $("awakeL").textContent = ui.awake;
   $("optAwake").setAttribute("aria-label", ui.awake); $("optAwake").setAttribute("aria-checked", store.get("sdb.awake", true));
+  $("tReset").hidden = timer.status === "idle" || timer.status === "rested";
+  $("tMsg").hidden = timer.status === "idle" && !rounds;
   $("tMsg").textContent = rounds ? `${msg} · ${ui.rounds(rounds)}` : msg;
+  document.querySelectorAll("[data-min]").forEach(b => { b.textContent = `${b.dataset.min} ${ui.min}`; });
   document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", !brk && +b.dataset.min * 60 === timer.total));
   document.title = timer.running ? `${fmtTime(timer.left)} · ${UI[lang].title}` : UI[lang].title;
 }
@@ -2179,12 +2266,12 @@ function parseMusic(raw) {
 }
 function drawMusic() {
   const ui = UI[lang];
-  $("musLabel").textContent = ui.musLabel;
+  $("musLabel").textContent = ui.musLabel; $("soundBoxT").textContent = ui.soundBox; $("ownMusT").textContent = ui.ownMus;
   $("musOpen").innerHTML = MUSIC.map(m => `<a class="chip" href="${m.search(ui.musQuery)}" target="_blank" rel="noopener noreferrer">${m.name}</a>`).join("");
   $("musUrl").placeholder = ui.musPaste; $("musSave").textContent = ui.musSave;
   const saved = store.get("sdb.music", null), mu = saved && parseMusic(saved);
   const box = $("musPlayer"), name = mu && MUSIC.find(m => m.id === mu.p).name;
-  drawMusOpts(ui, saved);
+  drawMusOpts(ui, saved); $("musOpts").hidden = !saved;
   if (!mu) { box.innerHTML = ""; box.dataset.src = ""; musCtl = null; $("musHint").textContent = ""; return; }
   if (box.dataset.src !== saved) {
     box.dataset.src = saved; musCtl = null;
@@ -2282,7 +2369,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "42";
+const APP_VERSION = "43";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2514,6 +2601,7 @@ function drawStats() {
   const vals = days.map(minsOn), max = Math.max(25, ...vals);
   $("bars").innerHTML = days.map((d, i) =>
     `<div class="bar${i === 6 ? " today" : ""}"><b>${vals[i] || ""}</b><i style="height:${(vals[i] / max * 80).toFixed(0)}%"></i><span>${ui.weekdays[d.getDay()]}</span></div>`).join("");
+  $("bars").hidden = !vals.some(Boolean);
   $("kWeek").textContent = ui.week; $("vWeek").textContent = `${vals.reduce((a, b) => a + b, 0)} ${ui.min}`;
   $("kToday").textContent = ui.todayMin; $("vToday").textContent = `${vals[6]} ${ui.min}`;
   $("kStreak").textContent = ui.streakK; $("vStreak").textContent = ui.days(streak);
@@ -3081,16 +3169,15 @@ function drawLearn() {
   $("wZh").textContent = w[2]; $("wEx").textContent = w[3];
   $("wSpeak").textContent = ui.speak;
   $("wSpeak").hidden = !("speechSynthesis" in window);
-  $("qNext").textContent = ui.qNext; $("wNext").textContent = ui.unsure; $("wKnow").textContent = ui.know;
+  $("qNext").textContent = learn.picked === null ? ui.skip : ui.qNext; $("qNext").className = learn.picked === null ? "aclink" : "btn"; $("wNext").textContent = ui.unsure; $("wKnow").textContent = ui.know;
   const mastered = WORDS.filter(x => (wordLv[x[0]] || 0) >= 1).length;
   const due = WORDS.filter(x => isDue(x[0])).length;
   $("wProg").textContent = ui.mastered(mastered, WORDS.length) + (mastered ? " · " + (due ? ui.due(due) : ui.noDue) : "");
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
-  $("qSubjLbl").textContent = ui.subjPick;
+  $("qFilters").setAttribute("aria-label", ui.subjPick);
   $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endless", "wrong"].map(f =>
     `<option value="${f}"${learn.filter === f ? " selected" : ""}>${f === "all" ? ui.all : f === "wrong" ? ui.wrongBook(wrongs.length) : ui.subj[f]}</option>`).join("");
-  $("qSubject").textContent = ui.subj[q[0]];
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   $("qScore").textContent = ui.score(sc.correct, sc.total);
   $("qText").textContent = q[1];
@@ -3154,10 +3241,17 @@ function submitExam() {
   drawLearn(); $("exam").scrollIntoView({ block: "start" });
 }
 const examLeft = () => Math.max(0, Math.round((exam.end - Date.now()) / 1000));
+let learnPane = store.get("sdb.learnPane", "words");
+function setLearn(p) { learnPane = p; store.set("sdb.learnPane", p); if (p === "words" && exam && exam.done) { exam = null; saveExam(); } drawLearn(); }
+$("lSeg").onclick = e => { const b = e.target.closest("[data-l]"); if (b) setLearn(b.dataset.l); };
 function drawExam() {
   const ui = UI[lang], t = ui.ex, el = $("exam");
   el.hidden = !exam; $("quizBox").hidden = !!exam;
-  document.querySelector("#paneLearn .word").hidden = !!exam;
+  const quiz = !!exam || learnPane === "quiz";
+  document.querySelector("#paneLearn .word").hidden = quiz; if (!quiz) $("quizBox").hidden = true;
+  $("lSeg").hidden = !!exam && !exam.done;
+  $("lWords").textContent = ui.lWords; $("lQuiz").textContent = ui.lQuiz;
+  $("lWords").setAttribute("aria-selected", !quiz); $("lQuiz").setAttribute("aria-selected", quiz);
   $("exT").textContent = t.t; $("exD").textContent = t.d;
   $("exBtns").innerHTML = [10, 20].map(n => `<button class="chip" type="button" data-exam="${n}">${t.n(n)}</button>`).join("");
   if (!exam) return;
@@ -3209,7 +3303,7 @@ function drawSubjects() {
 }
 $("subjs").onclick = e => {
   const b = e.target.closest("[data-subj]"); if (!b) return;
-  learn.filter = b.dataset.subj; store.set("sdb.qfilter", learn.filter); nextQuestion(); showPage("learn");
+  learn.filter = b.dataset.subj; store.set("sdb.qfilter", learn.filter); learnPane = "quiz"; store.set("sdb.learnPane", "quiz"); nextQuestion(); showPage("learn");
 };
 function nextQuestion() {
   if (learn.filter === "endless") {
@@ -3465,10 +3559,10 @@ const wxText = w => {
 };
 function showWeather(ci) {
   const g = GEO[ci];
-  $("vWx").textContent = wxText(wxFor(g));
+  $("vWx").textContent = wxText(wxFor(g)); $("wxNow").textContent = wxFor(g) ? wxText(wxFor(g)) : "";
   loadWeather(g).then(w => {
     if (!w || current().city !== ci) return;
-    $("vWx").textContent = wxText(w);
+    $("vWx").textContent = $("wxNow").textContent = wxText(w);
     setWeather(ci, periodOf(localHour(cities[ci].tz))); // switch on real rain / snow / fog
   });
 }
@@ -3610,6 +3704,7 @@ function drawSettings() {
         ${cities.map((c, i) => `<option value="${i}"${String(prefs.home) === String(i) ? " selected" : ""}>${esc(c[lang].name)}</option>`).join("")}
       </select></div>`;
   $("homeSel").onchange = e => setPref("home", e.target.value);
+  $("sGrid").querySelectorAll(".seg").forEach(sg => syncSeg(sg, true));
 }
 $("setBtn").onclick = () => { $("settings").hidden = false; drawSettings(); };
 $("sClose").onclick = () => { $("settings").hidden = true; };
@@ -3969,6 +4064,7 @@ setInterval(tickClock, 15000);
 setInterval(() => paintScene(current()), 10 * 60 * 1000); // sky follows real time
 showPage(page, false);
 restoreTimer();
+["cityMore", "soundBox"].forEach(id => { const d = $(id); d.open = store.get("sdb.open." + id, id === "soundBox" && !!store.get("sdb.music", null)); d.addEventListener("toggle", () => { store.set("sdb.open." + id, d.open); segSyncAll(true); }); });
 </script>
 </body>
 </html>
