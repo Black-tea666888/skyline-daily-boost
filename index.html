@@ -206,7 +206,7 @@
   .wbox { width: min(760px, 100%); max-height: 88vh; overflow-y: auto; text-align: left; padding: 20px; }
   .wgrid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
   .wplaces { display: grid; gap: 4px; align-content: start; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
-  .wplaces h4 { margin: 8px 0 2px; font-size: .72rem; letter-spacing: .1em; color: var(--muted); }
+  .wplaces h3 { margin: 8px 0 2px; font-size: .72rem; letter-spacing: .1em; color: var(--muted); }
   .wplace { text-align: left; padding: 7px 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-size: .9rem; display: flex; justify-content: space-between; gap: 8px; }
   .wplace:hover { background: rgba(255,255,255,.08); }
   .wplace[aria-current="true"] { background: rgba(255,255,255,.16); font-weight: 600; }
@@ -377,7 +377,7 @@
   .rvgrid .fact .v { font-size: 1.15rem; }
   .rvq { margin: 0 0 14px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
   .board { margin-top: 14px; }
-  .board h4 { margin: 0 0 8px; font-size: .9rem; }
+  .board h3 { margin: 0 0 8px; font-size: .9rem; }
   .board ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .board li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: .9rem; }
   .board li.me { outline: 1px solid var(--accent); }
@@ -464,7 +464,7 @@
   /* ---------- Pages ---------- */
   body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   body[data-page="today"] #toolsPanel, body[data-page="today"] #meCard { display: none; }
-  body:not([data-page="today"]) main.card { display: none; }
+  body:not([data-page="today"]) .todaycard { display: none; }
   body:not([data-page="me"]) #meCard { display: none; }
   body[data-page="focus"] #toolsPanel .tabs, body[data-page="learn"] #toolsPanel .tabs { display: none; }
   body[data-page="me"] #tabFocus, body[data-page="me"] #tabLearn { display: none; }
@@ -684,7 +684,7 @@
   .awake { width: 100%; }
   .modal .box:focus { outline: none; }
   .heat { margin-top: 18px; }
-  .heat h4 { margin: 0 0 8px; font-size: .85rem; }
+  .heat h3 { margin: 0 0 8px; font-size: .85rem; }
   .heatgrid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
   .heatgrid button { aspect-ratio: 1; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 5px; cursor: pointer; background: rgba(255,255,255,.1); }
   body.light .heatgrid button { background: rgba(21,26,46,.09); }
@@ -699,7 +699,7 @@
   body.light .modal .box { background: linear-gradient(150deg, rgba(252,253,255,.96), rgba(243,245,253,.93)); }
   .qacts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .exstart { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .exstart h4, .exam h4, .subjs h4 { margin: 0 0 4px; font-size: .92rem; }
+  .exstart h3, .exam h3, .subjs h3 { margin: 0 0 4px; font-size: .92rem; }
   .exstart .tmsg, .exam .tmsg { text-align: left; margin: 0; }
   .exhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .exhead .low { color: #e0564a; }
@@ -896,8 +896,8 @@
 </div>
 <div class="celebrate" id="celebrate" aria-hidden="true"></div>
 
-<div class="wrap">
-  <main class="card">
+<main class="wrap">
+  <section class="card todaycard" aria-labelledby="city">
     <div class="top">
       <div class="brand">
         <h1 id="heading"></h1>
@@ -956,7 +956,7 @@
       <button class="round" id="nextBtn" type="button" aria-label="Forward"><span class="chev"></span></button>
     </div>
     <div class="backrow"><button class="aclink" id="modeDaily" type="button" hidden></button></div>
-  </main>
+  </section>
 
   <section class="panel mecard" id="meCard">
     <h2 class="pagetitle" id="meTitle" hidden></h2>
@@ -1045,7 +1045,7 @@
         <div class="fact"><div class="k" id="kToday"></div><div class="v" id="vToday"></div></div>
         <div class="fact"><div class="k" id="kStreak"></div><div class="v" id="vStreak"></div></div>
       </div>
-      <div class="heat"><h4 id="heatT"></h4><div class="heatgrid" id="heatGrid"></div><p class="tmsg" id="heatInfo"></p></div>
+      <div class="heat"><h3 id="heatT"></h3><div class="heatgrid" id="heatGrid"></div><p class="tmsg" id="heatInfo"></p></div>
       <button class="chip wide" id="reviewBtn" type="button"></button>
       <div class="subjs" id="subjs"></div>
       <div class="board" id="board" hidden></div>
@@ -1112,7 +1112,7 @@
 
 
   <p class="hint" id="hint"></p>
-</div>
+</main>
 
 <nav class="bnav" id="bnav" aria-label="pages">
   <button type="button" data-page="today"></button>
@@ -1475,10 +1475,10 @@ Object.assign(UI.zh, {
   signedOut: "已登出，資料只存在這台裝置", signOutQ: "再按一次登出", syncErr: "同步失敗，稍後會再試", syncErrPerm: "同步失敗：雲端資料庫拒絕存取。請確認 Firebase 的 Firestore 規則已經發佈。", syncErrNet: "同步失敗：目前沒有網路，連上後會自動同步。",
   learnTab: "學習", speak: "發音", qNext: "下一題", wNext: "換一個單字", right: "答對了！", wrong: "正確答案是",
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
-  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分" },
+  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分", endcs: "無限計概" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
-  stepShow: "看分步驟詳解", stepNext: (a, b) => `下一步（${a}／${b}）`,
+  stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
   ex: { t: "模擬考", d: "依上面選的科目出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
   subjT: "各科正確率", subjTip: "從最弱的科目排起，點一下直接練習。", subjNone: "答幾題之後，這裡會顯示你最需要加強的科目。",
@@ -1566,10 +1566,10 @@ Object.assign(UI.en, {
   signedOut: "Signed out. Data stays on this device only.", signOutQ: "Tap again to sign out", syncErr: "Sync failed. Will retry.", syncErrPerm: "Sync failed: the cloud database refused access. Check that the Firestore rules are published in Firebase.", syncErrNet: "Sync failed: you're offline. It will sync when you're back online.",
   learnTab: "Learn", speak: "Listen", qNext: "Next question", wNext: "New word", right: "Correct!", wrong: "The answer is",
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
-  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus" },
+  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus", endcs: "Endless computer science" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
-  stepShow: "Show the steps", stepNext: (a, b) => `Next step (${a}/${b})`,
+  stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
   due: n => `${n} to review today`, noDue: "All reviews done for today",
   ex: { t: "Mock exam", d: "Uses the subject chosen above. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
   subjT: "Accuracy by subject", subjTip: "Weakest first. Tap one to practice it.", subjNone: "Answer a few questions and your weakest subjects will show up here.",
@@ -2106,7 +2106,7 @@ if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) document.quer
 
 /* swipe the Today card: sideways only, so scrolling and sliders never change the city */
 let swipe = null;
-const todayCard = document.querySelector("main.card");
+const todayCard = document.querySelector(".todaycard");
 todayCard.addEventListener("touchstart", e => {
   swipe = e.touches.length === 1 && !e.target.closest("input,select") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
 }, { passive: true });
@@ -2474,7 +2474,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "47";
+const APP_VERSION = "48";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2489,7 +2489,7 @@ function showPage(p, scroll = true) {
   const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page;
   page = p; store.set("sdb.page", p); document.body.dataset.page = p;
   if (changed && scroll) {
-    const els = p === "today" ? [document.querySelector("main.card")] : p === "me" ? [$("meCard"), $("toolsPanel")] : [$("toolsPanel")];
+    const els = p === "today" ? [document.querySelector(".todaycard")] : p === "me" ? [$("meCard"), $("toolsPanel")] : [$("toolsPanel")];
     els.forEach(el => { el.classList.remove("page-in-r", "page-in-l"); void el.offsetWidth; el.classList.add("page-in-" + dir); });
   }
   if (p === "focus") tab = "focus";
@@ -3382,19 +3382,19 @@ const qgList = [
     const parts = [...b].map((d, i) => d === "1" ? 2 ** (b.length - 1 - i) : null).filter(x => x !== null);
     return qgMake("num", `What is ${n} in decimal, written in binary?`, b,
       [(n + 1).toString(2), (n - 1).toString(2), (n ^ (1 << Math.floor(Math.random() * 7))).toString(2), (n + 2).toString(2)],
-      `${parts.join(" + ")} = ${n}, so the binary form is ${b}.`); },
+      `${parts.join(" + ")} = ${n}, so the binary form is ${b}.`, (() => { const o = []; let v = n; while (v) { o.push(`${v} ÷ 2 = ${v >> 1}, remainder ${v & 1}`); v >>= 1; } return [...o, "Read the remainders from bottom to top", `⇒ ${b}`]; })()); },
   () => { const n = 10 + Math.floor(Math.random() * 246), h = n.toString(16).toUpperCase();
     return qgMake("num", `What is decimal ${n} in hexadecimal?`, h,
       [(n + 1).toString(16).toUpperCase(), (n - 1).toString(16).toUpperCase(), (n + 16).toString(16).toUpperCase(), (n ^ 1).toString(16).toUpperCase()],
-      `${n} = ${Math.floor(n / 16)} × 16 + ${n % 16}, which is ${h} in hexadecimal.`); },
+      `${n} = ${Math.floor(n / 16)} × 16 + ${n % 16}, which is ${h} in hexadecimal.`, [`${n} ÷ 16 = ${n >> 4}, remainder ${n & 15}`, `${n >> 4} ⇒ ${n >> 4 ? (n >> 4).toString(16).toUpperCase() : "no digit"}`, `${n & 15} ⇒ ${(n & 15).toString(16).toUpperCase()}`, `⇒ ${h}`]); },
   () => { const N = [1, 2, 4, 8, 16, 32][Math.floor(Math.random() * 6)], w = N > 1 ? "s" : "";
     return qgMake("num", `How many bits are in ${N} byte${w}?`, String(8 * N),
       [String(N), String(4 * N), String(16 * N), String(8 * N + 8)],
-      `1 byte = 8 bits, so ${N} byte${w} = ${8 * N} bits.`); },
+      `1 byte = 8 bits, so ${N} byte${w} = ${8 * N} bits.`, ["1 byte = 8 bits", `${N} × 8`, `⇒ ${8 * N}`]); },
   () => { const k = 2 + Math.floor(Math.random() * 9);
     return qgMake("num", `What is the largest value an unsigned ${k}-bit integer can hold?`, String(2 ** k - 1),
       [String(2 ** k), String(2 ** (k - 1) - 1), String(2 * k - 1), String(2 ** (k + 1) - 1)],
-      `The largest unsigned ${k}-bit value is 2^${k} − 1 = ${2 ** k - 1}.`); },
+      `The largest unsigned ${k}-bit value is 2^${k} − 1 = ${2 ** k - 1}.`, [`${k} bits ⇒ 2^${k} patterns`, `2^${k} = ${2 ** k}`, "The smallest value is 0, so the largest is 1 less", `⇒ ${2 ** k} − 1 = ${2 ** k - 1}`]); },
   () => { const n = 2 + Math.floor(Math.random() * 8), c = qgTerm(n, n - 1);
     return qgMake("calc", `d/dx (${qgTerm(1, n)}) = ?`, c,
       [qgTerm(n - 1, n - 1), qgTerm(n, n), qgTerm(1, n - 1), qgTerm(n, n + 1)],
@@ -3405,40 +3405,40 @@ const qgList = [
       `Integrate term by term: ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C, so the answer is ${ans}.`, ["∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C", `n = ${n} ⇒ n + 1 = ${n + 1}`, `${c} · ${qgTerm(1, n + 1)}/${n + 1}`, `${c}/${n + 1} = ${k}`, `⇒ ${ans}`]); },
   () => { const n = 17 + Math.floor(Math.random() * 239), h = n.toString(16).toUpperCase();
     return qgMake("num", `What is hexadecimal ${h} in decimal?`, n, [n + 16, n - 1, n - 16, n + 1],
-      `${h} = ${Math.floor(n / 16)} × 16 + ${n % 16} = ${n}.`); },
+      `${h} = ${Math.floor(n / 16)} × 16 + ${n % 16} = ${n}.`, [`${h[0]} ⇒ ${n >> 4}`, `${h[1]} ⇒ ${n & 15}`, `${n >> 4} × 16 = ${(n >> 4) * 16}`, `⇒ ${(n >> 4) * 16} + ${n & 15} = ${n}`]); },
   () => { const a = 3 + qgR(13), b = 3 + qgR(13), c = a + b;
     return qgMake("num", `Add in binary: ${a.toString(2)} + ${b.toString(2)} = ?`, c.toString(2), [(c + 1).toString(2), (c - 1).toString(2), (c + 2).toString(2), (a ^ b).toString(2)],
-      `${a} + ${b} = ${c}, which is ${c.toString(2)} in binary.`); },
+      `${a} + ${b} = ${c}, which is ${c.toString(2)} in binary.`, (() => { const w = c.toString(2).length, o = []; let k = 0; for (let i = 0; i < w; i++) { const p = a >> i & 1, q = b >> i & 1, t = p + q + k; o.push(`${p} + ${q}${k ? " + 1 carried" : ""} = ${t} ⇒ write ${t & 1}${t >> 1 ? ", carry 1" : ""}`); k = t >> 1; } return ["Go from right to left", ...o, `⇒ ${c.toString(2)}`]; })()); },
   () => { const n = 1 + qgR(127), f = v => (v & 255).toString(2).padStart(8, "0");
     return qgMake("num", `What is −${n} in 8-bit two's complement?`, f(-n), [f(~n), f(n), f(n | 128), f(-n + 2)],
-      `${n} is ${f(n)}. Invert the bits to get ${f(~n)}, then add 1: ${f(-n)}.`); },
+      `${n} is ${f(n)}. Invert the bits to get ${f(~n)}, then add 1: ${f(-n)}.`, [`${n} in 8 bits is ${f(n)}`, `Invert every bit ⇒ ${f(~n)}`, "Add 1", `⇒ ${f(-n)}`]); },
   () => { const a = 1 + qgR(15), b = 1 + qgR(15), f = v => v.toString(2).padStart(4, "0");
     return qgMake("logic", `What is ${f(a)} XOR ${f(b)}?`, f(a ^ b), [f(a & b), f(a | b), f(15 - (a ^ b)), f((a ^ b) ^ 1)],
-      `XOR gives 1 where the bits differ, so the result is ${f(a ^ b)}.`); },
+      `XOR gives 1 where the bits differ, so the result is ${f(a ^ b)}.`, [...[3, 2, 1, 0].map(i => `${a >> i & 1} XOR ${b >> i & 1} = ${(a ^ b) >> i & 1}`), `⇒ ${f(a ^ b)}`]); },
   () => { const p = 24 + qgR(7), h = 2 ** (32 - p);
     return qgMake("net", `How many usable host addresses does an IPv4 /${p} subnet have?`, h - 2, [h, h - 1, 2 * h - 2, h / 2 - 2],
-      `There are ${32 - p} host bits: 2^${32 - p} − 2 = ${h - 2}, leaving out the network and broadcast addresses.`); },
+      `There are ${32 - p} host bits: 2^${32 - p} − 2 = ${h - 2}, leaving out the network and broadcast addresses.`, [`Host bits = 32 − ${p} = ${32 - p}`, `2^${32 - p} = ${h}`, "1 address is the network, 1 is the broadcast", `⇒ ${h} − 2 = ${h - 2}`]); },
   () => { const k = 4 + qgR(8), n = 2 ** k - 1;
     return qgMake("ds", `At most how many comparisons does binary search need on a sorted array of ${n} items?`, k, [k + 1, k - 1, n, Math.ceil(n / 2)],
-      `Each comparison halves the range, and 2^${k} − 1 = ${n}, so ${k} comparisons are enough.`); },
+      `Each comparison halves the range, and 2^${k} − 1 = ${n}, so ${k} comparisons are enough.`, ["Each comparison halves the range", `${n} < 2^${k} = ${n + 1}`, `${n} ≥ 2^${k - 1} = ${2 ** (k - 1)}`, `⇒ ${k}`]); },
   () => { const h = 2 + qgR(6), n = 2 ** (h + 1) - 1;
     return qgMake("ds", `How many nodes does a perfect binary tree of height ${h} have? (The root alone has height 0.)`, n, [n + 1, 2 ** h - 1, 2 ** h, 2 * n + 1],
-      `2^(h+1) − 1 = 2^${h + 1} − 1 = ${n}.`); },
+      `2^(h+1) − 1 = 2^${h + 1} − 1 = ${n}.`, ["Level i has 2^i nodes", `Total = 2^0 + 2^1 + … + 2^${h}`, `= 2^${h + 1} − 1`, `⇒ ${n}`]); },
   () => { const [a, b, c, d] = qgPick(4);
     return qgMake("ds", `An empty stack runs: push ${a}, push ${b}, pop, push ${c}, push ${d}, pop. What is on top now?`, c, [a, b, d],
-      `${b} and ${d} were popped, leaving ${a} at the bottom and ${c} on top.`); },
+      `${b} and ${d} were popped, leaving ${a} at the bottom and ${c} on top.`, [`push ${a} ⇒ [${a}]`, `push ${b} ⇒ [${a}, ${b}]`, `pop ⇒ [${a}]`, `push ${c} ⇒ [${a}, ${c}]`, `push ${d} ⇒ [${a}, ${c}, ${d}]`, `pop ⇒ [${a}, ${c}]`, `⇒ ${c}`]); },
   () => { const [a, b, c, d] = qgPick(4);
     return qgMake("ds", `An empty queue runs: enqueue ${a}, ${b}, ${c}, dequeue, enqueue ${d}. What is at the front now?`, b, [a, c, d],
-      `A queue is first in, first out, so ${a} leaves first and ${b} is next.`); },
+      `A queue is first in, first out, so ${a} leaves first and ${b} is next.`, [`enqueue ${a}, ${b}, ${c} ⇒ [${a}, ${b}, ${c}]`, `dequeue ⇒ [${b}, ${c}]`, `enqueue ${d} ⇒ [${b}, ${c}, ${d}]`, `⇒ ${b}`]); },
   () => { const a = 2 + qgR(7), b = 2 + qgR(7), c = 2 + qgR(7);
     return qgMake("ds", `Evaluate the postfix expression: ${a} ${b} ${c} × +`, a + b * c, [(a + b) * c, a * b + c, a + b + c, a + b * c + 1],
-      `${b} × ${c} = ${b * c} first, then ${a} + ${b * c} = ${a + b * c}.`); },
+      `${b} × ${c} = ${b * c} first, then ${a} + ${b * c} = ${a + b * c}.`, [`push ${a}, ${b}, ${c} ⇒ [${a}, ${b}, ${c}]`, `× takes ${b} and ${c}`, `${b} × ${c} = ${b * c} ⇒ [${a}, ${b * c}]`, `+ takes ${a} and ${b * c}`, `⇒ ${a} + ${b * c} = ${a + b * c}`]); },
   () => { const n = 4 + qgR(8), t = n * (n - 1) / 2;
     return qgMake("prog", `In Python, what is sum(range(${n}))?`, t, [t + n, t - 1, n, t + 1],
-      `range(${n}) runs from 0 to ${n - 1}, and those add up to ${t}.`); },
+      `range(${n}) runs from 0 to ${n - 1}, and those add up to ${t}.`, [`range(${n}) gives 0, 1, …, ${n - 1}`, "0 + 1 + … + (n − 1) = n(n − 1)/2", `${n} × ${n - 1} = ${n * (n - 1)}`, `⇒ ${n * (n - 1)}/2 = ${t}`]); },
   () => { const k = 1 + qgR(6), kb = 2 ** k;
     return qgMake("arch", `How many address bits are needed for ${kb} KB of byte-addressable memory? (1 KB = 1024 bytes)`, 10 + k, [k, 9 + k, 11 + k, 8 * kb],
-      `${kb} KB = 2^${k} × 2^10 = 2^${10 + k} bytes, so ${10 + k} bits.`); },
+      `${kb} KB = 2^${k} × 2^10 = 2^${10 + k} bytes, so ${10 + k} bits.`, ["1 KB = 2^10 bytes", `${kb} = 2^${k}`, `2^${k} × 2^10 = 2^${10 + k}`, "2^m addresses need m bits", `⇒ ${10 + k}`]); },
   () => { const a = 2 + qgR(8);
     return qgMake("calc", `lim(x→${a}) (x² − ${a * a}) / (x − ${a}) = ?`, 2 * a, [0, a, a * a, "does not exist"],
       `Factor and cancel to get x + ${a}, then substitute x = ${a}: ${2 * a}.`, [`x → ${a} gives the form 0/0`, `x² − ${a * a} = (x − ${a})(x + ${a})`, `Cancel x − ${a} ⇒ x + ${a}`, `x → ${a} ⇒ ${a} + ${a}`, `⇒ ${2 * a}`]); },
@@ -3497,14 +3497,47 @@ const qgList = [
   () => { const a = 2 + qgR(3), b = 2 + qgR(2), y = 1 + qgR(3), v = a * y ** b;
     return qgMake("calc", `If f(x, y) = x${qgSup(a)}y${qgSup(b)}, what is ∂f/∂x at (1, ${y})?`, v, [b * y ** (b - 1), y ** b, a * b * y ** (b - 1), v + a, v + 1], "Treat y as a constant.",
       ["Treat y as a constant", `∂f/∂x = ${qgTerm(a, a - 1)}y${qgSup(b)}`, `x = 1, y = ${y}`, `${a} · 1 · ${y ** b}`, `⇒ ${v}`]); },
+  () => { const n = 9 + qgR(247), b = n.toString(2), L = b.length;
+    return qgMake("num", `What is binary ${b} in decimal?`, n, [n + 1, n - 1, n + 2, n ^ 4], "Add the place values of the 1 bits.",
+      [...[...b].map((d, i) => d === "1" ? `Bit ${L - 1 - i} is 1 ⇒ 2^${L - 1 - i} = ${2 ** (L - 1 - i)}` : "").filter(Boolean), `⇒ ${[...b].map((d, i) => d === "1" ? 2 ** (L - 1 - i) : 0).filter(Boolean).join(" + ")} = ${n}`]); },
+  () => { const n = 1 + qgR(127), f = v => (v & 255).toString(2).padStart(8, "0");
+    return qgMake("num", `What decimal value is the 8-bit two's complement number ${f(-n)}?`, "−" + n, [String(256 - n), n === 1 ? "−2" : "−" + (n - 1), "−" + (n + 1), String(n)], "The first bit is 1, so the number is negative.",
+      ["First bit is 1 ⇒ negative", `Invert every bit ⇒ ${f(n - 1)}`, `Add 1 ⇒ ${f(n)}`, `${f(n)} = ${n}`, `⇒ −${n}`]); },
+  () => { const p = 25 + qgR(5), size = 2 ** (32 - p), h = 1 + qgR(254), net = h - h % size, ip = v => `192.168.1.${v}`; if (net === 0 || h === net) return null;
+    return qgMake("net", `What is the network address of 192.168.1.${h}/${p}?`, ip(net), [ip(0), ip(net + size - 1), ip(net + 1), ip(net - size / 2)], `Networks start at multiples of ${size}.`,
+      [`Host bits = 32 − ${p} = ${32 - p}`, `Block size = 2^${32 - p} = ${size}`, `${h} ÷ ${size} = ${net / size}, remainder ${h % size}`, `${net / size} × ${size} = ${net}`, `⇒ ${ip(net)}`]); },
+  () => { const h = 1 + qgR(4), m = 5 * (1 + qgR(4)), pen = 20 * (2 + qgR(5)), v = h + m * pen / 100;
+    return qgMake("arch", `Cache hit time is ${h} ns, miss rate is ${m}% and miss penalty is ${pen} ns. What is the average memory access time?`, `${v} ns`, [`${pen + h} ns`, `${m * pen / 100} ns`, `${v + h} ns`, `${pen} ns`], "Average time = hit time + miss rate × miss penalty.",
+      ["Average = hit time + miss rate × miss penalty", `${m}% = ${m / 100}`, `${m / 100} × ${pen} = ${m * pen / 100}`, `⇒ ${h} + ${m * pen / 100} = ${v} ns`]); },
+  () => { const k = 4 + qgR(3), n = 10 * (1 + qgR(10)), v = k + n - 1;
+    return qgMake("arch", `An ideal ${k}-stage pipeline runs ${n} instructions with no stalls. How many clock cycles does it take?`, v, [k * n, n, n + k, n - k + 1], "The first instruction takes one cycle per stage, then one finishes every cycle.",
+      [`First instruction takes ${k} cycles`, `${n} − 1 = ${n - 1} instructions remain`, "Each remaining one finishes 1 cycle later", `⇒ ${k} + ${n - 1} = ${v}`]); },
+  () => { const [a, b, c] = [3 * (1 + qgR(5)), 3 * (1 + qgR(5)), 3 * (1 + qgR(5))], v = (a + a + b) / 3;
+    return qgMake("prog", `Jobs with burst times ${a}, ${b} and ${c} arrive together and run first come, first served. What is the average waiting time?`, v, [(a + b + c) / 3, (a + (a + b) + (a + b + c)) / 3, a + b, v + 1, v + 2], "A job waits for every job ahead of it.",
+      ["Job 1 waits 0", `Job 2 waits ${a}`, `Job 3 waits ${a} + ${b} = ${a + b}`, `0 + ${a} + ${a + b} = ${2 * a + b}`, `⇒ ${2 * a + b}/3 = ${v}`]); },
+  () => { const m = [7, 11, 13][qgR(3)], k = 20 + qgR(180), v = k % m;
+    return qgMake("ds", `A hash table has ${m} slots and h(k) = k mod ${m}. Which slot does key ${k} go to?`, v, [(v + 1) % m, Math.floor(k / m), (v + 2) % m, (v + 3) % m], "Take the remainder after dividing by the table size.",
+      [`${k} ÷ ${m} = ${Math.floor(k / m)}, remainder ${v}`, `${Math.floor(k / m)} × ${m} = ${k - v}`, `⇒ ${k} − ${k - v} = ${v}`]); },
+  () => { const n = 5 + qgR(16), v = n * (n - 1) / 2;
+    return qgMake("ds", `How many comparisons does selection sort make on ${n} items?`, v, [n * n, n * (n + 1) / 2, n * (n - 1), n - 1], "It compares n − 1 items, then n − 2, down to 1.",
+      [`Pass 1 makes ${n - 1} comparisons`, `Pass 2 makes ${n - 2}`, "The last pass makes 1", `Sum = ${n}(${n} − 1)/2`, `⇒ ${n * (n - 1)}/2 = ${v}`]); },
+  () => { const ks = shuffled([...Array(30).keys()].slice(1)).slice(0, 5), root = {}, pre = [], ino = [], post = [];
+    const ins = (n, k) => { if (n.k === undefined) { n.k = k; n.l = {}; n.r = {}; } else ins(k < n.k ? n.l : n.r, k); }, walk = n => { if (n.k === undefined) return; pre.push(n.k); walk(n.l); ino.push(n.k); walk(n.r); post.push(n.k); };
+    ks.forEach(k => ins(root, k)); walk(root); const j = a => a.join(", "), kids = [];
+    (function look(n) { if (n.k === undefined) return; if (n.l.k !== undefined || n.r.k !== undefined) kids.push(`${n.k} has left ${n.l.k ?? "none"}, right ${n.r.k ?? "none"}`); look(n.l); look(n.r); })(root);
+    return qgMake("ds", `Insert ${j(ks)} into an empty binary search tree. What is the preorder traversal?`, j(pre), [j(ino), j(post), j(ks), j(pre.slice().reverse())], "Preorder visits the root, then the left subtree, then the right.",
+      [`Root = ${ks[0]}`, "Smaller goes left, larger goes right", ...kids, "Preorder = root, left, right", `⇒ ${j(pre)}`]); },
+  () => { const v = 16 + 4 * qgR(5), o = 10 + qgR(4), r = v - o;
+    return qgMake("arch", `Virtual addresses have ${v} bits and pages are ${2 ** (o - 10)} KB. How many bits is the virtual page number?`, r, [o, v, r + 1, r - 1, r + 2], "Address bits = page number bits + offset bits.",
+      [`${2 ** (o - 10)} KB = 2^${o} bytes`, `Offset needs ${o} bits`, `⇒ ${v} − ${o} = ${r}`]); },
   () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
     return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); }
 ];
-const isEndless = f => f === "endless" || f === "endcalc";
+const isEndless = f => ["endless", "endcalc", "endcs"].includes(f);
 function genEndless(f) {
   for (let t = 0; t < 400; t++) {
     const q = qgList[Math.floor(Math.random() * qgList.length)]();
-    if (q && (f !== "endcalc" || q[0] === "calc")) return q;
+    if (q && (f !== "endcalc" || q[0] === "calc") && (f !== "endcs" || TECH.includes(q[0]))) return q;
   }
   return null;
 }
@@ -3564,7 +3597,7 @@ function drawLearn() {
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   $("qFilters").setAttribute("aria-label", ui.subjPick);
-  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endcalc", "endless", "wrong"].map(f =>
+  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endcalc", "endcs", "endless", "wrong"].map(f =>
     `<option value="${f}"${learn.filter === f ? " selected" : ""}>${f === "all" ? ui.all : f === "wrong" ? ui.wrongBook(wrongs.length) : ui.subj[f]}</option>`).join("");
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   $("qScore").textContent = ui.score(sc.correct, sc.total);
@@ -3654,9 +3687,9 @@ function drawExam() {
   const L = i => String.fromCharCode(65 + i), n = exam.qs.length;
   if (exam.done) {
     const bad = exam.qs.filter(x => x.a !== x.q[3]), best = Math.max(...store.get("sdb.exams", []).map(h => h.s), exam.done.score);
-    el.innerHTML = `<h4>${t.score}</h4><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
+    el.innerHTML = `<h3>${t.score}</h3><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
       <div class="qacts"><button class="chip" type="button" data-ex="again">${t.again}</button><button class="chip" type="button" data-ex="close">${t.done}</button></div>
-      ${bad.length ? `<h4 style="margin-top:18px">${t.rev}</h4><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
+      ${bad.length ? `<h3 style="margin-top:18px">${t.rev}</h3><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
         <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div>${stepsOf(x.q) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${stepsOf(x.q).map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
     return;
   }
@@ -3694,7 +3727,7 @@ setInterval(() => {
 function drawSubjects() {
   const ui = UI[lang], sj = store.get("sdb.subj", {});
   const rows = Object.keys(sj).filter(k => ui.subj[k] && sj[k][1] > 0).map(k => ({ k, c: sj[k][0], n: sj[k][1], p: Math.round(sj[k][0] / sj[k][1] * 100) })).sort((a, b) => a.p - b.p || b.n - a.n);
-  $("subjs").innerHTML = `<h4>${ui.subjT}</h4><p class="tmsg" style="margin:0 0 6px;text-align:left">${rows.length ? ui.subjTip : ui.subjNone}</p>` +
+  $("subjs").innerHTML = `<h3>${ui.subjT}</h3><p class="tmsg" style="margin:0 0 6px;text-align:left">${rows.length ? ui.subjTip : ui.subjNone}</p>` +
     rows.map(r => `<button type="button" data-subj="${r.k}"><span>${ui.subj[r.k]}</span><span>${r.p}% · ${r.c}/${r.n}</span><span class="progress"><i style="width:${r.p}%"></i></span></button>`).join("");
 }
 $("subjs").onclick = e => {
@@ -3759,7 +3792,7 @@ function saveReminders() { store.set("sdb.reminders", reminders); drawReminders(
 
 function drawReminders() {
   const ui = UI[lang];
-  $("rText").placeholder = ui.rPh;
+  $("rText").placeholder = ui.rPh; $("rText").setAttribute("aria-label", ui.rPh); $("rTime").setAttribute("aria-label", ui.rTimeL);
   $("rAdd").textContent = ui.rAdd;
   $("rNotify").textContent = notifyAllowed() ? ui.notifyOn : ui.notifyOff;
   $("rHint").textContent = ui.rHint;
@@ -4025,7 +4058,7 @@ function drawWorld() {
   const groups = [["us", ui.wUS], ["world", ui.wWorld], ["mine", ui.wMine]];
   $("wPlaces").innerHTML = groups.map(([gk, gl]) => {
     const ps = all.filter(p => p.group === gk); if (!ps.length) return "";
-    return `<h4>${gl}</h4>` + ps.map(p => `<button class="wplace" type="button" data-place="${p.key}" aria-current="${p.key === wSel}">
+    return `<h3>${gl}</h3>` + ps.map(p => `<button class="wplace" type="button" data-place="${p.key}" aria-current="${p.key === wSel}">
       <span>${esc(p.name)}</span><small>${fmtZone(p.tz)}</small></button>`).join("");
   }).join("");
   const p = all.find(x => x.key === wSel);
@@ -4039,7 +4072,7 @@ function drawWorld() {
       <div class="fact"><div class="k">${ui.wDiff}</div><div class="v">${off === 0 ? ui.same : `${off > 0 ? "+" : ""}${off} ${ui.hrs}`}</div></div>
       <div class="fact"><div class="k">${ui.wx}</div><div class="v" id="wWx">${wxText(wxFor(p.g))}</div></div>
     </div>
-    <h4 style="margin:4px 0;font-size:.85rem">${ui.wNews}</h4>
+    <h3 style="margin:4px 0;font-size:.85rem">${ui.wNews}</h3>
     <ul class="wnews">${links.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n)}</span><small>${ui.wOpen}</small></a></li>`).join("")}</ul>
     ${p.city !== undefined && p.city !== current().city ? `<div style="margin-top:12px"><button class="btn" type="button" id="wSet" style="padding:9px 18px;font-size:.9rem">${ui.wSet}</button></div>` : ""}
     <p class="tmsg" style="margin-top:12px">${ui.wNote}</p>`;
@@ -4213,9 +4246,9 @@ function drawBoard() {
   const el = $("board"), ui = UI[lang], B = window.sdbBoard;
   if (!B) { el.hidden = true; return; }
   el.hidden = false;
-  if (!B.signedIn()) { el.innerHTML = `<h4>${ui.board}</h4><p class="tmsg">${ui.bNeed}</p>`; return; }
+  if (!B.signedIn()) { el.innerHTML = `<h3>${ui.board}</h3><p class="tmsg">${ui.bNeed}</p>`; return; }
   const me = B.me();
-  el.innerHTML = `<h4>${ui.board} · ${weekKey()}</h4>
+  el.innerHTML = `<h3>${ui.board} · ${weekKey()}</h3>
     <div class="brow">
       ${me ? `<span class="tmsg">${esc(me)}</span><button class="chip" type="button" id="bLeave">${ui.bLeave}</button>`
            : `<input id="bName" maxlength="20" placeholder="${ui.bName}" value="${esc(B.suggestName())}"><button class="chip" type="button" id="bJoin">${ui.bJoin}</button>`}
