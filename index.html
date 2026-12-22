@@ -785,7 +785,7 @@
   .qtext { margin: 20px 0 16px; font-size: 1.15rem; line-height: 1.5; }
   .opts { grid-template-columns: 1fr; } .opt, body.light .opt { min-height: 52px; padding: 13px 16px; border-radius: 16px; border: 1.5px solid transparent; background: var(--soft); font-size: 1rem; }
   .opt.right, body.light .opt.right { background: rgba(60,180,110,.24); border-color: #3cb46e; } .opt.wrong, body.light .opt.wrong { background: rgba(224,86,74,.2); border-color: #e0564a; }
-  .quiz > .presets { justify-content: center; } #qNext.btn { width: 100%; }
+  #qMain > .presets { justify-content: center; } #qNext.btn { width: 100%; }
   .exstart { margin-top: 10px; padding-top: 4px; } .exam .qacts .chip { flex: 1 1 40%; min-height: 48px; }
   .exstart .qacts .chip { flex: 1; }
   .exdots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; } .exdots button { width: 100%; height: 34px; border: 0; background: var(--soft); }
@@ -868,6 +868,8 @@
   .steps { margin-top: 14px; } .steps ol, .panel .steps ol { list-style: none; margin: 0; padding: 0 0 0 18px; display: block; border-left: 2px solid var(--a2); }
   .steps li, .panel .steps li, .panel .exrev .steps li { display: block; margin: 0; padding: 7px 0; background: none; border-radius: 0; font-size: 1.02rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
   .steps li:last-child { font-weight: 600; } .steps li.new { animation: rise .4s cubic-bezier(.2, .9, .3, 1) both; }
+  .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } .qpick h3 { margin: 12px 0 0; font-size: .82rem; font-weight: 600; color: var(--muted); } .qpick .qacts { gap: 7px; margin-top: 6px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
+  .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
@@ -1070,7 +1072,14 @@
       </div>
       <div class="exam quiz" id="exam" hidden></div>
       <div class="quiz" id="quizBox">
-        <div class="qhead"><select id="qFilters" class="pick"></select><span class="tmsg" id="qScore"></span></div>
+        <div class="qpick" id="qPick" hidden>
+          <p class="qtext" id="qPickT"></p>
+          <div id="qGroups"></div>
+          <button class="btn" id="qPickGo" type="button"></button>
+          <button class="aclink" id="qPickWrong" type="button" hidden></button>
+        </div>
+        <div id="qMain">
+        <div class="qhead"><button class="chip qsubs" id="qSubs" type="button"></button><span class="tmsg" id="qScore"></span></div>
         <p class="qtext" id="qText"></p>
         <div class="opts" id="qOpts"></div>
         <p class="qexp" id="qExp" hidden></p>
@@ -1079,6 +1088,7 @@
           <button class="chip" id="qNext" type="button"></button>
         </div>
         <details class="fold exstart"><summary id="exT"></summary><p class="tmsg" id="exD"></p><div class="qacts" id="exBtns"></div></details>
+        </div>
       </div>
     </div>
     <div id="paneRemind" role="tabpanel" hidden>
@@ -1475,12 +1485,13 @@ Object.assign(UI.zh, {
   signedOut: "已登出，資料只存在這台裝置", signOutQ: "再按一次登出", syncErr: "同步失敗，稍後會再試", syncErrPerm: "同步失敗：雲端資料庫拒絕存取。請確認 Firebase 的 Firestore 規則已經發佈。", syncErrNet: "同步失敗：目前沒有網路，連上後會自動同步。",
   learnTab: "學習", speak: "發音", qNext: "下一題", wNext: "換一個單字", right: "答對了！", wrong: "正確答案是",
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
-  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分", endcs: "無限計概", endeng: "無限英文", endmix: "轉學考綜合" },
+  subj: { arith: "算術", alg: "代數與幾何", stat: "統計與機率", calc: "微積分", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", sci: "自然科學", geo: "世界地理", hist: "歷史", money: "理財與經濟", en: "英文", cs: "電腦科學", zh: "國文" },
+  grp: { math: "數學", comp: "電腦科學", world: "認識世界", lang: "語言", own: "自己加的題目" }, pickT: "想練什麼？可以選好幾個。", pickGo: "開始",
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
-  ex: { t: "模擬考", d: "依上面選的科目出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
+  ex: { t: "模擬考", d: "依你選的科目平均出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
   subjT: "各科正確率", subjTip: "從最弱的科目排起，點一下直接練習。", subjNone: "答幾題之後，這裡會顯示你最需要加強的科目。",
   know: "認識", unsure: "還不熟", mastered: (a, b) => `已掌握 ${a}／${b} 個單字`,
   remindTab: "提醒", rPh: "提醒內容，例如：打開網站看今天的鼓勵語", rDefault: "看看今天的鼓勵語，做一題練習 ",
@@ -1566,12 +1577,13 @@ Object.assign(UI.en, {
   signedOut: "Signed out. Data stays on this device only.", signOutQ: "Tap again to sign out", syncErr: "Sync failed. Will retry.", syncErrPerm: "Sync failed: the cloud database refused access. Check that the Firestore rules are published in Firebase.", syncErrNet: "Sync failed: you're offline. It will sync when you're back online.",
   learnTab: "Learn", speak: "Listen", qNext: "Next question", wNext: "New word", right: "Correct!", wrong: "The answer is",
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
-  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus", endcs: "Endless computer science", endeng: "Endless English", endmix: "Exam mix" },
+  subj: { arith: "Arithmetic", alg: "Algebra & geometry", stat: "Statistics", calc: "Calculus", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", sci: "Science", geo: "World geography", hist: "History", money: "Money & economics", en: "English", cs: "Computer science", zh: "Chinese" },
+  grp: { math: "Math", comp: "Computer science", world: "The world", lang: "Language", own: "Your own questions" }, pickT: "What do you want to practice? Pick as many as you like.", pickGo: "Start",
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
   due: n => `${n} to review today`, noDue: "All reviews done for today",
-  ex: { t: "Mock exam", d: "Uses the subject chosen above. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
+  ex: { t: "Mock exam", d: "Spread evenly over the subjects you chose. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
   subjT: "Accuracy by subject", subjTip: "Weakest first. Tap one to practice it.", subjNone: "Answer a few questions and your weakest subjects will show up here.",
   know: "Know it", unsure: "Not yet", mastered: (a, b) => `${a}/${b} words mastered`,
   remindTab: "Reminders", rPh: "Reminder text, e.g. check today's boost", rDefault: "Check today's boost and do one practice question ",
@@ -2474,7 +2486,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "50";
+const APP_VERSION = "51";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3345,7 +3357,102 @@ const QUIZ = [
   ["en", "My phone needs ___.", ["charging", "charge", "charged", "to charging"], 0, "need + -ing has a passive meaning, the same as needs to be charged."],
   ["en", "Choose the word opposite in meaning to \"expand\".", ["shrink", "grow", "explain", "extend"], 0, "expand means to become larger."],
   ["en", "Choose the word opposite in meaning to \"vague\".", ["clear", "weak", "empty", "slow"], 0, "vague means not clear."],
-  ["en", "Choose the word closest in meaning to \"diligent\".", ["hard-working", "lazy", "polite", "clever"], 0, "A diligent person works carefully and steadily."]
+  ["en", "Choose the word closest in meaning to \"diligent\".", ["hard-working", "lazy", "polite", "clever"], 0, "A diligent person works carefully and steadily."],
+  ["arith", "What is 3/4 as a percentage?", ["75%", "34%", "70%", "43%"], 0, "3 ÷ 4 = 0.75, which is 75%."],
+  ["arith", "What is 0.2 as a fraction in lowest terms?", ["1/5", "1/2", "2/5", "1/20"], 0, "0.2 = 2/10 = 1/5."],
+  ["arith", "What is any nonzero number raised to the power 0?", ["1", "0", "The number itself", "Undefined"], 0, "a⁰ = 1 for every a ≠ 0."],
+  ["arith", "What is −7 × −6?", ["42", "−42", "13", "−13"], 0, "A negative times a negative is positive."],
+  ["arith", "What is the square root of 144?", ["12", "14", "72", "24"], 0, "12 × 12 = 144."],
+  ["arith", "How many millimeters are in 2.5 meters?", ["2,500", "250", "25,000", "25"], 0, "1 meter = 1,000 millimeters."],
+  ["arith", "A map uses a scale of 1 to 50,000. How far is 2 cm on the map in real life?", ["1 km", "100 m", "10 km", "2.5 km"], 0, "2 cm × 50,000 = 100,000 cm = 1 km."],
+  ["arith", "If 4 workers finish a job in 6 days, how long do 8 workers take at the same rate?", ["3 days", "12 days", "4 days", "2 days"], 0, "The job is 24 worker-days, and 24 ÷ 8 = 3."],
+  ["alg", "Which expression equals (a + b)²?", ["a² + 2ab + b²", "a² + b²", "a² + ab + b²", "2a + 2b"], 0, "Multiply (a + b)(a + b)."],
+  ["alg", "Which expression equals a² − b²?", ["(a − b)(a + b)", "(a − b)²", "(a + b)²", "a(a − b)"], 0, "This is the difference of two squares."],
+  ["alg", "What is the slope of the line y = −3x + 5?", ["−3", "5", "3", "−5"], 0, "In y = mx + b, the slope is m."],
+  ["alg", "What is the y-intercept of the line y = 2x − 7?", ["−7", "2", "7", "−2"], 0, "Set x = 0."],
+  ["alg", "For ax² + bx + c = 0, what does b² − 4ac < 0 mean?", ["No real roots", "Two equal roots", "Two different real roots", "One root is 0"], 0, "The square root of a negative number is not real."],
+  ["alg", "What is the slope of a line perpendicular to y = 2x?", ["−1/2", "2", "−2", "1/2"], 0, "Slopes of perpendicular lines multiply to −1."],
+  ["alg", "Solve |x| = 5 for real x.", ["x = 5 or x = −5", "x = 5 only", "x = −5 only", "No solution"], 0, "Both numbers are 5 away from 0."],
+  ["alg", "Solve −2x > 6.", ["x < −3", "x > −3", "x > 3", "x < 3"], 0, "Dividing by a negative number flips the inequality."],
+  ["alg", "What is the sum of the interior angles of a triangle?", ["180°", "90°", "360°", "270°"], 0, "This holds for every flat triangle."],
+  ["alg", "A right triangle has legs 3 and 4. How long is the hypotenuse?", ["5", "7", "6", "25"], 0, "3² + 4² = 25, and √25 = 5."],
+  ["alg", "What is the area of a circle with radius r?", ["πr²", "2πr", "πr", "4πr²"], 0, "2πr is the circumference."],
+  ["stat", "Which measure is least affected by one extreme value?", ["Median", "Mean", "Range", "Maximum"], 0, "The median depends on the middle position, not on the size of the extremes."],
+  ["stat", "In a normal distribution, about what share of values lies within 1 standard deviation of the mean?", ["68%", "50%", "95%", "99.7%"], 0, "The pattern is about 68%, 95% and 99.7% for 1, 2 and 3 standard deviations."],
+  ["stat", "What does a correlation of −0.9 describe?", ["A strong negative linear relationship", "No relationship", "A strong positive linear relationship", "A cause and its effect"], 0, "The sign gives the direction and the size gives the strength. Correlation alone does not prove cause."],
+  ["stat", "Two events are independent. What is P(A and B)?", ["P(A) × P(B)", "P(A) + P(B)", "P(A) − P(B)", "P(A) ÷ P(B)"], 0, "Independence means one event does not change the chance of the other."],
+  ["stat", "What is the probability of rolling an even number on a fair six-sided die?", ["1/2", "1/3", "1/6", "2/3"], 0, "2, 4 and 6 are 3 of the 6 outcomes."],
+  ["stat", "A fair coin lands heads 5 times in a row. What is the chance of heads on the next flip?", ["1/2", "1/64", "Less than 1/2", "More than 1/2"], 0, "The coin has no memory."],
+  ["stat", "What does the mode of a data set mean?", ["The value that appears most often", "The middle value", "The average", "The largest value"], 0, "A data set can have more than one mode."],
+  ["stat", "What is the total probability of all possible outcomes?", ["1", "0", "100", "It depends"], 0, "Something must happen, so the probabilities add up to 1."],
+  ["stat", "A larger random sample usually makes the standard error…", ["smaller", "larger", "zero", "negative"], 0, "The standard error is the standard deviation divided by √n."],
+  ["stat", "What is a false positive?", ["A test says yes when the truth is no", "A test says no when the truth is yes", "A correct yes", "A correct no"], 0, "It is also called a type I error."],
+  ["sci", "What force keeps the planets in orbit around the Sun?", ["Gravity", "Magnetism", "Friction", "Air pressure"], 0, "Gravity pulls each planet toward the Sun."],
+  ["sci", "Which gas do plants take in for photosynthesis?", ["Carbon dioxide", "Oxygen", "Nitrogen", "Hydrogen"], 0, "Plants use carbon dioxide, water and light to make sugar, and release oxygen."],
+  ["sci", "Which gas makes up most of Earth's atmosphere?", ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], 0, "Nitrogen is about 78% and oxygen about 21%."],
+  ["sci", "What is the center of an atom called?", ["Nucleus", "Electron", "Molecule", "Shell"], 0, "The nucleus holds the protons and neutrons."],
+  ["sci", "Which particle has a negative charge?", ["Electron", "Proton", "Neutron", "Nucleus"], 0, "Protons are positive and neutrons have no charge."],
+  ["sci", "What part of the cell holds most of its DNA in animals and plants?", ["Nucleus", "Cell membrane", "Ribosome", "Vacuole"], 0, "Mitochondria also hold a small amount of DNA."],
+  ["sci", "What do mitochondria mainly do?", ["Release energy the cell can use", "Store genes", "Digest waste", "Build cell walls"], 0, "They make most of the cell's ATP."],
+  ["sci", "What is a pH of 7 at room temperature?", ["Neutral", "Acidic", "Basic", "Explosive"], 0, "Below 7 is acidic and above 7 is basic."],
+  ["sci", "Which planet is the largest in our solar system?", ["Jupiter", "Saturn", "Earth", "Neptune"], 0, "Jupiter has more mass than all the other planets combined."],
+  ["sci", "What causes the seasons on Earth?", ["The tilt of Earth's axis", "The distance from the Sun", "The Moon's gravity", "Ocean currents"], 0, "The tilt changes how directly sunlight falls on each half of the Earth."],
+  ["sci", "What travels fastest in empty space?", ["Light", "Sound", "A rocket", "Wind"], 0, "Light moves at about 300,000 km per second. Sound cannot travel through empty space."],
+  ["sci", "What is the process of a liquid turning into a gas called?", ["Evaporation", "Condensation", "Freezing", "Melting"], 0, "Condensation is the reverse."],
+  ["sci", "Which blood cells carry oxygen?", ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"], 0, "They contain hemoglobin, which binds oxygen."],
+  ["sci", "What is the SI unit of force?", ["Newton", "Joule", "Watt", "Pascal"], 0, "1 newton gives 1 kg an acceleration of 1 m/s²."],
+  ["sci", "What does an object do if no net force acts on it?", ["Keeps its velocity", "Slows down", "Speeds up", "Falls"], 0, "This is Newton's first law."],
+  ["sci", "Which waves need a material to travel through?", ["Sound waves", "Light waves", "Radio waves", "X-rays"], 0, "Electromagnetic waves can cross empty space."],
+  ["sci", "What is the chemical formula of table salt?", ["NaCl", "KCl", "H₂O", "CO₂"], 0, "It is made of sodium and chlorine."],
+  ["sci", "What do antibiotics work against?", ["Bacteria", "Viruses", "All germs", "Allergies"], 0, "They do not work on viral infections such as the common cold."],
+  ["sci", "How long does Earth take to go around the Sun?", ["About 365 days", "24 hours", "About 30 days", "10 years"], 0, "One spin on its axis takes about 24 hours."],
+  ["sci", "Which layer of the atmosphere holds most of the ozone?", ["Stratosphere", "Troposphere", "Mesosphere", "Thermosphere"], 0, "The ozone layer absorbs much of the Sun's ultraviolet light."],
+  ["geo", "Which is the largest ocean?", ["Pacific", "Atlantic", "Indian", "Arctic"], 0, "It covers about a third of Earth's surface."],
+  ["geo", "Which is the largest continent by area?", ["Asia", "Africa", "North America", "Europe"], 0, "Asia is also the continent with the most people."],
+  ["geo", "Which is the smallest continent?", ["Australia", "Europe", "Antarctica", "South America"], 0, "It is also the flattest."],
+  ["geo", "What is the highest mountain above sea level?", ["Mount Everest", "K2", "Kilimanjaro", "Mont Blanc"], 0, "Its height is about 8,849 meters."],
+  ["geo", "Which is the largest hot desert?", ["Sahara", "Gobi", "Kalahari", "Arabian"], 0, "Antarctica is larger, but it is a cold desert."],
+  ["geo", "Which imaginary line lies at 0° latitude?", ["Equator", "Prime meridian", "Tropic of Cancer", "International Date Line"], 0, "The prime meridian is 0° longitude."],
+  ["geo", "Which country has the largest area?", ["Russia", "Canada", "China", "United States"], 0, "It is about 17 million square kilometers."],
+  ["geo", "Which river flows through Egypt?", ["Nile", "Amazon", "Danube", "Mekong"], 0, "Most Egyptians live near it."],
+  ["geo", "Which sea lies between Europe and Africa?", ["Mediterranean Sea", "Red Sea", "Black Sea", "Caribbean Sea"], 0, "It joins the Atlantic at the Strait of Gibraltar."],
+  ["geo", "Which canal links the Atlantic and Pacific oceans?", ["Panama Canal", "Suez Canal", "Kiel Canal", "Corinth Canal"], 0, "The Suez Canal links the Mediterranean and the Red Sea."],
+  ["geo", "On which continent is the Amazon rainforest?", ["South America", "Africa", "Asia", "Australia"], 0, "Most of it is in Brazil."],
+  ["geo", "Which is the world's smallest country by area?", ["Vatican City", "Monaco", "Malta", "San Marino"], 0, "It covers less than half a square kilometer."],
+  ["geo", "What are the edges of tectonic plates known for?", ["Earthquakes and volcanoes", "Flat farmland", "Coral reefs", "Hot deserts"], 0, "The ring around the Pacific is a well-known example."],
+  ["geo", "How many degrees of longitude does Earth turn through in one hour?", ["15°", "10°", "24°", "30°"], 0, "360° ÷ 24 = 15°."],
+  ["hist", "Which civilization built the pyramids of Giza?", ["Ancient Egyptians", "Romans", "Maya", "Persians"], 0, "They were built as royal tombs more than 4,500 years ago."],
+  ["hist", "In what year did World War II end?", ["1945", "1918", "1939", "1950"], 0, "It began in Europe in 1939."],
+  ["hist", "In what year did World War I begin?", ["1914", "1905", "1918", "1939"], 0, "It ended in 1918."],
+  ["hist", "In what year did the Berlin Wall fall?", ["1989", "1961", "1975", "1991"], 0, "It was built in 1961. Germany reunited in 1990."],
+  ["hist", "Who was the first person to walk on the Moon?", ["Neil Armstrong", "Yuri Gagarin", "Buzz Aldrin", "John Glenn"], 0, "It happened on July 20, 1969, during Apollo 11."],
+  ["hist", "Who was the first human in space?", ["Yuri Gagarin", "Neil Armstrong", "Valentina Tereshkova", "Alan Shepard"], 0, "He orbited Earth in April 1961."],
+  ["hist", "Who brought movable-type printing to Europe in the 15th century?", ["Johannes Gutenberg", "Leonardo da Vinci", "Isaac Newton", "Marco Polo"], 0, "Movable type had been used in China and Korea earlier."],
+  ["hist", "Where did the Industrial Revolution begin?", ["Great Britain", "France", "Japan", "Italy"], 0, "It started in the 18th century with textiles, coal and steam power."],
+  ["hist", "Where did the Renaissance begin?", ["Italy", "England", "Spain", "Germany"], 0, "Florence was one of its early centers."],
+  ["hist", "Which trade network linked China with the Mediterranean?", ["The Silk Road", "The Amber Road", "The Oregon Trail", "The Hanseatic League"], 0, "Goods, ideas and religions moved along it."],
+  ["hist", "Which empire was ruled by Genghis Khan?", ["Mongol Empire", "Ottoman Empire", "Roman Empire", "Inca Empire"], 0, "It grew into the largest connected land empire in history."],
+  ["hist", "Which empire built Machu Picchu?", ["Inca", "Aztec", "Maya", "Olmec"], 0, "It stands in the Andes of Peru."],
+  ["hist", "In what year did the French Revolution begin?", ["1789", "1776", "1815", "1848"], 0, "The storming of the Bastille was on July 14, 1789."],
+  ["hist", "In what year was the U.S. Declaration of Independence adopted?", ["1776", "1789", "1492", "1812"], 0, "It was adopted on July 4, 1776."],
+  ["hist", "Who led the nonviolent movement for India's independence?", ["Mahatma Gandhi", "Nelson Mandela", "Sun Yat-sen", "Simón Bolívar"], 0, "India became independent in 1947."],
+  ["hist", "Which system of racial segregation ended in South Africa in the early 1990s?", ["Apartheid", "Feudalism", "Serfdom", "Colonialism"], 0, "Nelson Mandela became president after the 1994 election."],
+  ["hist", "Which city was buried when Mount Vesuvius erupted in AD 79?", ["Pompeii", "Rome", "Athens", "Carthage"], 0, "The ash preserved streets, homes and wall paintings."],
+  ["hist", "Who developed the theory of evolution by natural selection with Alfred Russel Wallace?", ["Charles Darwin", "Gregor Mendel", "Louis Pasteur", "Galileo Galilei"], 0, "On the Origin of Species was published in 1859."],
+  ["hist", "Which international organization was founded in 1945 to keep peace?", ["United Nations", "League of Nations", "European Union", "World Trade Organization"], 0, "It replaced the League of Nations."],
+  ["hist", "Which ancient city was the home of the first known democracy?", ["Athens", "Sparta", "Troy", "Babylon"], 0, "Only free adult male citizens could vote."],
+  ["money", "What does inflation mean?", ["Prices rise over time", "Prices fall over time", "Taxes rise", "Wages stop"], 0, "The same money buys less when prices rise."],
+  ["money", "What is compound interest?", ["Interest on the original amount and on past interest", "Interest on the original amount only", "A bank fee", "A type of tax"], 0, "It makes both savings and debts grow faster over time."],
+  ["money", "What does diversification mean in investing?", ["Spreading money over different assets", "Putting everything in one stock", "Borrowing to invest", "Selling everything at once"], 0, "It lowers the effect of any one asset doing badly. It does not remove all risk."],
+  ["money", "What is an emergency fund for?", ["Unexpected costs", "Holidays", "Buying stocks", "Gifts"], 0, "It is kept somewhere safe and easy to reach."],
+  ["money", "What does owning a share of stock mean?", ["You own a small part of the company", "You lent money to the company", "You work for the company", "You get a fixed payment"], 0, "Lending money to a company is a bond."],
+  ["money", "What is a budget?", ["A plan for income and spending", "A bank loan", "A tax form", "A credit score"], 0, "It shows where the money goes before it is spent."],
+  ["money", "If demand rises and supply stays the same, what usually happens to the price?", ["It rises", "It falls", "It stays fixed", "It becomes zero"], 0, "More buyers compete for the same amount."],
+  ["money", "What is an opportunity cost?", ["The value of the best choice you gave up", "The price on the label", "A delivery fee", "A discount"], 0, "Choosing one thing means not choosing another."],
+  ["money", "What is gross income?", ["Income before tax and other deductions", "Income after tax", "Money saved", "Money borrowed"], 0, "Income after deductions is called net income."],
+  ["money", "What does GDP measure?", ["The value of goods and services a country produces", "A country's gold", "A country's population", "Government debt"], 0, "It is usually measured per quarter or per year."],
+  ["money", "What is a common warning sign of a scam?", ["A promise of high returns with no risk", "A written contract", "A clear list of fees", "Time to think it over"], 0, "Pressure to act fast is another warning sign."],
+  ["money", "Why does paying only the minimum on a credit card cost more?", ["Interest keeps growing on the rest", "The price of the item rises", "The card stops working", "Taxes are added"], 0, "The unpaid balance is charged interest again and again."]
 ];
 
 // worked solutions, one small step at a time, keyed by question text
@@ -3460,6 +3567,9 @@ function qgMake(subj, text, correct, wrongs, exp, steps) {
   return steps ? [subj, text, opts, idx, exp, steps] : [subj, text, opts, idx, exp];
 }
 const qgFrac = (p, q) => { let a = p, b = q; while (b) [a, b] = [b, a % b]; return q / a === 1 ? String(p / a) : `${p / a}/${q / a}`; };
+const CAPITALS = [["Argentina", "Buenos Aires"], ["Australia", "Canberra"], ["Austria", "Vienna"], ["Bangladesh", "Dhaka"], ["Belgium", "Brussels"], ["Brazil", "Brasília"], ["Bulgaria", "Sofia"], ["Cambodia", "Phnom Penh"], ["Cameroon", "Yaoundé"], ["Canada", "Ottawa"], ["Chile", "Santiago"], ["China", "Beijing"], ["Colombia", "Bogotá"], ["Costa Rica", "San José"], ["Croatia", "Zagreb"], ["Cuba", "Havana"], ["Czechia", "Prague"], ["Denmark", "Copenhagen"], ["Ecuador", "Quito"], ["Egypt", "Cairo"], ["Estonia", "Tallinn"], ["Ethiopia", "Addis Ababa"], ["Fiji", "Suva"], ["Finland", "Helsinki"], ["France", "Paris"], ["Germany", "Berlin"], ["Ghana", "Accra"], ["Greece", "Athens"], ["Hungary", "Budapest"], ["Iceland", "Reykjavik"], ["India", "New Delhi"], ["Iran", "Tehran"], ["Iraq", "Baghdad"], ["Ireland", "Dublin"], ["Italy", "Rome"], ["Jamaica", "Kingston"], ["Japan", "Tokyo"], ["Jordan", "Amman"], ["Kazakhstan", "Astana"], ["Kenya", "Nairobi"], ["Laos", "Vientiane"], ["Latvia", "Riga"], ["Lebanon", "Beirut"], ["Lithuania", "Vilnius"], ["Madagascar", "Antananarivo"], ["Mexico", "Mexico City"], ["Mongolia", "Ulaanbaatar"], ["Morocco", "Rabat"], ["Nepal", "Kathmandu"], ["Netherlands", "Amsterdam"], ["New Zealand", "Wellington"], ["Nigeria", "Abuja"], ["Norway", "Oslo"], ["Oman", "Muscat"], ["Pakistan", "Islamabad"], ["Panama", "Panama City"], ["Paraguay", "Asunción"], ["Peru", "Lima"], ["Philippines", "Manila"], ["Poland", "Warsaw"], ["Portugal", "Lisbon"], ["Qatar", "Doha"], ["Romania", "Bucharest"], ["Russia", "Moscow"], ["Rwanda", "Kigali"], ["Saudi Arabia", "Riyadh"], ["Senegal", "Dakar"], ["Serbia", "Belgrade"], ["Slovakia", "Bratislava"], ["Slovenia", "Ljubljana"], ["South Korea", "Seoul"], ["Spain", "Madrid"], ["Sweden", "Stockholm"], ["Switzerland", "Bern"], ["Thailand", "Bangkok"], ["Tunisia", "Tunis"], ["Turkey", "Ankara"], ["Uganda", "Kampala"], ["Ukraine", "Kyiv"], ["United Kingdom", "London"], ["Uruguay", "Montevideo"], ["Uzbekistan", "Tashkent"], ["Venezuela", "Caracas"], ["Vietnam", "Hanoi"], ["Zambia", "Lusaka"], ["Zimbabwe", "Harare"]];
+const ELEMENTS = [["Hydrogen", "H"], ["Helium", "He"], ["Lithium", "Li"], ["Carbon", "C"], ["Nitrogen", "N"], ["Oxygen", "O"], ["Fluorine", "F"], ["Neon", "Ne"], ["Sodium", "Na"], ["Magnesium", "Mg"], ["Aluminum", "Al"], ["Silicon", "Si"], ["Phosphorus", "P"], ["Sulfur", "S"], ["Chlorine", "Cl"], ["Argon", "Ar"], ["Potassium", "K"], ["Calcium", "Ca"], ["Titanium", "Ti"], ["Chromium", "Cr"], ["Manganese", "Mn"], ["Iron", "Fe"], ["Cobalt", "Co"], ["Nickel", "Ni"], ["Copper", "Cu"], ["Zinc", "Zn"], ["Bromine", "Br"], ["Silver", "Ag"], ["Tin", "Sn"], ["Iodine", "I"], ["Tungsten", "W"], ["Platinum", "Pt"], ["Gold", "Au"], ["Mercury", "Hg"], ["Lead", "Pb"], ["Uranium", "U"]];
+const qgGcd = (a, b) => b ? qgGcd(b, a % b) : a;
 const qgR = n => Math.floor(Math.random() * n);
 const qgPick = n => { const set = new Set(); while (set.size < n) set.add(1 + qgR(20)); return [...set]; };
 const qgList = [
@@ -3615,23 +3725,85 @@ const qgList = [
   () => { const v = 16 + 4 * qgR(5), o = 10 + qgR(4), r = v - o;
     return qgMake("arch", `Virtual addresses have ${v} bits and pages are ${2 ** (o - 10)} KB. How many bits is the virtual page number?`, r, [o, v, r + 1, r - 1, r + 2], "Address bits = page number bits + offset bits.",
       [`${2 ** (o - 10)} KB = 2^${o} bytes`, `Offset needs ${o} bits`, `⇒ ${v} − ${o} = ${r}`]); },
+  () => { const p = 5 * (1 + qgR(19)), n = 20 * (1 + qgR(20)), v = p * n / 100;
+    return qgMake("arith", `What is ${p}% of ${n}?`, v, [n - v, v + 10, v * 2, p, v + 5], "Percent means out of 100.", [`${p}% = ${p}/100`, `${p} × ${n} = ${p * n}`, `⇒ ${p * n}/100 = ${v}`]); },
+  () => { const a = 2 + qgR(18), b = 2 + qgR(8), c = 2 + qgR(8), d = 1 + qgR(9), v = a + b * c - d;
+    return qgMake("arith", `What is ${a} + ${b} × ${c} − ${d}?`, v, [(a + b) * c - d, a + b * (c - d), v + d, v + 1, v - 1], "Multiply before you add or subtract.", [`${b} × ${c} = ${b * c}`, `${a} + ${b * c} = ${a + b * c}`, `⇒ ${a + b * c} − ${d} = ${v}`]); },
+  () => { const b = 2 + qgR(7), d = 2 + qgR(7), a = 1 + qgR(b - 1), c = 1 + qgR(d - 1), v = qgFrac(a * d + c * b, b * d); if (b === d) return null;
+    return qgMake("arith", `What is ${a}/${b} + ${c}/${d}?`, v, [qgFrac(a + c, b + d), qgFrac(a * c, b * d), qgFrac(a * d + c * b + 1, b * d), qgFrac(a + c, b * d)], "Use a common denominator.",
+      [`Common denominator = ${b} × ${d} = ${b * d}`, `${a}/${b} = ${a * d}/${b * d}`, `${c}/${d} = ${c * b}/${b * d}`, `Sum = ${a * d + c * b}/${b * d}`, `⇒ ${v}`]); },
+  () => { const t = 2 + qgR(6), v = 10 * (2 + qgR(11)), d = v * t;
+    return qgMake("arith", `A car travels ${d} km in ${t} hours. What is its average speed?`, `${v} km/h`, [`${v + 10} km/h`, `${v - 10} km/h`, `${d * t} km/h`, `${v * 2} km/h`], "Speed = distance ÷ time.", ["Speed = distance ÷ time", `⇒ ${d} ÷ ${t} = ${v} km/h`]); },
+  () => { const g = 2 + qgR(9), a = 1 + qgR(9), b = 1 + qgR(9); if (a === b || qgGcd(a, b) !== 1) return null; const x = g * a, y = g * b;
+    const st = []; let p = Math.max(x, y), q = Math.min(x, y); while (q) { st.push(`${p} ÷ ${q} leaves remainder ${p % q}`); [p, q] = [q, p % q]; }
+    return qgMake("arith", `What is the greatest common divisor of ${x} and ${y}?`, g, [g * a * b, g + 1, 1, g * 2, g - 1], "Divide, then keep dividing by the remainder.", [...st, "The last divisor is the answer", `⇒ ${g}`]); },
+  () => { const a = 2 + qgR(8), x = 1 + qgR(12), b = 1 + qgR(20), c = a * x + b;
+    return qgMake("alg", `Solve ${a}x + ${b} = ${c}.`, `x = ${x}`, [`x = ${x + 1}`, `x = ${x - 1}`, `x = ${c - b}`, `x = ${x + b}`], "Undo the addition, then the multiplication.", [`${a}x = ${c} − ${b}`, `${a}x = ${c - b}`, `x = ${c - b}/${a}`, `⇒ x = ${x}`]); },
+  () => { const x = 2 + qgR(12), y = 1 + qgR(x - 1), S = x + y, D = x - y;
+    return qgMake("alg", `If x + y = ${S} and x − y = ${D}, what is x?`, x, [y, S, x + 1, x - 1, D], "Add the two equations.", [`Add both equations ⇒ 2x = ${S} + ${D}`, `2x = ${S + D}`, `⇒ x = ${x}`]); },
+  () => { const a = 1 + qgR(8), b = 1 + qgR(8); if (a === b) return null;
+    return qgMake("alg", `What are the roots of x² − ${a + b}x + ${a * b} = 0?`, `${Math.min(a, b)} and ${Math.max(a, b)}`, [`−${Math.max(a, b)} and −${Math.min(a, b)}`, `1 and ${a * b + 1}`, `${Math.min(a, b)} and ${Math.max(a, b) + 1}`, `${a + b} and ${a * b}`], "Find two numbers with this sum and product.",
+      [`Two numbers with product ${a * b} and sum ${a + b}`, `${a} × ${b} = ${a * b} and ${a} + ${b} = ${a + b}`, `(x − ${a})(x − ${b}) = 0`, `⇒ ${Math.min(a, b)} and ${Math.max(a, b)}`]); },
+  () => { const a = 1 + qgR(9), b = 1 + qgR(9);
+    return qgMake("alg", `Expand (x + ${a})(x + ${b}).`, `x² + ${a + b}x + ${a * b}`, [`x² + ${a * b}x + ${a + b}`, `x² + ${a * b}`, `x² + ${a + b}x + ${a + b}`, `x² + ${a + b + 1}x + ${a * b}`], "Multiply every pair of terms.", ["x · x = x²", `x · ${b} + ${a} · x = ${a + b}x`, `${a} · ${b} = ${a * b}`, `⇒ x² + ${a + b}x + ${a * b}`]); },
+  () => { const x = qgR(6), y = qgR(6), m = 1 + qgR(5), k = 1 + qgR(4), x2 = x + k, y2 = y + m * k;
+    return qgMake("alg", `What is the slope of the line through (${x}, ${y}) and (${x2}, ${y2})?`, m, [m + 1, "−" + m, m * k + 1, qgFrac(1, m + 1), m + 2], "Slope = change in y ÷ change in x.", [`Change in y = ${y2} − ${y} = ${m * k}`, `Change in x = ${x2} − ${x} = ${k}`, `⇒ ${m * k}/${k} = ${m}`]); },
+  () => { const a = 1 + qgR(9), d = 2 + qgR(7), n = 8 + qgR(13), v = a + (n - 1) * d;
+    return qgMake("alg", `What is term number ${n} of the sequence ${a}, ${a + d}, ${a + 2 * d}, …?`, v, [v + d, v - d, n * d, v + 1], "The terms go up by the same amount each time.", [`First term = ${a}`, `Difference = ${d}`, `Term ${n} = ${a} + (${n} − 1) × ${d}`, `⇒ ${a} + ${(n - 1) * d} = ${v}`]); },
+  () => { const a = shuffled([...Array(20).keys()]).slice(0, 4).map(x => x + 1); let e = 5 - a.reduce((x, y) => x + y) % 5; const d = [...a, e], S = d.reduce((x, y) => x + y), v = S / 5;
+    return qgMake("stat", `What is the mean of ${d.join(", ")}?`, v, [v + 1, v - 1, S, d.slice().sort((x, y) => x - y)[2], v + 2], "Add the values, then divide by how many there are.", [`Sum = ${S}`, "There are 5 values", `⇒ ${S}/5 = ${v}`]); },
+  () => { const d = shuffled([...Array(30).keys()]).slice(0, 5).map(x => x + 1), o = d.slice().sort((x, y) => x - y);
+    return qgMake("stat", `What is the median of ${d.join(", ")}?`, o[2], [d[2], o[1], o[3], o[4], o[0]], "Sort the values and take the middle one.", [`Sort ⇒ ${o.join(", ")}`, "The middle of 5 values is number 3", `⇒ ${o[2]}`]); },
+  () => { const r = 2 + qgR(7), b = 2 + qgR(7), v = qgFrac(r, r + b);
+    return qgMake("stat", `A bag has ${r} red and ${b} blue balls. What is the chance of drawing red?`, v, [qgFrac(b, r + b), qgFrac(r, b), qgFrac(1, r), qgFrac(1, r + b), qgFrac(r + 1, r + b)], "Chance = wanted outcomes ÷ all outcomes.", [`All balls = ${r} + ${b} = ${r + b}`, `Red balls = ${r}`, `${r}/${r + b}`, `⇒ ${v}`]); },
+  () => { const n = 5 + qgR(11), v = n * (n - 1) / 2;
+    return qgMake("stat", `In how many ways can you choose 2 people from ${n}?`, v, [n * (n - 1), 2 * n, n * n, v + n], "Order does not matter, so divide by 2.", [`First person ${n} ways`, `Second person ${n - 1} ways`, `${n} × ${n - 1} = ${n * (n - 1)}`, "Each pair was counted twice", `⇒ ${n * (n - 1)}/2 = ${v}`]); },
+  () => { const P = 1000 * (1 + qgR(9)), r = 1 + qgR(9), t = 2 + qgR(5), v = P * r * t / 100, f = x => x.toLocaleString("en-US");
+    return qgMake("money", `How much simple interest does ${f(P)} earn at ${r}% a year for ${t} years?`, f(v), [f(v / t), f(P + v), f(v * 2), f(v + P / 100)], "Interest = amount × rate × years.", [`One year = ${f(P)} × ${r}/100 = ${f(P * r / 100)}`, `${f(P * r / 100)} × ${t}`, `⇒ ${f(v)}`]); },
+  () => { const P = 10000 * (1 + qgR(5)), r = [5, 10, 20][qgR(3)], f = x => x.toLocaleString("en-US"), a = P * (100 + r) / 100, v = a * (100 + r) / 100;
+    return qgMake("money", `${f(P)} grows ${r}% a year, compounded yearly. How much is it after 2 years?`, f(v), [f(P + 2 * P * r / 100), f(a), f(v + P * r / 100), f(P * 2)], "The second year also earns interest on the first year's interest.", [`After 1 year ${f(P)} + ${f(P * r / 100)} = ${f(a)}`, `${r}% of ${f(a)} = ${f(v - a)}`, `⇒ ${f(a)} + ${f(v - a)} = ${f(v)}`]); },
+  () => { const P = 20 * (5 + qgR(40)), r = 5 * (1 + qgR(12)), c = P * r / 100;
+    return qgMake("money", `An item costs ${P}. What is the price after ${r}% off?`, P - c, [c, P + c, P - r, P - c + 10], "Subtract the discount from the price.", [`${r}% of ${P} = ${c}`, `⇒ ${P} − ${c} = ${P - c}`]); },
+  () => { const a = 20 * (1 + qgR(20)), r = 5 * (1 + qgR(12)), b = a + a * r / 100;
+    return qgMake("money", `A price rises from ${a} to ${b}. What is the percent increase?`, `${r}%`, [`${b - a}%`, `${r + 5}%`, `${Math.round((b - a) / b * 100)}%`, `${100 + r}%`, `${r + 10}%`], "Compare the change with the starting price.", [`Change = ${b} − ${a} = ${b - a}`, `${b - a}/${a} = ${r / 100}`, `⇒ ${r}%`]); },
+  () => { const [n, y] = ELEMENTS[qgR(ELEMENTS.length)], o = shuffled(ELEMENTS.filter(e => e[0] !== n)).slice(0, 3);
+    return qgR(2) ? qgMake("sci", `What is the chemical symbol for ${n.toLowerCase()}?`, y, o.map(e => e[1]), `${n} is written ${y}.`) : qgMake("sci", `Which element has the symbol ${y}?`, n, o.map(e => e[0]), `${y} stands for ${n.toLowerCase()}.`); },
+  () => { const m = 2 + qgR(19), a = 2 + qgR(9), v = m * a;
+    return qgMake("sci", `What net force gives a ${m} kg object an acceleration of ${a} m/s²?`, `${v} N`, [`${m + a} N`, `${v + m} N`, `${v * 10} N`, `${Math.abs(m - a)} N`], "Newton's second law is F = ma.", ["F = ma", `⇒ ${m} × ${a} = ${v} N`]); },
+  () => { const r = 2 + qgR(19), i = 2 + qgR(5), v = r * i;
+    return qgMake("sci", `A current of ${i} A flows through a ${r} Ω resistor. What is the voltage across it?`, `${v} V`, [`${r + i} V`, `${v + r} V`, `${v * i} V`, `${v + i} V`], "Ohm's law is V = IR.", ["V = IR", `⇒ ${i} × ${r} = ${v} V`]); },
+  () => { const d = 2 + qgR(9), V = 5 * (1 + qgR(10)), m = d * V;
+    return qgMake("sci", `An object has a mass of ${m} g and a volume of ${V} cm³. What is its density?`, `${d} g/cm³`, [`${m * V} g/cm³`, `${d + 1} g/cm³`, `${m - V} g/cm³`, `${d + 2} g/cm³`], "Density = mass ÷ volume.", ["Density = mass ÷ volume", `⇒ ${m} ÷ ${V} = ${d} g/cm³`]); },
+  () => { const [n, c] = CAPITALS[qgR(CAPITALS.length)], o = shuffled(CAPITALS.filter(e => e[0] !== n)).slice(0, 3);
+    return qgR(2) ? qgMake("geo", `What is the capital of ${n}?`, c, o.map(e => e[1]), `${c} is the capital of ${n}.`) : qgMake("geo", `${c} is the capital of which country?`, n, o.map(e => e[0]), `${c} is the capital of ${n}.`); },
   () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
     return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); },
   () => { const k = WORDS.filter(x => new RegExp(`\\b${x[0]}\\b`).test(x[3])), a = k[qgR(k.length)]; // fill in the blank, from the example sentences
     const o = shuffled(WORDS.filter(x => x[1] === a[1] && x !== a)).slice(0, 3).map(x => x[0]);
     return qgMake("en", `${a[3].replace(new RegExp(`\\b${a[0]}\\b`), "___")} (${a[2]})`, a[0], o, `${a[0]} means ${a[2]}.`); }
 ];
-const isEndless = f => ["endless", "endcalc", "endcs", "endeng", "endmix"].includes(f);
-function genEndless(f) {
-  if (f === "endmix") { const r = Math.random(); f = r < .5 ? "endcalc" : r < .8 ? "endcs" : "endeng"; } // half calculus, then CS, then English
-  for (let t = 0; t < 400; t++) {
-    const q = qgList[Math.floor(Math.random() * qgList.length)]();
-    if (q && (f !== "endcalc" || q[0] === "calc") && (f !== "endcs" || TECH.includes(q[0])) && (f !== "endeng" || q[0] === "en")) return q;
-  }
+// each generator makes questions for one subject. Sorted once, on first use
+let GEN_BY = null;
+function gensFor(k) {
+  if (!GEN_BY) { GEN_BY = {}; qgList.forEach(g => { let q = null; for (let t = 0; t < 200 && !q; t++) q = g(); if (q) (GEN_BY[q[0]] = GEN_BY[q[0]] || []).push(g); }); }
+  return GEN_BY[k] || [];
+}
+function genFor(k) {
+  const g = gensFor(k);
+  for (let t = 0; t < 60 && g.length; t++) { const q = g[Math.floor(Math.random() * g.length)](); if (q) return q; }
   return null;
 }
 const TECH = ["cs", "num", "logic", "arch", "ds", "net", "db", "prog"];
-const learn = { word: 0, q: 0, gen: null, picked: null, filter: store.get("sdb.qfilter", "all") };
+const learn = { word: 0, q: 0, gen: null, picked: null, recent: [] };
+// subjects are each person's own choice. Nothing is picked in advance
+const GROUPS = [["math", ["arith", "alg", "stat", "calc"]], ["comp", ["num", "logic", "arch", "ds", "net", "db", "prog"]], ["world", ["sci", "geo", "hist", "money"]], ["lang", ["en"]]];
+learn.subs = store.get("sdb.qsubs", null);
+if (!Array.isArray(learn.subs)) { // carry over a single subject someone had already chosen
+  const old = store.get("sdb.qfilter", ""), map = { endcalc: ["calc"], endeng: ["en"], cs: TECH.slice(1), endcs: TECH.slice(1) };
+  learn.subs = map[old] || (GROUPS.some(g => g[1].includes(old)) ? [old] : []);
+}
+learn.picking = !learn.subs.length; learn.wrongOnly = false;
+const setSubs = a => { learn.subs = a; learn.wrongOnly = false; learn.picking = !a.length; store.set("sdb.qsubs", a); };
 // options appear in a different order each day, so the answer's position can't be memorized
 function optOrder(q) {
   const o = q[2].map((_, i) => i); if (learn.gen) return o;
@@ -3661,9 +3833,15 @@ function pickWord(avoid) {
   // nothing new or due: the ones coming up soonest
   return any(ids.sort((x, y) => (wordDue[WORDS[x][0]] || "").localeCompare(wordDue[WORDS[y][0]] || "")).slice(0, 10));
 }
-function poolFor(filter) {
-  if (filter === "wrong") return wrongs.filter(i => QUIZ[i]);
-  return QUIZ.map((q, i) => i).filter(i => filter === "all" || (filter === "cs" ? TECH.includes(QUIZ[i][0]) : QUIZ[i][0] === filter));
+const bankFor = k => QUIZ.map((q, i) => i).filter(i => QUIZ[i][0] === k);
+// one question for a subject: from the fixed bank or freshly generated, avoiding recent ones
+function pickQ(k, seen) {
+  for (let t = 0; t < 40; t++) {
+    const bank = bankFor(k), gen = gensFor(k).length && (!bank.length || Math.random() < .6) ? genFor(k) : null;
+    const id = gen ? -1 : bank.length ? bank[Math.floor(Math.random() * bank.length)] : null; if (id === null) continue;
+    const q = gen || QUIZ[id]; if (!seen.includes(q[1])) return { id, q };
+  }
+  return null;
 }
 (function initLearn() {
   const r = rng(hash("learn" + todayKey()));
@@ -3685,9 +3863,16 @@ function drawLearn() {
   $("wProg").textContent = ui.mastered(mastered, WORDS.length) + (mastered ? " · " + (due ? ui.due(due) : ui.noDue) : "");
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
-  $("qFilters").setAttribute("aria-label", ui.subjPick);
-  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endmix", "endcalc", "endcs", "endeng", "endless", "wrong"].map(f =>
-    `<option value="${f}"${learn.filter === f ? " selected" : ""}>${f === "all" ? ui.all : f === "wrong" ? ui.wrongBook(wrongs.length) : ui.subj[f]}</option>`).join("");
+  const names = learn.subs.map(k => ui.subj[k]);
+  $("qSubs").textContent = learn.wrongOnly ? ui.wrongBook(wrongs.length) : names.slice(0, 2).join(lang === "zh" ? "、" : ", ") + (names.length > 2 ? ` +${names.length - 2}` : "");
+  $("qSubs").setAttribute("aria-label", `${ui.subjPick}: ${names.join(", ")}`);
+  $("qPick").hidden = !learn.picking; $("qMain").hidden = learn.picking;
+  if (learn.picking) {
+    const extra = ["cs", "zh"].filter(k => QUIZ.some(q => q[0] === k)); // only when someone added their own
+    $("qPickT").textContent = ui.pickT; $("qPickGo").textContent = ui.pickGo; $("qPickGo").disabled = !learn.subs.length;
+    $("qGroups").innerHTML = [...GROUPS, ["own", extra]].filter(g => g[1].length).map(g => `<div role="group" aria-label="${ui.grp[g[0]]}"><h3>${ui.grp[g[0]]}</h3><div class="qacts">${g[1].map(k => `<button class="chip" type="button" data-sub="${k}" aria-pressed="${learn.subs.includes(k)}">${ui.subj[k]}</button>`).join("")}</div></div>`).join("");
+    $("qPickWrong").hidden = !wrongs.length; $("qPickWrong").textContent = ui.wrongBook(wrongs.length);
+  }
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   $("qScore").textContent = ui.score(sc.correct, sc.total);
   $("qText").textContent = q[1];
@@ -3741,10 +3926,12 @@ const saveExam = () => store.set("sdb.exam", exam);
 const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startExam(n) {
   let qs;
-  if (isEndless(learn.filter)) {
-    const seen = new Set(); qs = [];
-    for (let t = 0; t < 500 && qs.length < n; t++) { const g = genEndless(learn.filter); if (g && !seen.has(g[1])) { seen.add(g[1]); qs.push({ id: -1, q: g, o: [0, 1, 2, 3], a: null }); } }
-  } else qs = shuffled(poolFor(learn.filter)).slice(0, n).map(i => ({ id: i, q: QUIZ[i], o: shuffled([0, 1, 2, 3]), a: null }));
+  if (learn.wrongOnly) qs = shuffled(wrongs.filter(i => QUIZ[i])).slice(0, n).map(i => ({ id: i, q: QUIZ[i], o: shuffled([0, 1, 2, 3]), a: null }));
+  else { // the same number from every chosen subject
+    qs = []; const seen = [], subs = shuffled(learn.subs);
+    for (let t = 0; t < n * 6 && qs.length < n && subs.length; t++) { const x = pickQ(subs[t % subs.length], seen); if (x) { seen.push(x.q[1]); qs.push({ id: x.id, q: x.q, o: shuffled([0, 1, 2, 3]), a: null }); } }
+    qs = shuffled(qs);
+  }
   if (!qs.length) { toast(UI[lang].ex.few); return; }
   exam = { qs, i: 0, at: Date.now(), end: Date.now() + qs.length * 60000, done: null, len: n };
   saveExam(); drawLearn(); $("exam").scrollIntoView({ block: "nearest" });
@@ -3821,24 +4008,32 @@ function drawSubjects() {
 }
 $("subjs").onclick = e => {
   const b = e.target.closest("[data-subj]"); if (!b) return;
-  learn.filter = b.dataset.subj; store.set("sdb.qfilter", learn.filter); learnPane = "quiz"; store.set("sdb.learnPane", "quiz"); nextQuestion(); showPage("learn");
+  setSubs([b.dataset.subj]); learnPane = "quiz"; store.set("sdb.learnPane", "quiz"); nextQuestion(); showPage("learn");
 };
 function nextQuestion() {
-  if (isEndless(learn.filter)) {
-    const g = genEndless(learn.filter);
-    if (g) { learn.gen = g; learn.q = -1; learn.picked = null; drawLearn(); return; }
+  let x = null;
+  if (learn.wrongOnly) {
+    const w = wrongs.filter(i => QUIZ[i]), c = w.length > 1 ? w.filter(i => i !== learn.q) : w;
+    if (c.length) { const id = c[Math.floor(Math.random() * c.length)]; x = { id, q: QUIZ[id] }; }
+    else { toast(UI[lang].wrongEmpty); learn.wrongOnly = false; }
   }
-  learn.gen = null;
-  let pool = poolFor(learn.filter);
-  if (!pool.length) { if (learn.filter === "wrong") toast(UI[lang].wrongEmpty); learn.filter = "all"; store.set("sdb.qfilter", "all"); pool = poolFor("all"); }
-  const choices = pool.length > 1 ? pool.filter(i => i !== learn.q) : pool;
-  learn.q = choices[Math.floor(Math.random() * choices.length)]; learn.picked = null; drawLearn();
+  if (!x && !learn.subs.length) { learn.picking = true; learn.picked = null; drawLearn(); return; }
+  if (!x) x = pickQ(learn.subs[Math.floor(Math.random() * learn.subs.length)], learn.recent) || pickQ(learn.subs[0], []);
+  if (!x) { setSubs([]); drawLearn(); return; }
+  learn.recent = [...learn.recent, x.q[1]].slice(-15);
+  learn.gen = x.id < 0 ? x.q : null; learn.q = x.id; learn.picked = null; drawLearn();
 }
 $("qStepBtn").onclick = () => { learn.step++; drawLearn(); };
 $("qNext").onclick = nextQuestion;
-$("qFilters").onchange = e => {
-  learn.filter = e.target.value; store.set("sdb.qfilter", learn.filter); nextQuestion();
+$("qSubs").onclick = () => { learn.picking = true; learn.wrongOnly = false; drawLearn(); };
+$("qGroups").onclick = e => {
+  const b = e.target.closest("[data-sub]"); if (!b) return;
+  const k = b.dataset.sub, on = learn.subs.includes(k);
+  learn.subs = on ? learn.subs.filter(x => x !== k) : [...learn.subs, k]; store.set("sdb.qsubs", learn.subs);
+  b.setAttribute("aria-pressed", !on); $("qPickGo").disabled = !learn.subs.length;
 };
+$("qPickGo").onclick = () => { setSubs(learn.subs); nextQuestion(); };
+$("qPickWrong").onclick = () => { learn.wrongOnly = true; learn.picking = false; nextQuestion(); };
 function rateWord(known) {
   const w = WORDS[learn.word][0];
   const lv = wordLv[w] || 0;
@@ -4382,7 +4577,7 @@ function applyCustom() {
     companies.push({ id: c.id, color: /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6b7280", mark: String(c.name).trim().charAt(0).toUpperCase() || "?",
       founded: c.founded || "—", zh: text, en: text, custom: true });
   });
-  custom.quiz.forEach(q => QUIZ.push([["cs", "calc", "en", "zh"].includes(q.subject) ? q.subject : "cs", q.question, [q.o0, q.o1, q.o2, q.o3], Math.min(3, Math.max(0, +q.answer || 0)), q.exp || ""]));
+  custom.quiz.forEach(q => QUIZ.push([UI.en.subj[q.subject] ? q.subject : "cs", q.question, [q.o0, q.o1, q.o2, q.o3], Math.min(3, Math.max(0, +q.answer || 0)), q.exp || ""]));
   custom.words.forEach(w => WORDS.push([w.word, w.pos || "", w.def || w.zh || "", w.ex || ""]));
 }
 
@@ -4436,7 +4631,7 @@ const SCHEMA = {
   quiz: () => {
     const f = UI[lang].f, ui = UI[lang];
     return [
-      { k: "subject", l: f.subject, sel: ["cs", "calc", "en", "zh"].map(x => [x, ui.subj[x]]) },
+      { k: "subject", l: f.subject, sel: Object.keys(UI.en.subj).map(x => [x, ui.subj[x]]) },
       { k: "question", l: f.question, req: true, area: true, max: 200 },
       { row: [{ k: "o0", l: f.opt(0), req: true, max: 60 }, { k: "o1", l: f.opt(1), req: true, max: 60 }] },
       { row: [{ k: "o2", l: f.opt(2), req: true, max: 60 }, { k: "o3", l: f.opt(3), req: true, max: 60 }] },
@@ -4551,7 +4746,7 @@ $("eImport").onchange = async e => {
     const clean = {
       cities: x => x.name && x.desc && { name: str(x.name, 30), desc: str(x.desc, 160), tags: str(x.tags, 80), tz: str(x.tz, 40), terrain: str(x.terrain, 10), lat: str(x.lat, 12), lon: str(x.lon, 12), height: str(x.height, 5) },
       companies: x => x.name && x.info && { name: str(x.name, 30), color: str(x.color, 7), founded: str(x.founded, 4), hq: str(x.hq, 40), info: str(x.info, 160), tip: str(x.tip, 100) },
-      quiz: x => x.question && x.o0 && x.o1 && x.o2 && x.o3 && { subject: str(x.subject, 4), question: str(x.question, 200), o0: str(x.o0, 60), o1: str(x.o1, 60), o2: str(x.o2, 60), o3: str(x.o3, 60), answer: str(x.answer, 1), exp: str(x.exp, 200) },
+      quiz: x => x.question && x.o0 && x.o1 && x.o2 && x.o3 && { subject: str(x.subject, 8), question: str(x.question, 200), o0: str(x.o0, 60), o1: str(x.o1, 60), o2: str(x.o2, 60), o3: str(x.o3, 60), answer: str(x.answer, 1), exp: str(x.exp, 200) },
       words: x => x.word && x.zh && { word: str(x.word, 30), pos: str(x.pos, 10), zh: str(x.zh, 40), ex: str(x.ex, 160), exZh: str(x.exZh, 160) },
       quotes: x => x.t && { t: str(x.t, 80) }
     };
@@ -4587,6 +4782,7 @@ setInterval(tickClock, 15000);
 setInterval(() => paintScene(current()), 10 * 60 * 1000); // sky follows real time
 showPage(page, false);
 restoreTimer();
+if (!learn.picking && !(learn.picked !== null && learn.subs.includes(curQ()[0]))) nextQuestion(); // start on a chosen subject
 ["cityMore", "soundBox"].forEach(id => { const d = $(id); d.open = store.get("sdb.open." + id, id === "soundBox" && !!store.get("sdb.music", null)); d.addEventListener("toggle", () => { store.set("sdb.open." + id, d.open); segSyncAll(true); }); });
 </script>
 </body>

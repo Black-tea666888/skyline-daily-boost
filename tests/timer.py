@@ -56,6 +56,7 @@ async def main():
     await pg.click('#bnav [data-page=today]')
     ok("Enter on link not blocked",await E("(()=>{const e=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});$('companyLink').addEventListener('click',x=>x.preventDefault());$('companyLink').dispatchEvent(e);return !e.defaultPrevented})()"))
     # quiz
+    await E("setSubs(['calc'])")
     r=await E("""()=>{const pos=[0,0,0,0],out=[];QUIZ.forEach((q,i)=>{learn.gen=null;learn.q=i;learn.picked=null;drawLearn();const o=optOrder(q);pos[o.indexOf(q[3])]++;
        const btn=document.querySelector('#qOpts [data-opt="'+q[3]+'"]');if(btn.textContent.slice(3)!==q[2][q[3]])out.push(i);
        learn.picked=(q[3]+1)%4;drawLearn();const right=document.querySelector('#qOpts .right').textContent[0];if(!$('qExp').textContent.includes(' '+right+'.')&&!$('qExp').textContent.includes(right+'.'))out.push('L'+i)});
