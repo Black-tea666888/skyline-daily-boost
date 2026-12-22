@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td><b>Focus timer</b> with rain, waves, stream and white noise generated in the browser, zen mode, automatic breaks, and a 12-week heatmap. It keeps counting if you reload or close the page.</td>
-    <td><b>Learn</b>: 120 words with spaced review, 236 quiz questions by subject, <b>step-by-step calculus solutions</b>, <b>timed mock exams</b>, accuracy per subject, an <b>endless mode</b> with 22 kinds of generated questions, and a mistakes notebook.</td>
+    <td><b>Learn</b>: 120 words with spaced review, 236 quiz questions by subject, <b>step-by-step calculus solutions</b>, <b>timed mock exams</b>, accuracy per subject, an <b>endless mode</b> with 38 kinds of generated questions (or calculus only), and a mistakes notebook.</td>
   </tr>
 </table>
 

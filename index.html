@@ -873,7 +873,7 @@
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
   #content.fade > :nth-child(2) { animation-delay: .06s; } #content.fade > :nth-child(3) { animation-delay: .14s; } #content.fade > :nth-child(4) { animation-delay: .24s; } #content.fade > :nth-child(5) { animation-delay: .3s; }
   /* bottom bar: glass, with a line of light under the current page */
-  .bnav, body:not(.light) .bnav { background: rgba(11,15,34,.72); box-shadow: inset 0 0 0 1px var(--hair), 0 16px 44px rgba(0,0,0,.4); } body.light .bnav { background: rgba(248,250,255,.88); }
+  .bnav, body:not(.light) .bnav { background: rgba(11,15,34,.92); box-shadow: inset 0 0 0 1px var(--hair), 0 16px 44px rgba(0,0,0,.4); } body.light .bnav { background: rgba(248,250,255,.88); }
   .bnav button[aria-current="page"], body:not(.light) .bnav button[aria-current="page"] { color: var(--accent); }
   .lens, body.light .lens, body:not(.light) .lens { background: var(--soft2); }
   .lens::after { content: ""; position: absolute; left: 34%; right: 34%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--a2); box-shadow: 0 0 10px 1px var(--a2); }
@@ -1475,7 +1475,7 @@ Object.assign(UI.zh, {
   signedOut: "已登出，資料只存在這台裝置", signOutQ: "再按一次登出", syncErr: "同步失敗，稍後會再試", syncErrPerm: "同步失敗：雲端資料庫拒絕存取。請確認 Firebase 的 Firestore 規則已經發佈。", syncErrNet: "同步失敗：目前沒有網路，連上後會自動同步。",
   learnTab: "學習", speak: "發音", qNext: "下一題", wNext: "換一個單字", right: "答對了！", wrong: "正確答案是",
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
-  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限題" },
+  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", stepNext: (a, b) => `下一步（${a}／${b}）`,
@@ -1566,7 +1566,7 @@ Object.assign(UI.en, {
   signedOut: "Signed out. Data stays on this device only.", signOutQ: "Tap again to sign out", syncErr: "Sync failed. Will retry.", syncErrPerm: "Sync failed: the cloud database refused access. Check that the Firestore rules are published in Firebase.", syncErrNet: "Sync failed: you're offline. It will sync when you're back online.",
   learnTab: "Learn", speak: "Listen", qNext: "Next question", wNext: "New word", right: "Correct!", wrong: "The answer is",
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
-  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless" },
+  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", stepNext: (a, b) => `Next step (${a}/${b})`,
@@ -2474,7 +2474,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "46";
+const APP_VERSION = "47";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3265,6 +3265,20 @@ const QUIZ = [
 
 // worked solutions, one small step at a time, keyed by question text
 const STEPS = {
+  "d/dx (eˣ) = ?": ["f′(x) = lim(h→0) (eˣ⁺ʰ − eˣ)/h", "eˣ⁺ʰ = eˣ · eʰ", "= eˣ · lim(h→0) (eʰ − 1)/h", "(eʰ − 1)/h → 1", "⇒ eˣ"],
+  "If f′(x) > 0 on an interval, what is f on that interval?": ["Let a < b be in the interval", "Mean value theorem ⇒ f(b) − f(a) = f′(c)(b − a) for some c", "f′(c) > 0 and b − a > 0", "⇒ f(b) > f(a), ∀ a < b", "⇒ Increasing"],
+  "d/dx (x³) = ?": ["(xⁿ)′ = n·xⁿ⁻¹", "n = 3", "⇒ 3x²"],
+  "d/dx (sin x) = ?": ["f′(x) = lim(h→0) (sin(x + h) − sin x)/h", "sin(x + h) = sin x·cos h + cos x·sin h", "= sin x · (cos h − 1)/h + cos x · sin h/h", "(cos h − 1)/h → 0", "sin h/h → 1", "⇒ cos x"],
+  "d/dx (cos x) = ?": ["cos x = sin(π/2 − x)", "Let u = π/2 − x ⇒ u′ = −1", "(sin u)′ = cos u · u′", "= −cos(π/2 − x)", "⇒ −sin x"],
+  "∫ 2x dx = ?": ["∫ xⁿ dx = xⁿ⁺¹/(n + 1)", "n = 1 ⇒ ∫ x dx = x²/2", "2 · x²/2", "⇒ x² + C"],
+  "lim(x→0) sin x / x = ?": ["x → 0 gives the form 0/0", "L'Hôpital ⇒ cos x/1", "cos 0 = 1", "⇒ 1"],
+  "d/dx (ln x) for x > 0 = ?": ["Let y = ln x ⇒ eʸ = x", "eʸ · y′ = 1", "y′ = 1/eʸ", "⇒ 1/x"],
+  "∫₀¹ x dx = ?": ["∫ x dx = x²/2", "At x = 1, 1/2", "At x = 0, 0", "⇒ 1/2 − 0 = 1/2"],
+  "For f(x) = x², what is the slope of the tangent at x = 3?": ["Slope = f′(3)", "f′(x) = 2x", "f′(3) = 2 · 3", "⇒ 6"],
+  "∫ cos x dx = ?": ["(sin x)′ = cos x", "Integration reverses differentiation", "⇒ sin x + C"],
+  "∫ (1/x) dx = ?": ["x > 0 ⇒ (ln x)′ = 1/x", "x < 0 ⇒ (ln(−x))′ = −1/(−x) = 1/x", "So (ln|x|)′ = 1/x, ∀ x ≠ 0", "⇒ ln|x| + C"],
+  "lim(x→∞) (1 + 1/x)ˣ = ?": ["x → ∞ gives the form 1^∞", "Let y = (1 + 1/x)ˣ", "ln y = ln(1 + 1/x)/(1/x), the form 0/0", "L'Hôpital ⇒ 1/(1 + 1/x) → 1", "ln y → 1", "⇒ y → e"],
+  "What kind of point is x = 0 for f(x) = x³?": ["f′(x) = 3x²", "f′(0) = 0", "x ≠ 0 ⇒ f′(x) > 0, so 0 is not an extremum", "f″(x) = 6x", "x < 0 ⇒ f″(x) < 0", "x > 0 ⇒ f″(x) > 0", "⇒ Inflection point"],
   "d/dx (x²·sin x) = ?": ["Let u = x², v = sin x", "u′ = 2x", "v′ = cos x", "(uv)′ = u′v + uv′", "⇒ 2x·sin x + x²·cos x"],
   "d/dx (x / (x + 1)) = ?": ["Let u = x, v = x + 1", "u′ = 1, v′ = 1", "(u/v)′ = (u′v − uv′)/v²", "= ((x + 1) − x)/(x + 1)²", "⇒ 1/(x + 1)²"],
   "d/dx (sin x / x) = ?": ["Let u = sin x, v = x", "u′ = cos x, v′ = 1", "(u/v)′ = (u′v − uv′)/v²", "⇒ (x·cos x − sin x)/x²"],
@@ -3346,18 +3360,21 @@ const STEPS = {
   "∫₁^e (1/x) dx = ?": ["∫ (1/x) dx = ln x, x > 0", "At x = e, ln e = 1", "At x = 1, ln 1 = 0", "⇒ 1 − 0 = 1"]
 };
 
+const stepsOf = q => q[5] || (Object.hasOwn(STEPS, q[1]) ? STEPS[q[1]] : null);
+
 // ---- endless practice: freshly generated questions (tech, calculus and vocabulary) ----
 const qgSUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
 const qgSup = n => String(n).split("").map(c => qgSUP[c] || c).join("");
 const qgTerm = (c, k) => k === 0 ? String(c) : (c === 1 ? "" : String(c)) + "x" + (k === 1 ? "" : qgSup(k));
-function qgMake(subj, text, correct, wrongs, exp) {
+function qgMake(subj, text, correct, wrongs, exp, steps) {
   const uniq = [...new Set(wrongs.map(String))].filter(w => w !== String(correct));
   if (uniq.length < 3) return null;
   const opts = uniq.slice(0, 3);
   const idx = Math.floor(Math.random() * 4);
   opts.splice(idx, 0, String(correct));
-  return [subj, text, opts, idx, exp];
+  return steps ? [subj, text, opts, idx, exp, steps] : [subj, text, opts, idx, exp];
 }
+const qgFrac = (p, q) => { let a = p, b = q; while (b) [a, b] = [b, a % b]; return q / a === 1 ? String(p / a) : `${p / a}/${q / a}`; };
 const qgR = n => Math.floor(Math.random() * n);
 const qgPick = n => { const set = new Set(); while (set.size < n) set.add(1 + qgR(20)); return [...set]; };
 const qgList = [
@@ -3381,11 +3398,11 @@ const qgList = [
   () => { const n = 2 + Math.floor(Math.random() * 8), c = qgTerm(n, n - 1);
     return qgMake("calc", `d/dx (${qgTerm(1, n)}) = ?`, c,
       [qgTerm(n - 1, n - 1), qgTerm(n, n), qgTerm(1, n - 1), qgTerm(n, n + 1)],
-      `Power rule: d/dx xⁿ = n·xⁿ⁻¹, so the answer is ${c}.`); },
+      `Power rule: d/dx xⁿ = n·xⁿ⁻¹, so the answer is ${c}.`, ["(xⁿ)′ = n·xⁿ⁻¹", `n = ${n}`, `n − 1 = ${n - 1}`, `⇒ ${c}`]); },
   () => { const n = 1 + Math.floor(Math.random() * 4), k = 1 + Math.floor(Math.random() * 5), c = (n + 1) * k, ans = qgTerm(k, n + 1) + " + C";
     return qgMake("calc", `∫ ${qgTerm(c, n)} dx = ?`, ans,
       [qgTerm(c, n + 1) + " + C", qgTerm(k, n) + " + C", qgTerm(k, n + 1), qgTerm(k + 1, n + 1) + " + C"],
-      `Integrate term by term: ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C, so the answer is ${ans}.`); },
+      `Integrate term by term: ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C, so the answer is ${ans}.`, ["∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C", `n = ${n} ⇒ n + 1 = ${n + 1}`, `${c} · ${qgTerm(1, n + 1)}/${n + 1}`, `${c}/${n + 1} = ${k}`, `⇒ ${ans}`]); },
   () => { const n = 17 + Math.floor(Math.random() * 239), h = n.toString(16).toUpperCase();
     return qgMake("num", `What is hexadecimal ${h} in decimal?`, n, [n + 16, n - 1, n - 16, n + 1],
       `${h} = ${Math.floor(n / 16)} × 16 + ${n % 16} = ${n}.`); },
@@ -3424,20 +3441,70 @@ const qgList = [
       `${kb} KB = 2^${k} × 2^10 = 2^${10 + k} bytes, so ${10 + k} bits.`); },
   () => { const a = 2 + qgR(8);
     return qgMake("calc", `lim(x→${a}) (x² − ${a * a}) / (x − ${a}) = ?`, 2 * a, [0, a, a * a, "does not exist"],
-      `Factor and cancel to get x + ${a}, then substitute x = ${a}: ${2 * a}.`); },
+      `Factor and cancel to get x + ${a}, then substitute x = ${a}: ${2 * a}.`, [`x → ${a} gives the form 0/0`, `x² − ${a * a} = (x − ${a})(x + ${a})`, `Cancel x − ${a} ⇒ x + ${a}`, `x → ${a} ⇒ ${a} + ${a}`, `⇒ ${2 * a}`]); },
   () => { const a = 2 + qgR(4), b = 1 + qgR(8), n = 3 + qgR(4), g = `(${a}x + ${b})`;
     return qgMake("calc", `d/dx ${g}${qgSup(n)} = ?`, `${n * a}${g}${qgSup(n - 1)}`, [`${n}${g}${qgSup(n - 1)}`, `${n * a}${g}${qgSup(n)}`, `${a}${g}${qgSup(n - 1)}`],
-      `Chain rule: ${n}${g}${qgSup(n - 1)} × ${a} = ${n * a}${g}${qgSup(n - 1)}.`); },
+      `Chain rule: ${n}${g}${qgSup(n - 1)} × ${a} = ${n * a}${g}${qgSup(n - 1)}.`, [`Let u = ${a}x + ${b}`, `(u${qgSup(n)})′ = ${n}u${qgSup(n - 1)} · u′`, `u′ = ${a}`, `${n} · ${a} = ${n * a}`, `⇒ ${n * a}${g}${qgSup(n - 1)}`]); },
   () => { const a = 2 + qgR(4), k = 1 + qgR(4), v = k * a * a;
     return qgMake("calc", `∫ from 0 to ${a} of ${2 * k}x dx = ?`, v, [2 * v, 2 * k * a, k * a, v + k],
-      `The antiderivative is ${k === 1 ? "" : k}x². At ${a} it is ${v} and at 0 it is 0, so the answer is ${v}.`); },
+      `The antiderivative is ${k === 1 ? "" : k}x². At ${a} it is ${v} and at 0 it is 0, so the answer is ${v}.`, [`∫ ${2 * k}x dx = ${k === 1 ? "" : k}x²`, `At x = ${a}, ${k === 1 ? "" : k + " · "}${a * a} = ${v}`, "At x = 0, 0", `⇒ ${v} − 0 = ${v}`]); },
+  () => { const n = 2 + qgR(3), a = 2 + qgR(4), E = `e^(${a}x)`, p = qgTerm(1, n - 1), ans = `${p}·${E}·(${a}x + ${n})`;
+    return qgMake("calc", `d/dx (${qgTerm(1, n)}·${E}) = ?`, ans, [`${qgTerm(n * a, n - 1)}·${E}`, `${p}·${E}·(x + ${n})`, `${p}·${E}·(${a}x − ${n})`], "Product rule, then take out the common factor.",
+      [`Let u = ${qgTerm(1, n)}, v = ${E}`, `u′ = ${qgTerm(n, n - 1)}`, `v′ = ${a}${E}`, "(uv)′ = u′v + uv′", `= ${qgTerm(n, n - 1)}·${E} + ${qgTerm(a, n)}·${E}`, `Take out ${p}·${E}`, `⇒ ${ans}`]); },
+  () => { const n = 2 + qgR(5), p = qgTerm(1, n - 1), ans = `${p}·(${n} ln x + 1)`;
+    return qgMake("calc", `d/dx (${qgTerm(1, n)}·ln x) = ?`, ans, [`${p}·(ln x + 1)`, `${p}·(${n} ln x − 1)`, `${qgTerm(n, n - 2)}`], "Product rule, then take out the common factor.",
+      [`Let u = ${qgTerm(1, n)}, v = ln x`, `u′ = ${qgTerm(n, n - 1)}`, "v′ = 1/x", "(uv)′ = u′v + uv′", `= ${qgTerm(n, n - 1)}·ln x + ${qgTerm(1, n)} · (1/x)`, `= ${qgTerm(n, n - 1)}·ln x + ${p}`, `⇒ ${ans}`]); },
+  () => { const a = 2 + qgR(8), sn = qgR(2) === 0, f = sn ? "sin" : "cos", g = sn ? "cos" : "sin", m = sn ? "" : "−", ans = `${m}${a} ${g}(${a}x)`;
+    return qgMake("calc", `d/dx ${f}(${a}x) = ?`, ans, [`${sn ? "−" : ""}${a} ${g}(${a}x)`, `${m}${g}(${a}x)`, `${a} ${f}(${a}x)`], `Chain rule: the derivative of ${a}x is ${a}.`,
+      [`Let u = ${a}x`, `(${f} u)′ = ${m}${g} u · u′`, `u′ = ${a}`, `⇒ ${ans}`]); },
+  () => { const a = 1 + qgR(5), b = 1 + qgR(9), g = `${qgTerm(a, 2)} + ${b}`, ans = `${2 * a}x/(${g})`;
+    return qgMake("calc", `d/dx ln(${g}) = ?`, ans, [`1/(${g})`, `${2 * a}x·ln(${g})`, `${a}x/(${g})`], "Chain rule: (ln u)′ = u′/u.",
+      [`Let u = ${g}`, "(ln u)′ = u′/u", `u′ = ${2 * a}x`, `⇒ ${ans}`]); },
+  () => { const a = 1 + qgR(5), b = 1 + qgR(6), c = 1 + qgR(4), d = 1 + qgR(6), k = a * d - b * c, sg = v => v < 0 ? "−" + -v : String(v); if (!k) return null;
+    const top = `${qgTerm(a, 1)} + ${b}`, bot = `${qgTerm(c, 1)} + ${d}`, ans = `${sg(k)}/(${bot})²`;
+    return qgMake("calc", `d/dx ((${top})/(${bot})) = ?`, ans, [`${sg(-k)}/(${bot})²`, `${sg(k)}/(${bot})`, `${sg(a * d + b * c)}/(${bot})²`], "Quotient rule: (u′v − uv′)/v².",
+      [`Let u = ${top}, v = ${bot}`, `u′ = ${a}, v′ = ${c}`, "(u/v)′ = (u′v − uv′)/v²", `u′v = ${qgTerm(a * c, 1)} + ${a * d}`, `uv′ = ${qgTerm(a * c, 1)} + ${b * c}`, `u′v − uv′ = ${a * d} − ${b * c} = ${sg(k)}`, `⇒ ${ans}`]); },
+  () => { const a = 2 + qgR(8), E = `e^(${a}x)`, ans = `${E}/${a} + C`;
+    return qgMake("calc", `∫ ${E} dx = ?`, ans, [`${a}${E} + C`, `${E} + C`, `e^(${a + 1}x)/${a + 1} + C`], `Let u = ${a}x, so dx = du/${a}.`,
+      [`Let u = ${a}x`, `du = ${a} dx ⇒ dx = du/${a}`, `∫ = (1/${a}) ∫ eᵘ du`, `= (1/${a})·eᵘ + C`, `⇒ ${ans}`]); },
+  () => { const a = 2 + qgR(8), cs = qgR(2) === 0, f = cs ? "cos" : "sin", g = cs ? "sin" : "cos", m = cs ? "" : "−", ans = `${m}${g}(${a}x)/${a} + C`;
+    return qgMake("calc", `∫ ${f}(${a}x) dx = ?`, ans, [`${cs ? "−" : ""}${g}(${a}x)/${a} + C`, `${m}${a} ${g}(${a}x) + C`, `${m}${g}(${a}x) + C`], `Let u = ${a}x, so dx = du/${a}.`,
+      [`Let u = ${a}x`, `du = ${a} dx ⇒ dx = du/${a}`, `∫ = (1/${a}) ∫ ${f} u du`, `∫ ${f} u du = ${m}${g} u + C`, `⇒ ${ans}`]); },
+  () => { const a = 2 + qgR(5), E = `e^(${a}x)`, ans = `${E}·(${a}x − 1)/${a * a} + C`;
+    return qgMake("calc", `∫ x·${E} dx = ?`, ans, [`${E}·(${a}x + 1)/${a * a} + C`, `x·${E}/${a} + C`, `x²·${E}/${2 * a} + C`], "Integration by parts with u = x.",
+      [`Let u = x, dv = ${E} dx`, `du = dx, v = ${E}/${a}`, "∫ u dv = uv − ∫ v du", `= x·${E}/${a} − (1/${a}) ∫ ${E} dx`, `∫ ${E} dx = ${E}/${a}`, `= x·${E}/${a} − ${E}/${a * a} + C`, `⇒ ${ans}`]); },
+  () => { const b = 1 + qgR(9), n = 2 + qgR(5), g = `(x² + ${b})`, ans = `${g}${qgSup(n + 1)}/${n + 1} + C`;
+    return qgMake("calc", `∫ 2x·${g}${qgSup(n)} dx = ?`, ans, [`${g}${qgSup(n)}/${n} + C`, `${n}·${g}${qgSup(n - 1)} + C`, `x²·${g}${qgSup(n + 1)}/${n + 1} + C`], `Let u = x² + ${b}, so du = 2x dx.`,
+      [`Let u = x² + ${b}`, "du = 2x dx", `∫ = ∫ u${qgSup(n)} du`, `= u${qgSup(n + 1)}/${n + 1} + C`, `⇒ ${ans}`]); },
+  () => { const a = 1 + qgR(3), k = 1 + qgR(3), m = 1 + qgR(4), v = k * a ** 3 + m * a * a;
+    return qgMake("calc", `∫ from 0 to ${a} of (${3 * k}x² + ${2 * m}x) dx = ?`, v, [v + m, k * a ** 3, 3 * k * a * a + 2 * m * a, 6 * k * a + 2 * m, v + 1], "Integrate each term, then substitute the limits.",
+      [`∫ ${3 * k}x² dx = ${qgTerm(k, 3)}`, `∫ ${2 * m}x dx = ${qgTerm(m, 2)}`, `At x = ${a}, ${k * a ** 3} + ${m * a * a} = ${v}`, "At x = 0, 0", `⇒ ${v} − 0 = ${v}`]); },
+  () => { const a = 2 + qgR(8), b = 2 + qgR(8), ans = qgFrac(a, b); if (a === b) return null;
+    return qgMake("calc", `lim(x→0) sin(${a}x)/(${b}x) = ?`, ans, [qgFrac(b, a), 1, 0, a * b], "sin u/u → 1 as u → 0.",
+      ["x → 0 gives the form 0/0", `= (${a}/${b}) · sin(${a}x)/(${a}x)`, `Let u = ${a}x, x → 0 ⇒ u → 0`, "sin u/u → 1", `⇒ ${a}/${b}${ans === a + "/" + b ? "" : " = " + ans}`]); },
+  () => { const a = 2 + qgR(8), b = 2 + qgR(8), ans = qgFrac(a, b); if (a === b) return null;
+    return qgMake("calc", `lim(x→0) (e^(${a}x) − 1)/(${b}x) = ?`, ans, [qgFrac(b, a), 1, 0, "does not exist"], "The form is 0/0, so use L'Hôpital.",
+      ["x → 0 gives the form 0/0", `Top′ = ${a}e^(${a}x)`, `Bottom′ = ${b}`, `L'Hôpital ⇒ ${a}e^(${a}x)/${b}`, "e⁰ = 1", `⇒ ${a}/${b}${ans === a + "/" + b ? "" : " = " + ans}`]); },
+  () => { const a = 2 + qgR(8), b = 1 + qgR(9), c = 2 + qgR(8), d = 1 + qgR(9), ans = qgFrac(a, c); if (a === c) return null;
+    return qgMake("calc", `lim(x→∞) (${a}x² + ${b}x)/(${c}x² + ${d}) = ?`, ans, [qgFrac(c, a), 0, "∞", qgFrac(b, d)], "Divide the top and bottom by x².",
+      ["x → ∞ gives the form ∞/∞", "Divide top and bottom by x²", `= (${a} + ${b}/x)/(${c} + ${d}/x²)`, `${b}/x → 0 and ${d}/x² → 0`, `⇒ ${a}/${c}${ans === a + "/" + c ? "" : " = " + ans}`]); },
+  () => { const a = 1 + qgR(7), ans = qgFrac(a * a, 2), ax = qgTerm(a, 1);
+    return qgMake("calc", `lim(x→0) (1 − cos(${ax}))/x² = ?`, ans, [a * a, 0, a === 1 ? 2 : qgFrac(a, 2), "does not exist"], "Use L'Hôpital twice.",
+      ["x → 0 gives the form 0/0", `L'Hôpital ⇒ ${a === 1 ? "" : a + " "}sin(${ax})/(2x)`, "Still 0/0", `L'Hôpital again ⇒ ${a === 1 ? "" : a * a + " "}cos(${ax})/2`, "cos 0 = 1", `⇒ ${ans === a * a + "/2" ? "" : a * a + "/2 = "}${ans}`]); },
+  () => { const a = 1 + qgR(6), mx = qgR(2) === 0, ans = mx ? -a : a, sg = v => v < 0 ? "−" + -v : String(v), n = 3 * a * a;
+    return qgMake("calc", `At which x does f(x) = x³ − ${n}x have its relative ${mx ? "maximum" : "minimum"}?`, sg(ans), [sg(-ans), 0, sg(ans * 3), a === 1 ? sg(ans * 2) : sg(-ans * 3)], "Set f′(x) = 0, then check the sign of f″(x).",
+      [`f′(x) = 3x² − ${n}`, `f′(x) = 0 ⇒ x² = ${a * a}`, `x = ±${a}`, "f″(x) = 6x", `f″(−${a}) = −${6 * a} < 0 ⇒ relative maximum at x = −${a}`, `f″(${a}) = ${6 * a} > 0 ⇒ relative minimum at x = ${a}`, `⇒ x = ${sg(ans)}`]); },
+  () => { const a = 2 + qgR(3), b = 2 + qgR(2), y = 1 + qgR(3), v = a * y ** b;
+    return qgMake("calc", `If f(x, y) = x${qgSup(a)}y${qgSup(b)}, what is ∂f/∂x at (1, ${y})?`, v, [b * y ** (b - 1), y ** b, a * b * y ** (b - 1), v + a, v + 1], "Treat y as a constant.",
+      ["Treat y as a constant", `∂f/∂x = ${qgTerm(a, a - 1)}y${qgSup(b)}`, `x = 1, y = ${y}`, `${a} · 1 · ${y ** b}`, `⇒ ${v}`]); },
   () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
     return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); }
 ];
-function genEndless() {
-  for (let t = 0; t < 60; t++) {
+const isEndless = f => f === "endless" || f === "endcalc";
+function genEndless(f) {
+  for (let t = 0; t < 400; t++) {
     const q = qgList[Math.floor(Math.random() * qgList.length)]();
-    if (q) return q;
+    if (q && (f !== "endcalc" || q[0] === "calc")) return q;
   }
   return null;
 }
@@ -3497,7 +3564,7 @@ function drawLearn() {
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   $("qFilters").setAttribute("aria-label", ui.subjPick);
-  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endless", "wrong"].map(f =>
+  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endcalc", "endless", "wrong"].map(f =>
     `<option value="${f}"${learn.filter === f ? " selected" : ""}>${f === "all" ? ui.all : f === "wrong" ? ui.wrongBook(wrongs.length) : ui.subj[f]}</option>`).join("");
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   $("qScore").textContent = ui.score(sc.correct, sc.total);
@@ -3511,7 +3578,7 @@ function drawLearn() {
   }).join("");
   $("qExp").hidden = !done;
   // wrong answer: the first step is already open. right answer: steps wait behind the button
-  const st = done && Object.hasOwn(STEPS, q[1]) ? STEPS[q[1]] : null;
+  const st = done ? stepsOf(q) : null;
   if (!done) learn.step = null; else if (learn.step === null || learn.step === undefined) learn.step = learn.picked === q[3] ? 0 : 1;
   $("qSteps").hidden = !st;
   if (st) {
@@ -3552,9 +3619,9 @@ const saveExam = () => store.set("sdb.exam", exam);
 const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startExam(n) {
   let qs;
-  if (learn.filter === "endless") {
+  if (isEndless(learn.filter)) {
     const seen = new Set(); qs = [];
-    for (let t = 0; t < 500 && qs.length < n; t++) { const g = genEndless(); if (g && !seen.has(g[1])) { seen.add(g[1]); qs.push({ id: -1, q: g, o: [0, 1, 2, 3], a: null }); } }
+    for (let t = 0; t < 500 && qs.length < n; t++) { const g = genEndless(learn.filter); if (g && !seen.has(g[1])) { seen.add(g[1]); qs.push({ id: -1, q: g, o: [0, 1, 2, 3], a: null }); } }
   } else qs = shuffled(poolFor(learn.filter)).slice(0, n).map(i => ({ id: i, q: QUIZ[i], o: shuffled([0, 1, 2, 3]), a: null }));
   if (!qs.length) { toast(UI[lang].ex.few); return; }
   exam = { qs, i: 0, at: Date.now(), end: Date.now() + qs.length * 60000, done: null, len: n };
@@ -3590,7 +3657,7 @@ function drawExam() {
     el.innerHTML = `<h4>${t.score}</h4><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
       <div class="qacts"><button class="chip" type="button" data-ex="again">${t.again}</button><button class="chip" type="button" data-ex="close">${t.done}</button></div>
       ${bad.length ? `<h4 style="margin-top:18px">${t.rev}</h4><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
-        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div>${Object.hasOwn(STEPS, x.q[1]) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${STEPS[x.q[1]].map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
+        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div>${stepsOf(x.q) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${stepsOf(x.q).map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
     return;
   }
   const x = exam.qs[exam.i], open = exam.qs.filter(y => y.a === null).length;
@@ -3635,8 +3702,8 @@ $("subjs").onclick = e => {
   learn.filter = b.dataset.subj; store.set("sdb.qfilter", learn.filter); learnPane = "quiz"; store.set("sdb.learnPane", "quiz"); nextQuestion(); showPage("learn");
 };
 function nextQuestion() {
-  if (learn.filter === "endless") {
-    const g = genEndless();
+  if (isEndless(learn.filter)) {
+    const g = genEndless(learn.filter);
     if (g) { learn.gen = g; learn.q = -1; learn.picked = null; drawLearn(); return; }
   }
   learn.gen = null;
