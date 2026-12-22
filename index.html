@@ -1343,7 +1343,55 @@ const quotes = [
   { zh: "別跟別人比，跟昨天的自己比。", en: "Don't compare yourself to others. Compare yourself to yesterday." },
   { zh: "問問題不丟臉，不懂裝懂才可惜。", en: "Asking questions isn't embarrassing. Pretending to know is the real loss." },
   { zh: "每個厲害的工程師，都曾經是初學者。", en: "Every great engineer was once a beginner." },
-  { zh: "你已經做得比你想像中還好。", en: "You're already doing better than you think." }
+  { zh: "你已經做得比你想像中還好。", en: "You're already doing better than you think." },
+  { zh: "今天不必完美，真實就好。", en: "Today doesn't have to be perfect. It just has to be yours." },
+  { zh: "深呼吸，你有足夠的時間。", en: "Take a breath. You have more time than you think." },
+  { zh: "小小的好習慣，會在你沒注意時改變一切。", en: "Small habits change everything while you're not looking." },
+  { zh: "對自己說話，像對好朋友那樣。", en: "Talk to yourself the way you'd talk to a good friend." },
+  { zh: "走得慢，也是在走。", en: "Walking slowly is still walking." },
+  { zh: "明天又是新的開始。", en: "Tomorrow is a fresh start." },
+  { zh: "你不需要先有信心才能開始，做了就會有。", en: "You don't need confidence to begin. It grows as you go." },
+  { zh: "把手機放下五分鐘，看看窗外。", en: "Put the phone down for five minutes and look outside." },
+  { zh: "說「不」，有時候是對自己說「好」。", en: "Saying no is sometimes a way of saying yes to yourself." },
+  { zh: "謝謝昨天努力的自己。", en: "Thank the you of yesterday for getting you here." },
+  { zh: "雨會停，心情也會變。", en: "Rain passes. So do hard days." },
+  { zh: "先做最小的那一件事。", en: "Do the smallest thing first." },
+  { zh: "你可以重新開始，幾次都行。", en: "You can start again as many times as you need." },
+  { zh: "請人幫忙，也是一種勇敢。", en: "Asking for help is a kind of courage." },
+  { zh: "今天喝夠水了嗎？照顧自己從小事開始。", en: "Have you had some water today? Caring for yourself starts small." },
+  { zh: "沒有人看見的努力，也是真的努力。", en: "Effort nobody sees is still real effort." },
+  { zh: "別急，花也不是同時開的。", en: "No rush. Flowers don't all bloom at once." },
+  { zh: "做一件讓明天的你會感謝的事。", en: "Do one thing tomorrow's you will be glad about." },
+  { zh: "你走過的路，已經比想像中遠了。", en: "Look back for a second. You've come a long way." },
+  { zh: "好奇心會帶你去很好的地方。", en: "Curiosity will take you to good places." },
+  { zh: "失敗過的人，都是試過的人。", en: "Everyone who has failed is someone who tried." },
+  { zh: "一次一件事就好。", en: "One thing at a time is enough." },
+  { zh: "有時候，最勇敢的事是休息。", en: "Sometimes the bravest thing is to rest." },
+  { zh: "對別人溫柔，也記得留一點給自己。", en: "Be kind to others, and keep a little for yourself." },
+  { zh: "不確定，也可以往前走。", en: "You can move forward without being sure." },
+  { zh: "今天的一頁，會變成以後的一本書。", en: "One page today becomes a whole book in time." },
+  { zh: "你的步調，就是對的步調。", en: "Your pace is the right pace." },
+  { zh: "把擔心寫下來，它就會變小一點。", en: "Write the worry down. It gets a little smaller on paper." },
+  { zh: "慶祝小事，生活會多很多節日。", en: "Celebrate small things and life has many more holidays." },
+  { zh: "學一點新的，今天就沒有白過。", en: "Learn one new thing and the day wasn't wasted." },
+  { zh: "改變心意，也是一種成長。", en: "Changing your mind is a way of growing." },
+  { zh: "給今天一個機會。", en: "Give today a chance." },
+  { zh: "做得不好，也比沒做更接近目標。", en: "Done badly still gets you closer than not done." },
+  { zh: "記得抬頭看看天空。", en: "Remember to look up at the sky." },
+  { zh: "耐心，是安靜的力量。", en: "Patience is a quiet kind of strength." },
+  { zh: "你不需要向每個人解釋自己。", en: "You don't owe everyone an explanation." },
+  { zh: "把今天最重要的一件事做完，就很好了。", en: "Finish the one thing that matters most and call it a good day." },
+  { zh: "笑一下，沒有理由也可以。", en: "Smile a little. You don't need a reason." },
+  { zh: "想念的人，今天就聯絡吧。", en: "Thinking of someone? Send them a message today." },
+  { zh: "每個高手，都有過笨拙的第一天。", en: "Everyone skilled once had a clumsy first day." },
+  { zh: "路不只一條，換個方向也算前進。", en: "There is more than one road. Changing direction counts too." },
+  { zh: "光是撐過今天，就值得肯定。", en: "Getting through today is an achievement of its own." },
+  { zh: "準備好一半，就可以出發了。", en: "Half ready is ready enough to start." },
+  { zh: "安靜的一天，也是好的一天。", en: "A quiet day is a good day too." },
+  { zh: "你的努力，正在悄悄累積。", en: "Your effort is quietly adding up." },
+  { zh: "把比較的時間，拿來練習。", en: "Trade the time spent comparing for time spent practicing." },
+  { zh: "遇到困難時，先動一小步。", en: "When it feels heavy, move one small step." },
+  { zh: "世界很大，你有很多可能。", en: "The world is big, and so are your possibilities." }
 ];
 
 const companies = [
@@ -1674,9 +1722,17 @@ function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeA
 
 let pin = store.get("sdb.pin", null); // pinned city index, or null for random
 const pinned = () => (typeof pin === "number" && pin >= 0 && pin < cities.length) ? pin : null;
+// daily picks go through the whole list in a shuffled order, so nothing repeats until everything has been shown
+function dailyPick(n, salt, day) {
+  const order = c => { const r = rng(hash(salt + c)), a = [...Array(n).keys()]; r(); for (let i = n - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+  const round = Math.floor(day / n), a = order(round);
+  if (n > 2 && a[0] === order(round - 1)[n - 1]) [a[0], a[1]] = [a[1], a[0]]; // not the same two days running
+  return a[day % n];
+}
+const dayNumber = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function dailyState() {
-  const r = rng(hash(todayKey()));
-  const s = { city: Math.floor(r() * cities.length), quote: Math.floor(r() * quotes.length), company: Math.floor(r() * companies.length) };
+  const d = dayNumber(new Date());
+  const s = { city: dailyPick(cities.length, "city", d), quote: dailyPick(quotes.length, "quote", d), company: dailyPick(companies.length, "company", d) };
   if (pinned() !== null) s.city = pinned();
   return s;
 }
@@ -2493,7 +2549,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "53";
+const APP_VERSION = "54";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
