@@ -805,6 +805,77 @@
   .bnav, body.light .bnav { border: 0; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
   .bnav button { min-height: 46px; } .lens, body.light .lens { background: rgba(255,184,77,.28); box-shadow: none; } body:not(.light) .lens { background: rgba(255,184,77,.2); box-shadow: none; }
   .bnav button[aria-current="page"] { color: #7a4300; }
+  /* ================= v44: light as the interface =================
+     same few controls; colour comes from the city's sky right now */
+  body { --a1: #c4d8ff; --a2: #7ea6ff; --ink-a: #2c52ad; }
+  body[data-sky="dawn"] { --a1: #ffd6b8; --a2: #ff9c98; --ink-a: #a03a36; }
+  body[data-sky="day"] { --a1: #b5ebff; --a2: #5fbdf8; --ink-a: #0a5d90; }
+  body[data-sky="dusk"] { --a1: #ffd79c; --a2: #ff9270; --ink-a: #a2430e; }
+  body { --pri: linear-gradient(135deg, var(--a1), var(--a2)); --on-pri: #0a1026; --accent: var(--a1); --hair: rgba(255,255,255,.14); }
+  body.light { --accent: var(--ink-a); --hair: rgba(21,26,46,.1); }
+  body:not(.light) { --glass: rgba(11,15,34,.74); --ink: #f3f6ff; --muted: rgba(230,236,255,.78); --soft: rgba(200,216,255,.08); --soft2: rgba(200,216,255,.15); }
+  .scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 30%, transparent 40%, rgba(3,5,16,.5)); }
+  /* panels: clear glass with one lit edge */
+  .card, .panel, body.light .card { position: relative; isolation: isolate; border-radius: 30px; box-shadow: 0 30px 80px rgba(0,0,0,.35); backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); }
+  .card::before, .panel::before, .modal .box::before { content: ""; display: block; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(160deg, var(--a1), rgba(255,255,255,.14) 26%, rgba(255,255,255,.05) 62%, color-mix(in srgb, var(--a2) 55%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .75; }
+  .card::after, .panel::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .13;
+    background: radial-gradient(340px circle at var(--mx, 20%) var(--my, 0px), var(--a1), transparent 70%); }
+  .modal .box, body.light .modal .box { border: 0; border-radius: 28px; } .modal .box::before { position: sticky; display: none; }
+  body:not(.light) .modal .box { background: rgba(14,18,40,.88); box-shadow: inset 0 0 0 1px var(--hair), 0 40px 100px rgba(0,0,0,.5); }
+  /* controls */
+  .btn, body.light .btn { position: relative; overflow: hidden; background: var(--pri); color: var(--on-pri); letter-spacing: .01em; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 34px -10px var(--a2); }
+  .chip, .round, .opt, .bnav button { position: relative; overflow: hidden; }
+  .glow { position: absolute; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.55), transparent 65%); animation: glow .65s ease-out both; }
+  @keyframes glow { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+  body:not(.light) .seg > .seg-thumb { background: rgba(214,226,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.25); }
+  .day[aria-pressed="true"], body.light .day[aria-pressed="true"] { background: var(--pri); color: var(--on-pri); }
+  .gswitch[aria-checked="true"], .switch[aria-checked="true"], body.light .switch[aria-checked="true"] { background: linear-gradient(135deg, var(--a2), color-mix(in srgb, var(--a2) 70%, #3a4a8a)); }
+  .progress i { background: linear-gradient(90deg, var(--a2), var(--a1)); } body.light .progress i { background: linear-gradient(90deg, var(--ink-a), var(--a2)); }
+  .progress { height: 4px; background: var(--soft2) !important; }
+  .streak, body.light .streak { background: none; padding: 0; color: var(--muted); font-weight: 600; } .streak::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; vertical-align: 2px; background: var(--a2); box-shadow: 0 0 10px var(--a2); }
+  /* numbers and names: large, light, precise */
+  .brand h1 { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .city { font-size: clamp(2.5rem, 11vw, 3.4rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+  :lang(zh-TW) .city { letter-spacing: 0; }
+  .now { margin-top: 8px; } .quote blockquote { font-weight: 500; letter-spacing: -.01em; }
+  .company, body.light .company { background: none; padding: 18px 0 0; border-radius: 0; border-top: 1px solid var(--hair); } .logo { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .fold > summary { border-top: 1px solid var(--hair); } #soundBox { border-top: 0; padding-top: 0; } .company + .fold { margin-top: 16px !important; } .exstart { border-top: 0; }
+  .fact .v { font-weight: 500; font-size: 1.05rem; }
+  /* timer: an instrument dial */
+  .ring, .ring svg { width: 256px; height: 256px; } .ring { margin-top: 4px; }
+  .ring svg { overflow: visible; } .ring circle, body.light .ring circle:first-child { fill: none; stroke: currentColor; }
+  .ring .tk { stroke-width: 3; stroke-dasharray: .1 .9; stroke-dashoffset: .05; opacity: .28; } .ring .tk5 { stroke-width: 5; stroke-dasharray: .03 .97; stroke-dashoffset: .015; opacity: .75; }
+  .ring .track { stroke-width: 1.5; opacity: .14; }
+  .ring #ringBar, body.light .ring #ringBar { stroke: url(#rg); stroke-width: 3.5; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--a2)); transition: stroke-dashoffset .5s linear; }
+  .ring .g1 { stop-color: var(--a1); } .ring .g2 { stop-color: var(--a2); } body.light .ring .g1 { stop-color: var(--a2); } body.light .ring .g2 { stop-color: var(--ink-a); }
+  #ringHead { transform-origin: 60px 60px; transition: transform .5s linear; } #ringHead circle, body.light #ringHead circle { fill: #fff; stroke: none; filter: drop-shadow(0 0 5px var(--a2)); }
+  .ring.live::after { content: ""; position: absolute; inset: 34px; border-radius: 50%; background: radial-gradient(circle, var(--a2), transparent 68%); opacity: .16; animation: breathe 6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.12); opacity: .3; } }
+  .ring.brk { --a1: #b8f5d6; --a2: #4fcf97; --ink-a: #14744a; }
+  .ring .num { font-size: 3.7rem; font-weight: 250; letter-spacing: -.03em; } .ztimer { text-shadow: 0 0 60px var(--a2); }
+  /* learn */
+  .word, body.light .word { background: none; padding: 14px 0 0; } .word .w { font-size: clamp(2.3rem, 11vw, 3rem); font-weight: 600; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .deal > * { animation: rise .45s cubic-bezier(.2, .9, .3, 1) both; } .deal > :nth-child(2) { animation-delay: .05s; } .deal > :nth-child(3) { animation-delay: .1s; } .deal > .presets, .deal > .wprog { animation: none; }
+  .opt, body.light .opt { border: 1px solid var(--hair); background: var(--soft); }
+  .opt.right, body.light .opt.right { border-color: #4fcf97; background: rgba(79,207,151,.16); box-shadow: 0 0 28px -6px #4fcf97; animation: lock .5s ease-out; } @keyframes lock { from { box-shadow: 0 0 0 0 #4fcf97; } 40% { box-shadow: 0 0 34px 2px #4fcf97; } }
+  .exscore { font-size: 5rem; font-weight: 250; letter-spacing: -.05em; }
+  .heatgrid button { border-radius: 4px; } .heatgrid button[data-l="3"], body.light .heatgrid button[data-l="3"] { background: var(--accent); box-shadow: 0 0 10px -2px var(--a2); }
+  .bar.today i, body.light .bar.today i { background: linear-gradient(var(--a1), var(--a2)); }
+  .zctl { opacity: 1; } .zen .chip, body.light .zen .chip { min-height: 46px; padding: 10px 20px; color: #fff; background: rgba(8,12,30,.42); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  body:not(.light) input::placeholder, body:not(.light) textarea::placeholder { color: rgba(226,233,255,.62) !important; }
+  /* arrival: content comes into focus */
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+  #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
+  #content.fade > :nth-child(2) { animation-delay: .06s; } #content.fade > :nth-child(3) { animation-delay: .14s; } #content.fade > :nth-child(4) { animation-delay: .24s; } #content.fade > :nth-child(5) { animation-delay: .3s; }
+  /* bottom bar: glass, with a line of light under the current page */
+  .bnav, body:not(.light) .bnav { background: rgba(11,15,34,.72); box-shadow: inset 0 0 0 1px var(--hair), 0 16px 44px rgba(0,0,0,.4); } body.light .bnav { background: rgba(248,250,255,.88); }
+  .bnav button[aria-current="page"], body:not(.light) .bnav button[aria-current="page"] { color: var(--accent); }
+  .lens, body.light .lens, body:not(.light) .lens { background: var(--soft2); }
+  .lens::after { content: ""; position: absolute; left: 34%; right: 34%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--a2); box-shadow: 0 0 10px 1px var(--a2); }
+  @media (prefers-reduced-motion: reduce) { #content.fade > *, .deal > *, .ring.live::after, .opt.right { animation: none; } }
+  @media (prefers-reduced-transparency: reduce) { body:not(.light) .card, body:not(.light) .panel, body:not(.light) .bnav { background: #0f1430; } }
 </style>
 </head>
 <body>
@@ -911,9 +982,13 @@
     <div id="paneFocus" role="tabpanel">
       <div class="timer">
         <div class="ring">
-          <svg viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/>
-            <circle id="ringBar" cx="60" cy="60" r="52" fill="none" stroke="#ffd27a" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"/>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop class="g1" offset="0"/><stop class="g2" offset="1"/></linearGradient></defs>
+            <circle class="tk" cx="60" cy="60" r="56" pathLength="60"/>
+            <circle class="tk tk5" cx="60" cy="60" r="56" pathLength="12"/>
+            <circle class="track" cx="60" cy="60" r="48"/>
+            <circle id="ringBar" cx="60" cy="60" r="48" pathLength="326.73" stroke-dasharray="326.73" stroke-dashoffset="0"/>
+            <g id="ringHead"><circle cx="108" cy="60" r="3.4"/></g>
           </svg>
           <div class="num" id="tNum">25:00</div>
         </div>
@@ -1709,7 +1784,7 @@ function paintScene(state) {
   const c = cities[state.city];
   const p = periodOf(localHour(c.tz));
   const s = SKIES[p];
-  $("sky").style.background = s.sky;
+  $("sky").style.background = s.sky; document.body.dataset.sky = p;
   $("stars").style.opacity = s.stars;
   const orb = $("orb");
   orb.style.background = s.orb;
@@ -2001,6 +2076,19 @@ document.addEventListener("keydown", e => {
   else if (k === "c") copyQuote();
 });
 
+/* light follows the finger: a soft glow where a control or card is touched */
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest(".btn,.chip,.opt,.round,.bnav button"); if (!b || b.disabled) return;
+  if (navigator.vibrate && e.pointerType === "touch") try { navigator.vibrate(6); } catch (x) {}
+  if (reduceMotion) return;
+  const r = b.getBoundingClientRect(), g = document.createElement("span");
+  g.className = "glow"; g.style.left = e.clientX - r.left + "px"; g.style.top = e.clientY - r.top + "px";
+  b.append(g); setTimeout(() => g.remove(), 650);
+}, { passive: true });
+if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) document.querySelectorAll(".card,.panel").forEach(c => c.addEventListener("pointermove", e => {
+  const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px");
+}));
+
 /* swipe the Today card: sideways only, so scrolling and sliders never change the city */
 let swipe = null;
 const todayCard = document.querySelector("main.card");
@@ -2018,7 +2106,7 @@ todayCard.addEventListener("touchend", e => {
 /* ================= Celebration ================= */
 function confetti() {
   if (reduceMotion) return;
-  const box = $("celebrate"), colors = ["#ffd27a", "#ff7eb3", "#7afcff", "#a0ff7a", "#fff"];
+  const box = $("celebrate"), cs = getComputedStyle(document.body), colors = [cs.getPropertyValue("--a1"), cs.getPropertyValue("--a2"), "#fff"];
   for (let i = 0; i < 70; i++) {
     const c = document.createElement("i");
     c.className = "confetti";
@@ -2059,6 +2147,8 @@ function drawTimer() {
   const ui = UI[lang];
   $("tNum").textContent = fmtTime(timer.left);
   $("ringBar").style.strokeDashoffset = CIRC * (1 - timer.left / timer.total);
+  $("ringHead").style.transform = `rotate(${360 * timer.left / timer.total}deg)`;
+  document.querySelector(".ring").classList.toggle("live", timer.running);
   $("tStart").textContent = timer.running ? ui.pause : timer.status === "paused" ? ui.resume : ui.start;
   $("tReset").textContent = ui.reset;
   const rounds = store.get(roundsKey(), 0);
@@ -2369,7 +2459,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "43";
+const APP_VERSION = "44";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3198,7 +3288,6 @@ $("qOpts").onclick = e => {
   const ok = learn.picked === curQ()[3];
   if (recordAnswer(learn.q, curQ()[0], ok)) toast(UI[lang].wrongCleared);
   if (learn.q >= 0) store.set("sdb.quizToday", { date: todayKey(), q: learn.q, picked: learn.picked });
-  if (ok) confetti();
   drawLearn();
 };
 // one place that counts an answer: totals, subject accuracy, mistakes notebook, daily log
@@ -3329,6 +3418,8 @@ function rateWord(known) {
   if (known) dayLog("w", true);
   store.set("sdb.words", wordLv);
   learn.word = pickWord(learn.word); drawLearn();
+  const el = document.querySelector("#paneLearn .word");
+  el.classList.remove("deal"); void el.offsetWidth; el.classList.add("deal");
 }
 $("wKnow").onclick = () => rateWord(true);
 $("wNext").onclick = () => rateWord(false);
@@ -3656,7 +3747,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $("world").h
 setInterval(() => { if (!$("world").hidden) drawWorld(); }, 30000);
 
 /* ================= Settings: theme, text size, units, clock, home ================= */
-let prefs = { theme: "auto", font: "m", unit: "auto", clock: "auto", home: "auto", ...store.get("sdb.prefs", {}) };
+// v44: the dark glass look is the default; choosing a theme in Settings still wins
+if (!store.get("sdb.look44", false)) { const o = store.get("sdb.prefs", null); if (o && o.theme === "auto") { o.theme = "dark"; store.set("sdb.prefs", o); } store.set("sdb.look44", true); }
+let prefs = { theme: "dark", font: "m", unit: "auto", clock: "auto", home: "auto", ...store.get("sdb.prefs", {}) };
 const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : { matches: false };
 function hc() {
   if (prefs.clock === "12") return "h12";
