@@ -42,7 +42,7 @@
   .scene { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
   .sky { position: absolute; inset: 0; transition: background 1.2s ease; }
   .stars { position: absolute; inset: 0; transition: opacity 1.2s ease; }
-  .stars circle { animation: twinkle 3s ease-in-out infinite; }
+  .stars circle { opacity: .75; }
   @keyframes twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
   .orb {
     position: absolute; width: 90px; height: 90px; border-radius: 50%;
@@ -51,7 +51,7 @@
   .layer { position: absolute; left: -4%; right: -4%; bottom: 0; transition: transform .25s ease-out; }
   .layer svg { width: 100%; height: 100%; display: block; }
   .l1 { height: 52vh; } .l2 { height: 42vh; } .l3 { height: 32vh; }
-  .win { animation: flicker 6s ease-in-out infinite; }
+  .win { opacity: .95; }
   @keyframes flicker { 0%,100% { opacity: .95 } 45% { opacity: .95 } 50% { opacity: .2 } 55% { opacity: .95 } }
   .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 6vh; background: linear-gradient(to top, rgba(0,0,0,.55), transparent); }
 
@@ -1821,6 +1821,15 @@ function setWeather(ci, period) {
 }
 const scene = { period: "day" };
 
+/* every few seconds a handful of stars and one window change, so the glass above can rest in between */
+function twinkle() {
+  if (!reduceMotion && !document.hidden && !topDialog() && document.body.animate) {
+    const some = (sel, n) => { const a = document.querySelectorAll(sel); return a.length ? Array.from({ length: n }, () => a[Math.floor(Math.random() * a.length)]) : []; };
+    if (scene.period !== "day") some(".stars circle", 6).forEach(x => x.animate({ opacity: [.75, .15, 1, .75] }, { duration: 1600, easing: "ease-in-out" }));
+    some(".win", 1).forEach(x => x.animate({ opacity: [.95, .15, .95] }, { duration: 1200 }));
+  }
+  setTimeout(twinkle, 4500);
+}
 /* shooting stars at night */
 function shootingStar() {
   if (!reduceMotion && scene.period === "night" && !document.hidden) {
@@ -2459,7 +2468,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "44";
+const APP_VERSION = "45";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2841,7 +2850,7 @@ function makeCard(custom) {
     lines.forEach((l, i) => x.fillText(l, tx, gy + 300 + i * 76));
   }
   x.shadowBlur = 0;
-  x.fillStyle = "#ffd27a"; x.font = `600 30px ${fam}`; x.fillText("Skyline Daily Boost · " + todayKey(), tx, gy + gh - 56);
+  x.fillStyle = "rgba(255,255,255,.92)"; x.font = `600 30px ${fam}`; x.fillText("Skyline Daily Boost · " + todayKey(), tx, gy + gh - 56);
   return cv.toDataURL("image/png");
 }
 let cardURL = "";
@@ -3117,7 +3126,135 @@ const QUIZ = [
   ["en", "We ___ the project by the end of next month.", ["will have finished", "will finish", "are finishing", "finished"], 0, "Future perfect is used with 'by' + a future time."],
   ["en", "She is good ___ math.", ["at", "in", "on", "for"], 0, "be good at + subject."],
   ["en", "The package should ___ here by Friday.", ["arrive", "arriving", "arrived", "to arrive"], 0, "After a modal verb (should), use the base form."],
-  ["en", "Choose the word closest in meaning to \"tedious\".", ["exciting", "boring", "simple", "clever"], 1, "tedious = boring."]
+  ["en", "Choose the word closest in meaning to \"tedious\".", ["exciting", "boring", "simple", "clever"], 1, "tedious = boring."],
+  ["calc", "d/dx (x²·sin x) = ?", ["2x·sin x + x²·cos x", "2x·cos x", "x²·cos x", "2x·sin x − x²·cos x"], 0, "Product rule: (x²)′·sin x + x²·(sin x)′."],
+  ["calc", "d/dx (x / (x + 1)) = ?", ["1/(x + 1)²", "x/(x + 1)²", "−1/(x + 1)²", "1/(x + 1)"], 0, "Quotient rule: ((x + 1) − x)/(x + 1)² = 1/(x + 1)²."],
+  ["calc", "d/dx (sin x / x) = ?", ["(x·cos x − sin x)/x²", "cos x / x", "(sin x − x·cos x)/x²", "(x·cos x + sin x)/x²"], 0, "Quotient rule: (cos x · x − sin x · 1)/x²."],
+  ["calc", "d/dx (sin³ x) = ?", ["3 sin² x · cos x", "3 sin² x", "3 cos² x", "−3 sin² x · cos x"], 0, "Chain rule: 3(sin x)² times the derivative of sin x."],
+  ["calc", "d/dx (e^(x²)) = ?", ["2x·e^(x²)", "e^(x²)", "x²·e^(x² − 1)", "2·e^(x²)"], 0, "Chain rule: e^(x²) times the derivative of x²."],
+  ["calc", "d/dx (arctan x) = ?", ["1/(1 + x²)", "1/√(1 − x²)", "−1/(1 + x²)", "sec² x"], 0, "This is a standard derivative worth memorizing."],
+  ["calc", "d/dx (arcsin x) = ?", ["1/√(1 − x²)", "1/(1 + x²)", "−1/√(1 − x²)", "cos x"], 0, "From sin y = x, y′ = 1/cos y = 1/√(1 − x²)."],
+  ["calc", "d/dx (2ˣ) = ?", ["2ˣ·ln 2", "x·2ˣ⁻¹", "2ˣ", "2ˣ/ln 2"], 0, "For a constant base a, the derivative of aˣ is aˣ·ln a."],
+  ["calc", "d/dx (xˣ) for x > 0 = ?", ["xˣ(ln x + 1)", "x·xˣ⁻¹", "xˣ·ln x", "xˣ"], 0, "Write y = xˣ, so ln y = x·ln x and y′/y = ln x + 1."],
+  ["calc", "d/dx (sec x) = ?", ["sec x·tan x", "tan² x", "sec² x", "−sec x·tan x"], 0, "sec x = 1/cos x, so its derivative is sin x/cos² x = sec x·tan x."],
+  ["calc", "d/dx (ln(cos x)) = ?", ["−tan x", "tan x", "1/cos x", "−cot x"], 0, "Chain rule: (1/cos x)·(−sin x) = −tan x."],
+  ["calc", "d/dx (x²·ln x) = ?", ["2x·ln x + x", "2x·ln x", "2x + 1/x", "2"], 0, "Product rule: 2x·ln x + x²·(1/x)."],
+  ["calc", "If x² + y² = 25, what is dy/dx?", ["−x/y", "x/y", "−y/x", "−x"], 0, "Differentiate both sides: 2x + 2y·y′ = 0."],
+  ["calc", "If xy = 1, what is dy/dx in terms of x and y?", ["−y/x", "y/x", "−x/y", "1/x"], 0, "Differentiate both sides: y + x·y′ = 0."],
+  ["calc", "If x³ + y³ = 6xy, what is dy/dx?", ["(2y − x²)/(y² − 2x)", "(x² − 2y)/(y² − 2x)", "−x²/y²", "(2y + x²)/(y² + 2x)"], 0, "3x² + 3y²·y′ = 6y + 6x·y′, then solve for y′."],
+  ["calc", "If x = t² and y = t³, what is dy/dx for t ≠ 0?", ["3t/2", "2/(3t)", "3t²", "t/2"], 0, "dy/dx = (dy/dt)/(dx/dt) = 3t²/(2t)."],
+  ["calc", "lim(x→0) (eˣ − 1)/x = ?", ["1", "0", "e", "does not exist"], 0, "This is the derivative of eˣ at x = 0."],
+  ["calc", "lim(x→0) sin 5x / x = ?", ["5", "1", "1/5", "0"], 0, "sin 5x / x = 5·(sin 5x)/(5x), and the last part tends to 1."],
+  ["calc", "lim(x→0) (1 − cos x)/x² = ?", ["1/2", "0", "1", "2"], 0, "Apply L'Hôpital twice: sin x/(2x), then cos x/2."],
+  ["calc", "lim(x→∞) ln x / x = ?", ["0", "1", "∞", "e"], 0, "By L'Hôpital, (1/x)/1 tends to 0. Powers grow faster than logarithms."],
+  ["calc", "lim(x→0⁺) x·ln x = ?", ["0", "−∞", "1", "−1"], 0, "Write it as ln x/(1/x). L'Hôpital gives −x, which tends to 0."],
+  ["calc", "lim(x→∞) (1 + 2/x)ˣ = ?", ["e²", "e", "2e", "1"], 0, "In general (1 + a/x)ˣ tends to eᵃ."],
+  ["calc", "lim(x→∞) (√(x² + x) − x) = ?", ["1/2", "0", "1", "∞"], 0, "Multiply by the conjugate to get x/(√(x² + x) + x), which tends to 1/2."],
+  ["calc", "lim(x→0) x²·sin(1/x) = ?", ["0", "1", "∞", "does not exist"], 0, "Squeeze theorem: the value stays between −x² and x²."],
+  ["calc", "lim(x→9) (√x − 3)/(x − 9) = ?", ["1/6", "1/3", "0", "6"], 0, "Factor x − 9 = (√x − 3)(√x + 3), then cancel."],
+  ["calc", "lim(x→∞) (5x³ − x)/(2x³ + 7) = ?", ["5/2", "0", "∞", "5/7"], 0, "The degrees are equal, so take the ratio of the leading coefficients."],
+  ["calc", "lim(x→0) tan x / x = ?", ["1", "0", "∞", "does not exist"], 0, "tan x / x = (sin x / x)·(1/cos x), which tends to 1·1."],
+  ["calc", "∫ x·eˣ dx = ?", ["x·eˣ − eˣ + C", "x·eˣ + C", "x²·eˣ/2 + C", "x·eˣ + eˣ + C"], 0, "By parts with u = x and dv = eˣ dx."],
+  ["calc", "∫ ln x dx = ?", ["x·ln x − x + C", "1/x + C", "x·ln x + C", "(ln x)²/2 + C"], 0, "By parts with u = ln x and dv = dx."],
+  ["calc", "∫ x·cos x dx = ?", ["x·sin x + cos x + C", "x·sin x − cos x + C", "x²·sin x/2 + C", "−x·sin x + cos x + C"], 0, "By parts with u = x and dv = cos x dx."],
+  ["calc", "∫ 2x·e^(x²) dx = ?", ["e^(x²) + C", "x²·e^(x²) + C", "2e^(x²) + C", "e^(x²)/(2x) + C"], 0, "Let u = x², so du = 2x dx."],
+  ["calc", "∫ sec² x dx = ?", ["tan x + C", "sec x + C", "2 sec x + C", "−cot x + C"], 0, "The derivative of tan x is sec² x."],
+  ["calc", "∫ sin² x dx = ?", ["x/2 − sin 2x/4 + C", "x/2 + sin 2x/4 + C", "sin³ x/3 + C", "−cos² x + C"], 0, "Use sin² x = (1 − cos 2x)/2."],
+  ["calc", "∫ tan x dx = ?", ["−ln|cos x| + C", "ln|cos x| + C", "sec² x + C", "ln|sin x| + C"], 0, "Write tan x = sin x/cos x and let u = cos x."],
+  ["calc", "∫ 1/(1 + x²) dx = ?", ["arctan x + C", "ln(1 + x²) + C", "arcsin x + C", "−1/(1 + x)² + C"], 0, "This is the reverse of the arctan derivative."],
+  ["calc", "∫ x/(x² + 1) dx = ?", ["ln(x² + 1)/2 + C", "ln(x² + 1) + C", "arctan x + C", "2 ln(x² + 1) + C"], 0, "Let u = x² + 1, so x dx = du/2."],
+  ["calc", "∫ sin³ x·cos x dx = ?", ["sin⁴ x/4 + C", "cos⁴ x/4 + C", "sin⁴ x + C", "3 sin² x + C"], 0, "Let u = sin x, so du = cos x dx."],
+  ["calc", "∫ 1/(x² − 1) dx = ?", ["(1/2)·ln|(x − 1)/(x + 1)| + C", "ln|x² − 1| + C", "arctan x + C", "(1/2)·ln|(x + 1)/(x − 1)| + C"], 0, "Partial fractions: 1/(x² − 1) = (1/2)(1/(x − 1) − 1/(x + 1))."],
+  ["calc", "∫₀¹ x·eˣ dx = ?", ["1", "e", "e − 1", "0"], 0, "The antiderivative is x·eˣ − eˣ. At 1 it is 0 and at 0 it is −1."],
+  ["calc", "∫₀² (3x² − 2x) dx = ?", ["4", "8", "12", "2"], 0, "The antiderivative x³ − x² gives 8 − 4 at x = 2."],
+  ["calc", "∫₋₁¹ x³ dx = ?", ["0", "1/2", "1/4", "2"], 0, "An odd function over an interval symmetric about 0 integrates to 0."],
+  ["calc", "∫₁^∞ 1/x² dx = ?", ["1", "∞", "0", "2"], 0, "−1/x goes from −1 to 0, so the improper integral converges to 1."],
+  ["calc", "∫₀^∞ e^(−x) dx = ?", ["1", "∞", "0", "e"], 0, "−e^(−x) goes from −1 to 0."],
+  ["calc", "What is the area between y = x and y = x² for 0 ≤ x ≤ 1?", ["1/6", "1/3", "1/2", "5/6"], 0, "The line is on top: ∫₀¹ (x − x²) dx = 1/2 − 1/3."],
+  ["calc", "Rotate y = √x, 0 ≤ x ≤ 4, about the x-axis. What is the volume?", ["8π", "16π", "4π", "16π/3"], 0, "Disk method: π·∫₀⁴ x dx = π·8."],
+  ["calc", "What is d/dx of ∫₀ˣ cos(t²) dt?", ["cos(x²)", "sin(x²)", "−2x·sin(x²)", "2x·cos(x²)"], 0, "Fundamental theorem of calculus: replace t with x."],
+  ["calc", "What is d/dx of ∫₀^(x²) sin t dt?", ["2x·sin(x²)", "sin(x²)", "cos(x²)", "2x·cos(x²)"], 0, "Fundamental theorem plus the chain rule: sin(x²)·(x²)′."],
+  ["calc", "What is the average value of f(x) = x² on [0, 3]?", ["3", "9", "9/2", "1"], 0, "(1/3)·∫₀³ x² dx = (1/3)·9."],
+  ["calc", "Where does f(x) = x³ − 3x² have its inflection point?", ["x = 1", "x = 0", "x = 2", "x = 3"], 0, "f″(x) = 6x − 6 changes sign at x = 1."],
+  ["calc", "What is the absolute maximum of f(x) = x³ − 3x on [0, 2]?", ["2", "0", "−2", "3"], 0, "Compare f(0) = 0, f(1) = −2 and f(2) = 2."],
+  ["calc", "What is the minimum value of x + 4/x for x > 0?", ["4", "2", "5", "1"], 0, "The derivative 1 − 4/x² is 0 at x = 2, where the value is 2 + 2."],
+  ["calc", "A rectangle has perimeter 20. What is its largest possible area?", ["25", "20", "24", "50"], 0, "With sides x and 10 − x, the area x(10 − x) is largest at x = 5."],
+  ["calc", "For f(x) = x² on [1, 3], which c satisfies the mean value theorem?", ["2", "1.5", "√3", "4"], 0, "The average slope is (9 − 1)/2 = 4, and 2c = 4."],
+  ["calc", "What is the tangent line to y = eˣ at x = 0?", ["y = x + 1", "y = x", "y = ex", "y = 1"], 0, "The point is (0, 1) and the slope is e⁰ = 1."],
+  ["calc", "What is the tangent line to y = ln x at x = 1?", ["y = x − 1", "y = x", "y = x + 1", "y = 1/x"], 0, "The point is (1, 0) and the slope is 1/1 = 1."],
+  ["calc", "A circle's radius grows at 2 cm/s. How fast is its area growing when r = 5 cm?", ["20π cm²/s", "10π cm²/s", "25π cm²/s", "50π cm²/s"], 0, "dA/dt = 2πr·(dr/dt) = 2π·5·2."],
+  ["calc", "Which series converges?", ["Σ 1/n²", "Σ 1/n", "Σ 1/√n", "Σ n/(n + 1)"], 0, "The p-series Σ 1/nᵖ converges only when p > 1."],
+  ["calc", "What is the sum 1 + 1/2 + 1/4 + 1/8 + … ?", ["2", "1", "3/2", "∞"], 0, "Geometric series: 1/(1 − 1/2)."],
+  ["calc", "What is the Maclaurin series of eˣ?", ["Σ xⁿ/n!", "Σ xⁿ", "Σ (−1)ⁿ·xⁿ/n!", "Σ xⁿ/n"], 0, "Every derivative of eˣ at 0 equals 1."],
+  ["calc", "What are the first nonzero terms of the Maclaurin series of sin x?", ["x − x³/6 + …", "1 − x²/2 + …", "x + x³/6 + …", "x − x³/3 + …"], 0, "sin x has only odd powers with alternating signs, and 3! = 6."],
+  ["calc", "What is the radius of convergence of Σ xⁿ/n! ?", ["∞", "1", "0", "e"], 0, "Ratio test: |x|/(n + 1) tends to 0 for every x."],
+  ["calc", "If f(x, y) = x²y + y³, what is ∂f/∂x?", ["2xy", "x² + 3y²", "2x + y", "2xy + 3y²"], 0, "Treat y as a constant."],
+  ["calc", "If f(x, y) = x²y + y³, what is ∂f/∂y?", ["x² + 3y²", "2xy", "x² + y²", "2x + 3y²"], 0, "Treat x as a constant."],
+  ["calc", "What is the gradient of f(x, y) = x² + y² at (1, 2)?", ["(2, 4)", "(1, 2)", "(1, 4)", "(2, 2)"], 0, "∇f = (2x, 2y)."],
+  ["calc", "∫₀¹∫₀² xy dy dx = ?", ["1", "2", "1/2", "4"], 0, "The inner integral is 2x, and ∫₀¹ 2x dx = 1."],
+  ["calc", "At x = 0, the function f(x) = |x| is…", ["continuous but not differentiable", "differentiable but not continuous", "both", "neither"], 0, "The slope is −1 on the left and 1 on the right."],
+  ["num", "What is octal 17 in decimal?", ["15", "17", "14", "23"], 0, "1 × 8 + 7 = 15."],
+  ["num", "What is decimal 0.625 in binary?", ["0.101", "0.110", "0.011", "0.111"], 0, "0.625 = 1/2 + 1/8."],
+  ["num", "What range can an 8-bit two's complement integer hold?", ["−128 to 127", "−127 to 127", "0 to 255", "−128 to 128"], 0, "There are 256 patterns, and zero takes one of the non-negative ones."],
+  ["num", "In ASCII, what is the code of 'A' in decimal?", ["65", "97", "48", "64"], 0, "'A' is 65, 'a' is 97 and '0' is 48."],
+  ["num", "Why can 0.1 + 0.2 differ slightly from 0.3 in a program?", ["0.1 and 0.2 have no exact binary form", "The CPU is overheating", "Integers overflow", "Addition is not allowed on decimals"], 0, "Binary floating point rounds values that would need infinitely many bits."],
+  ["logic", "By De Morgan's law, NOT (A AND B) equals…", ["(NOT A) OR (NOT B)", "(NOT A) AND (NOT B)", "A OR B", "A AND (NOT B)"], 0, "Negating an AND turns it into an OR of the negations."],
+  ["logic", "Which gate alone can build every other gate?", ["NAND", "AND", "OR", "XOR"], 0, "NAND (and also NOR) is functionally complete."],
+  ["logic", "A OR (A AND B) simplifies to…", ["A", "B", "A AND B", "A OR B"], 0, "Absorption law: if A is 1 the result is 1, and if A is 0 both parts are 0."],
+  ["logic", "What does a half adder output?", ["Sum and carry", "Only the sum", "Difference and borrow", "Two carries"], 0, "Sum is A XOR B and carry is A AND B."],
+  ["logic", "How many rows does a truth table with 4 inputs have?", ["16", "8", "4", "32"], 0, "2⁴ = 16 combinations."],
+  ["logic", "Which circuit can store one bit?", ["Flip-flop", "Decoder", "Multiplexer", "Half adder"], 0, "A flip-flop is sequential and keeps its state. The others are combinational."],
+  ["arch", "Which register holds the address of the next instruction?", ["Program counter", "Accumulator", "Stack pointer", "Instruction register"], 0, "The program counter moves on after each instruction is fetched."],
+  ["arch", "Which list goes from fastest to slowest?", ["Register, cache, RAM, SSD", "Cache, register, RAM, SSD", "RAM, cache, register, SSD", "Register, RAM, cache, SSD"], 0, "The closer storage is to the CPU, the faster and smaller it is."],
+  ["arch", "What is the correct order of the basic instruction cycle?", ["Fetch, decode, execute", "Decode, fetch, execute", "Execute, fetch, decode", "Fetch, execute, decode"], 0, "The CPU gets the instruction, works out what it means, then runs it."],
+  ["arch", "What does pipelining improve?", ["Instruction throughput", "The size of RAM", "The number of registers", "Disk capacity"], 0, "It overlaps the stages of several instructions, so more finish per unit of time."],
+  ["arch", "A CPU runs at 2 GHz. How long is one clock cycle?", ["0.5 ns", "2 ns", "5 ns", "0.2 ns"], 0, "1/(2 × 10⁹) s = 0.5 × 10⁻⁹ s."],
+  ["ds", "What is the worst-case time complexity of quicksort?", ["O(n²)", "O(n log n)", "O(n)", "O(log n)"], 0, "It happens when every pivot is the smallest or largest item."],
+  ["ds", "What is the worst-case time complexity of merge sort?", ["O(n log n)", "O(n²)", "O(n)", "O(log n)"], 0, "It always splits in half (log n levels) and merges n items per level."],
+  ["ds", "Which traversal of a binary search tree visits the keys in sorted order?", ["Inorder", "Preorder", "Postorder", "Level order"], 0, "Left, root, right visits smaller keys first."],
+  ["ds", "Which data structure does depth-first search usually use?", ["Stack", "Queue", "Heap", "Hash table"], 0, "Recursion uses the call stack, and an explicit stack works too."],
+  ["ds", "What is the time complexity of inserting into a binary heap?", ["O(log n)", "O(1)", "O(n)", "O(n log n)"], 0, "The new item moves up at most the height of the tree."],
+  ["ds", "Which algorithm finds shortest paths with non-negative edge weights?", ["Dijkstra's", "Kruskal's", "Prim's", "Binary search"], 0, "Kruskal's and Prim's find minimum spanning trees."],
+  ["ds", "How many edges does a complete undirected graph with n vertices have?", ["n(n − 1)/2", "n²", "n − 1", "2n"], 0, "Each of the n vertices pairs with n − 1 others, and each edge is counted twice."],
+  ["ds", "What is the time complexity of inserting at the head of a linked list?", ["O(1)", "O(n)", "O(log n)", "O(n²)"], 0, "Only a pointer or two changes."],
+  ["ds", "Which sort is stable?", ["Merge sort", "Heap sort", "Quicksort (typical)", "Selection sort (typical)"], 0, "A stable sort keeps equal items in their original order."],
+  ["net", "Which transport protocol is connection-oriented and reliable?", ["TCP", "UDP", "IP", "ICMP"], 0, "TCP uses a handshake, acknowledgements and retransmission."],
+  ["net", "How many bits are in an IPv6 address?", ["128", "32", "64", "256"], 0, "IPv4 uses 32 bits, and IPv6 uses 128."],
+  ["net", "How many steps does it take to open a TCP connection?", ["3", "2", "4", "1"], 0, "The three-way handshake is SYN, SYN-ACK, ACK."],
+  ["net", "Which device forwards packets between different networks?", ["Router", "Hub", "Repeater", "Network cable"], 0, "A router works at the network layer and uses IP addresses."],
+  ["net", "What does ARP find?", ["The MAC address for an IP address", "The IP address for a domain name", "The shortest route", "A free port"], 0, "ARP links the network layer to the link layer on a local network."],
+  ["net", "What does HTTP status code 404 mean?", ["Not found", "Success", "Server error", "Moved permanently"], 0, "Codes in the 400s are client errors."],
+  ["db", "Which SQL clause filters groups after GROUP BY?", ["HAVING", "WHERE", "ORDER BY", "LIMIT"], 0, "WHERE filters rows before grouping."],
+  ["db", "What does a foreign key do?", ["Refers to a key in another table", "Encrypts a column", "Sorts the table", "Speeds up the network"], 0, "It keeps related tables consistent."],
+  ["db", "Which join keeps every row of the left table?", ["LEFT JOIN", "INNER JOIN", "RIGHT JOIN", "CROSS JOIN"], 0, "Rows without a match get NULL in the right table's columns."],
+  ["db", "What does the A in ACID stand for?", ["Atomicity", "Availability", "Accuracy", "Access"], 0, "A transaction happens completely or not at all."],
+  ["db", "What is the main benefit of an index?", ["Faster lookups", "Smaller storage", "Stronger passwords", "Fewer tables"], 0, "The cost is extra space and slower writes."],
+  ["db", "Second normal form removes which problem from a table in first normal form?", ["Partial dependency on a composite key", "Repeated tables", "Transitive dependency", "Missing primary keys"], 0, "Removing transitive dependency is third normal form."],
+  ["prog", "What do threads of the same process share?", ["Memory (heap and globals)", "Their stacks", "Their registers", "Nothing"], 0, "Each thread has its own stack and registers."],
+  ["prog", "Which scheduling method gives each process a fixed time slice in turn?", ["Round robin", "First come, first served", "Shortest job first", "Priority scheduling"], 0, "When the slice ends, the process goes to the back of the queue."],
+  ["prog", "Which scheduling method gives the lowest average waiting time when all jobs arrive together?", ["Shortest job first", "First come, first served", "Round robin", "Longest job first"], 0, "Short jobs finish early, so fewer jobs wait behind long ones."],
+  ["prog", "In C, what does a pointer store?", ["A memory address", "A file name", "A copy of an array", "A data type"], 0, "Dereferencing it gives the value at that address."],
+  ["prog", "In C, what is 7 / 2?", ["3", "3.5", "4", "2"], 0, "Integer division drops the fraction."],
+  ["prog", "In most languages, what is 17 % 5?", ["2", "3", "3.4", "5"], 0, "17 = 3 × 5 + 2."],
+  ["prog", "What is a page fault?", ["The needed page is not in RAM", "A broken web page", "A memory chip failure", "A syntax error"], 0, "The operating system then loads the page from disk."],
+  ["prog", "What does polymorphism allow?", ["One interface with different behaviors", "Faster network speed", "Several main functions", "Private variables only"], 0, "Subclasses can override a method and be used through the same type."],
+  ["prog", "Which is an asymmetric encryption algorithm?", ["RSA", "AES", "DES", "MD5"], 0, "RSA uses a public key and a private key. MD5 is a hash."],
+  ["en", "She asked me where I ___.", ["lived", "do live", "did live", "am living at"], 0, "Indirect questions use normal word order, and the tense moves back."],
+  ["en", "If I ___ you, I would take the offer.", ["were", "am", "had been", "would be"], 0, "The second conditional uses were for all persons."],
+  ["en", "If she had studied harder, she ___ the exam.", ["would have passed", "would pass", "will pass", "had passed"], 0, "Third conditional: would have + past participle."],
+  ["en", "Neither the students nor the teacher ___ ready.", ["is", "are", "were", "have been"], 0, "The verb agrees with the nearer subject, teacher."],
+  ["en", "The number of students ___ increasing.", ["is", "are", "were", "have been"], 0, "'The number of' is singular. 'A number of' is plural."],
+  ["en", "He denied ___ the window.", ["breaking", "to break", "break", "broke"], 0, "deny is followed by a gerund."],
+  ["en", "___ tired, she kept working.", ["Although", "Despite", "Because", "In spite"], 0, "'Although she was tired' can be shortened. Despite needs a noun or gerund."],
+  ["en", "I had my hair ___ yesterday.", ["cut", "cutting", "to cut", "cuts"], 0, "have + object + past participle means someone did it for you."],
+  ["en", "It is essential that he ___ on time.", ["be", "is", "was", "will be"], 0, "After 'essential that', formal English uses the base verb."],
+  ["en", "Hardly anyone came, ___?", ["did they", "didn't they", "do they", "did he not"], 0, "Hardly is negative, so the tag is positive."],
+  ["en", "This is the most interesting book I ___.", ["have ever read", "ever read", "had ever read", "am ever reading"], 0, "A superlative about your life so far takes the present perfect."],
+  ["en", "We should avoid ___ mistakes twice.", ["making", "to make", "make", "made"], 0, "avoid is followed by a gerund."],
+  ["en", "Choose the word closest in meaning to \"scarce\".", ["insufficient", "common", "frightened", "heavy"], 0, "scarce means there is not enough of something."],
+  ["en", "Choose the word closest in meaning to \"thorough\".", ["careful and complete", "quick", "through", "rough"], 0, "A thorough check leaves nothing out."],
+  ["en", "Choose the word closest in meaning to \"mitigate\".", ["lessen", "increase", "copy", "move"], 0, "mitigate means to make something less severe."],
+  ["en", "Choose the word opposite in meaning to \"temporary\".", ["permanent", "brief", "modern", "sudden"], 0, "temporary lasts a short time, permanent lasts."]
 ];
 
 // ---- endless practice: freshly generated questions (tech, calculus and vocabulary) ----
@@ -3228,6 +3365,11 @@ function curQ() { return learn.gen || QUIZ[learn.q]; }
 // word familiarity: 0 = new / not yet, each "know" adds 1; 1+ counts as mastered
 let wordLv = store.get("sdb.words", {});
 let wrongs = store.get("sdb.wrong", []);
+(() => {
+  const was = store.get("sdb.quizBase", 108), now = QUIZ.length;
+  if (was !== now) { wrongs = wrongs.map(i => i >= was ? i + now - was : i); store.set("sdb.wrong", wrongs); }
+  store.set("sdb.quizBase", now);
+})();
 // spaced review: each time you know a word on its review day, the next review moves further away
 let wordDue = store.get("sdb.wordDue", {});
 const GAPS = [1, 3, 7, 14, 30, 60];
@@ -4144,7 +4286,7 @@ $("eImport").onchange = async e => {
 applyCustom();
 
 /* ================= Start ================= */
-shootingStar();
+shootingStar(); twinkle();
 buildStars();
 go(mode === "daily" ? dailyState() : randomState());
 checkReminders();
