@@ -797,7 +797,7 @@
   #settings .hint, body.light #settings .hint { color: var(--muted); margin-top: 18px; line-height: 2; }
   body[data-page="today"] .hint { display: none; } @media (hover: hover) and (pointer: fine) { body #settings .hint { display: block !important; } }
   /* Reminders */
-  .days { justify-content: space-between; margin: 14px 0; } .day, body.light .day { width: 40px; height: 40px; border: 0; background: var(--soft); color: var(--muted); font-weight: 600; }
+  .days { justify-content: space-between; flex-wrap: nowrap; gap: 4px; margin: 14px 0; } .day, body.light .day { width: 40px; height: auto; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; background: var(--soft); color: var(--muted); font-weight: 600; }
   .day[aria-pressed="true"], body.light .day[aria-pressed="true"] { background: var(--pri); color: var(--on-pri); }
   .switch[aria-checked="true"], body.light .switch[aria-checked="true"] { background: #34c759; }
   #rForm .presets > * { flex: 1; } .panel .rlist { margin-top: 18px; } .rlist li, body.light .rlist li { background: var(--soft); border-radius: 16px; }
