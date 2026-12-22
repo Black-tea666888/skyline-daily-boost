@@ -78,7 +78,7 @@ function applyShared(sh) {
   try {
     if (Array.isArray(sh.favs)) { favs = sh.favs; store.set("sdb.favs", favs); }
     if (Array.isArray(sh.myQuotes)) { myQuotes = sh.myQuotes; store.set("sdb.myQuotes", myQuotes); }
-    if (sh.lang === "zh" || sh.lang === "en") { lang = sh.lang; store.set("sdb.lang", lang); }
+    if (UI[sh.lang]) { lang = sh.lang; store.set("sdb.lang", lang); }
     if (sh.last && sh.streak) {
       // keep whichever streak is more recent / longer
       const localLast = store.get("sdb.last", ""), localStreak = store.get("sdb.streak", 1);
@@ -259,7 +259,7 @@ function drawAccount() {
   const nCustom = ["cities", "companies", "quiz", "words"].reduce((n, k) => n + (custom[k] || []).length, 0) + myQuotes.length;
   const cells = [[favs.length, t.acFavs], [store.get("sdb.streak", 1), t.acStreak], [store.get("sdb.quiz", { total: 0 }).total, t.acQuiz], [nCustom, t.acCustom], [reminders.length, t.acRem]];
   $a("acGrid").innerHTML = cells.map(([n, l]) => `<div><b>${Number(n) || 0}</b><span>${esc(l)}</span></div>`).join("");
-  $a("acLast").textContent = `${t.acLast}: ${lastSync ? new Date(lastSync).toLocaleString(lang === "zh" ? "zh-TW" : "en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : t.acNever}`;
+  $a("acLast").textContent = `${t.acLast}: ${lastSync ? new Date(lastSync).toLocaleString(locale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : t.acNever}`;
   $a("acSyncNow").textContent = t.acSyncNow; $a("acSignOut").textContent = t.acSignOut;
 }
 window.sdbDrawAccount = drawAccount;

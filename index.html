@@ -870,6 +870,7 @@
   .steps li:last-child { font-weight: 600; } .steps li.new { animation: rise .4s cubic-bezier(.2, .9, .3, 1) both; }
   .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } .qpick h3 { margin: 12px 0 0; font-size: .82rem; font-weight: 600; color: var(--muted); } .qpick .qacts { gap: 7px; margin-top: 6px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
   .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sGrid { grid-template-columns: minmax(0, 1fr); } #sGrid .srow { min-width: 0; } #sGrid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
@@ -1249,6 +1250,7 @@
   </div>
 </div>
 
+<script src="lang-es.js"></script>
 <script src="firebase-config.js" onerror="window.SDB_FIREBASE = null"></script>
 <script>
 /* ================= Data ================= */
@@ -1634,7 +1636,12 @@ const store = {
 // until sync.js takes over, remember that something changed so it gets merged, not overwritten
 const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|wordDue$|subj$|goals\.)/;
 window.sdbOnLocalChange = k => { if (DIRTY.test(k)) try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} };
-let lang = store.get("sdb.lang", /^zh/i.test(navigator.language || "") ? "zh" : "en");
+// Spanish lives in lang-es.js; if that file is missing the site still works in the other two
+if (window.SDB_ES) UI.es = { ...UI.en, ...SDB_ES.ui };
+const LANG_NAMES = { zh: "中文", en: "English", es: "Español" }, LANGS = Object.keys(LANG_NAMES).filter(l => UI[l]);
+let lang = store.get("sdb.lang", null) || LANGS.find(l => new RegExp("^" + l, "i").test(navigator.language || "")) || "en";
+if (!UI[lang]) lang = "en";
+const tr = (zh, en, es) => lang === "zh" ? zh : lang === "es" ? es : en, locale = () => tr("zh-TW", "en-US", "es");
 let mode = store.get("sdb.mode", "daily");
 let favs = store.get("sdb.favs", []).map(x => typeof x === "number" ? "b" + x : x); // migrate old index format
 let myQuotes = store.get("sdb.myQuotes", []); // [{ id, t }]
@@ -1643,12 +1650,12 @@ function allLen() { return quotes.length + myQuotes.length; }
 function Q(i) {
   if (i < quotes.length) return { ...quotes[i], id: "b" + i };
   const m = myQuotes[i - quotes.length] || myQuotes[0];
-  return m ? { zh: m.t, en: m.t, id: "c" + m.id, mine: true } : { ...quotes[0], id: "b0" };
+  return m ? { zh: m.t, en: m.t, es: m.t, id: "c" + m.id, mine: true } : { ...quotes[0], id: "b0" };
 }
 function qById(id) {
   if (id[0] === "b") return quotes[+id.slice(1)] ? { ...quotes[+id.slice(1)], id } : null;
   const m = myQuotes.find(x => "c" + x.id === id);
-  return m ? { zh: m.t, en: m.t, id, mine: true } : null;
+  return m ? { zh: m.t, en: m.t, es: m.t, id, mine: true } : null;
 }
 let history = [], hIndex = -1;
 
@@ -1892,7 +1899,7 @@ function current() { return history[hIndex]; }
 function tickClock() {
   const st = current(); if (!st) return;
   const c = cities[st.city];
-  const fmt = new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-US", { timeZone: c.tz, hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: hc() });
+  const fmt = new Intl.DateTimeFormat(locale(), { timeZone: c.tz, hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: hc() });
   $("clock").textContent = fmt.format(new Date());
   $("period").textContent = UI[lang].period[periodOf(localHour(c.tz))];
 }
@@ -1901,7 +1908,7 @@ function render(animate) {
   const ui = UI[lang], st = current();
   const c = cities[st.city][lang], q = Q(st.quote), co = companies[st.company], cl = co[lang];
 
-  document.documentElement.lang = lang === "zh" ? "zh-TW" : "en";
+  document.documentElement.lang = tr("zh-TW", "en", "es");
   document.title = ui.title;
   $("heading").textContent = ui.heading;
   $("langBtn").textContent = ui.lang;
@@ -1931,12 +1938,12 @@ function render(animate) {
   $("companyTip").textContent = ui.tipLabel + cl.tip;
   const coUrl = /^https:\/\//.test(co.url || "") ? co.url : CO_URL[co.id];
   $("companyLink").hidden = !coUrl;
-  if (coUrl) { $("companyLink").href = coUrl; $("companyLink").textContent = (lang === "zh" ? "前往 " : "Visit ") + coUrl.replace(/^https:\/\/(www\.)?/, ""); }
+  if (coUrl) { $("companyLink").href = coUrl; $("companyLink").textContent = tr("前往 ", "Visit ", "Visitar ") + coUrl.replace(/^https:\/\/(www\.)?/, ""); }
 
   $("prevBtn").disabled = hIndex <= 0;
   $("nextBtn").disabled = hIndex >= history.length - 1;
-  $("prevBtn").setAttribute("aria-label", lang === "zh" ? "上一組" : "Previous");
-  $("nextBtn").setAttribute("aria-label", lang === "zh" ? "下一組" : "Next");
+  $("prevBtn").setAttribute("aria-label", tr("上一組", "Previous", "Anterior"));
+  $("nextBtn").setAttribute("aria-label", tr("下一組", "Next", "Siguiente"));
 
   const g = GEO[st.city], off = tzOffsetHours(cities[st.city].tz);
   const hi = homeCity(), hg = hi !== null ? GEO[hi] : null;
@@ -2022,7 +2029,7 @@ function toast(msg, kind) {
 function newSet() { mode = "random"; store.set("sdb.mode", mode); go(randomState(current())); }
 function prev() { if (hIndex > 0) { hIndex--; go(current(), false); } }
 function next() { if (hIndex < history.length - 1) { hIndex++; go(current(), false); } }
-function toggleLang() { lang = lang === "zh" ? "en" : "zh"; store.set("sdb.lang", lang); render(false); drawVersion(); }
+function toggleLang(to) { lang = UI[to] ? to : LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("sdb.lang", lang); render(false); drawVersion(); }
 function toggleFav() {
   const i = Q(current().quote).id, ui = UI[lang];
   if (favs.includes(i)) { favs = favs.filter(x => x !== i); toast(ui.favRemoved); }
@@ -2486,13 +2493,13 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "52";
+const APP_VERSION = "53";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
 try { views = (+localStorage.getItem("sdb.views") || 0) + 1; localStorage.setItem("sdb.views", views); } catch (e) {}
 function drawVersion() {
-  const v = lang === "zh" ? "瀏覽 " + views + " 次" : views + (views === 1 ? " view" : " views");
+  const v = tr("瀏覽 " + views + " 次", views + (views === 1 ? " view" : " views"), views + (views === 1 ? " visita" : " visitas"));
   $("appVer").textContent = "Daily Boost · v" + APP_VERSION + " · " + v;
 }
 drawVersion();
@@ -2656,10 +2663,10 @@ const SVG = {
 };
 const TUT_ART = [
   () => `<div class="phone-bar"><span class="pb-btn hl">${SVG.menu}</span><span class="pb-url">${location.host}</span><span class="pb-btn">${SVG.share}</span></div>`,
-  () => { const z = lang === "zh"; return `<div class="sheet"><div>${z ? "拷貝" : "Copy"}</div><div class="hl">${z ? "分享" : "Share"} ${SVG.share}</div><div>${z ? "書籤" : "Bookmarks"}</div><div>${z ? "設定" : "Settings"}</div></div>`; },
-  () => { const z = lang === "zh"; return `<div class="sheet"><div>${z ? "拷貝" : "Copy"}</div><div>${z ? "加入書籤" : "Add Bookmark"}</div><div class="hl">${z ? "加入主畫面" : "Add to Home Screen"} ${SVG.plus}</div><div>${z ? "在頁面中尋找" : "Find on Page"}</div></div>`; },
+  () => { return `<div class="sheet"><div>${tr("拷貝", "Copy", "Copiar")}</div><div class="hl">${tr("分享", "Share", "Compartir")} ${SVG.share}</div><div>${tr("書籤", "Bookmarks", "Favoritos")}</div><div>${tr("設定", "Settings", "Ajustes")}</div></div>`; },
+  () => { return `<div class="sheet"><div>${tr("拷貝", "Copy", "Copiar")}</div><div>${tr("加入書籤", "Add Bookmark", "Añadir a favoritos")}</div><div class="hl">${tr("加入主畫面", "Add to Home Screen", "Añadir a pantalla de inicio")} ${SVG.plus}</div><div>${tr("在頁面中尋找", "Find on Page", "Buscar en la página")}</div></div>`; },
   () => `<div class="home"><span></span><span></span><span></span><span></span><span></span><span class="app hl"></span><span></span><span></span></div>`,
-  () => `<div class="mini-row">${lang === "zh" ? "通知" : "Alerts"}<button class="gswitch" type="button" role="switch" aria-checked="true" tabindex="-1"><span class="knob"></span></button></div>`
+  () => `<div class="mini-row">${tr("通知", "Alerts", "Avisos")}<button class="gswitch" type="button" role="switch" aria-checked="true" tabindex="-1"><span class="knob"></span></button></div>`
 ];
 let tutAt = 0;
 function drawTutor() {
@@ -2723,7 +2730,7 @@ function drawStats() {
   $("kToday").textContent = ui.todayMin; $("vToday").textContent = `${vals[6]} ${ui.min}`;
   $("kStreak").textContent = ui.streakK; $("vStreak").textContent = ui.days(streak);
   // 12-week heatmap, one column per week
-  const now = new Date(), cells = [], loc = lang === "zh" ? "zh-TW" : "en-US";
+  const now = new Date(), cells = [], loc = locale();
   for (let i = 77 + now.getDay(); i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), m = minsOn(d);
     const lbl = `${d.toLocaleDateString(loc, { month: "short", day: "numeric", weekday: "short" })} · ${m} ${ui.min}`;
@@ -4112,10 +4119,10 @@ function daysLabel(days) {
   if (d === "12345") return ui.weekdays5;
   if (d === "06") return ui.weekend;
   const sd = days.slice().sort((a, b) => a - b);
-  const name = i => lang === "zh" ? "週" + DAYS_ZH[i] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i];
+  const name = i => tr("週" + DAYS_ZH[i], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][i]);
   if (sd.length >= 3 && sd.every((v, k) => k === 0 || v === sd[k - 1] + 1)) // a run like Mon–Sat
     return lang === "zh" ? `${name(sd[0])}至${name(sd[sd.length - 1])}` : `${name(sd[0])}–${name(sd[sd.length - 1])}`;
-  return sd.map(i => (lang === "zh" ? "週" + DAYS_ZH[i] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i])).join(lang === "zh" ? "、" : ", ");
+  return sd.map(i => (tr("週" + DAYS_ZH[i], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][i]))).join(lang === "zh" ? "、" : ", ");
 }
 function saveReminders() { store.set("sdb.reminders", reminders); drawReminders(); }
 
@@ -4125,7 +4132,7 @@ function drawReminders() {
   $("rAdd").textContent = ui.rAdd;
   $("rNotify").textContent = notifyAllowed() ? ui.notifyOn : ui.notifyOff;
   $("rHint").textContent = ui.rHint;
-  $("rDays").innerHTML = (lang === "zh" ? DAYS_ZH : DAYS_EN).map((n, i) =>
+  $("rDays").innerHTML = tr(DAYS_ZH, DAYS_EN, ["D", "L", "M", "X", "J", "V", "S"]).map((n, i) =>
     `<button class="day" type="button" data-day="${i}" aria-pressed="${rDays.includes(i)}" aria-label="${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i]}">${n}</button>`).join("");
   const sorted = reminders.slice().sort((a, b) => a.time.localeCompare(b.time));
   $("rList").innerHTML = sorted.length ? sorted.map(r => `
@@ -4305,23 +4312,28 @@ WORLD_CITIES.forEach((w, i) => {
   GEO.push([w.g[0], w.g[1], ""]); CITY_LANDMARK.push(w.lm);
 });
 
+if (UI.es) {
+  cities.forEach(c => { const t = SDB_ES.cities[c.en.name]; c.es = t ? { name: t[0], geo: t[1], tags: t[2] } : c.en; });
+  companies.forEach(c => { const t = SDB_ES.companies[c.id]; c.es = t ? { ...c.en, hq: t[0], info: t[1], tip: t[2] } : c.en; });
+  quotes.forEach((q, i) => { q.es = SDB_ES.quotes[i] || q.en; });
+}
+
 /* ================= Live weather (Open-Meteo, free, no key) ================= */
 const wxCache = store.get("sdb.wx", {});
 const wxKey = g => `${(+g[0]).toFixed(2)},${(+g[1]).toFixed(2)}`;
 const validGeo = g => g && typeof g[0] === "number" && typeof g[1] === "number";
 function wxFor(g) { if (!validGeo(g)) return null; const w = wxCache[wxKey(g)]; return w && Date.now() - w.at < 60 * 60 * 1000 ? w : null; }
 function wxInfo(code, isDay) {
-  const z = lang === "zh";
-  if (code === 0) return { icon: isDay ? "" : "", text: z ? "晴" : "Clear", fx: "" };
-  if (code <= 2) return { icon: isDay ? "" : "", text: z ? "晴時多雲" : "Partly cloudy", fx: "" };
-  if (code === 3) return { icon: "", text: z ? "陰" : "Overcast", fx: "" };
-  if (code === 45 || code === 48) return { icon: "", text: z ? "霧" : "Fog", fx: "fog" };
-  if (code >= 51 && code <= 57) return { icon: "", text: z ? "毛毛雨" : "Drizzle", fx: "rain" };
-  if (code >= 61 && code <= 67) return { icon: "", text: z ? "雨" : "Rain", fx: "rain" };
-  if (code >= 71 && code <= 77) return { icon: "", text: z ? "雪" : "Snow", fx: "snow" };
-  if (code >= 80 && code <= 82) return { icon: "", text: z ? "陣雨" : "Showers", fx: "rain" };
-  if (code === 85 || code === 86) return { icon: "", text: z ? "陣雪" : "Snow showers", fx: "snow" };
-  if (code >= 95) return { icon: "", text: z ? "雷雨" : "Thunderstorm", fx: "rain" };
+  if (code === 0) return { icon: isDay ? "" : "", text: tr("晴", "Clear", "Despejado"), fx: "" };
+  if (code <= 2) return { icon: isDay ? "" : "", text: tr("晴時多雲", "Partly cloudy", "Parcialmente nublado"), fx: "" };
+  if (code === 3) return { icon: "", text: tr("陰", "Overcast", "Nublado"), fx: "" };
+  if (code === 45 || code === 48) return { icon: "", text: tr("霧", "Fog", "Niebla"), fx: "fog" };
+  if (code >= 51 && code <= 57) return { icon: "", text: tr("毛毛雨", "Drizzle", "Llovizna"), fx: "rain" };
+  if (code >= 61 && code <= 67) return { icon: "", text: tr("雨", "Rain", "Lluvia"), fx: "rain" };
+  if (code >= 71 && code <= 77) return { icon: "", text: tr("雪", "Snow", "Nieve"), fx: "snow" };
+  if (code >= 80 && code <= 82) return { icon: "", text: tr("陣雨", "Showers", "Chubascos"), fx: "rain" };
+  if (code === 85 || code === 86) return { icon: "", text: tr("陣雪", "Snow showers", "Chubascos de nieve"), fx: "snow" };
+  if (code >= 95) return { icon: "", text: tr("雷雨", "Thunderstorm", "Tormenta"), fx: "rain" };
   return { icon: "", text: "", fx: "" };
 }
 const wxPending = {};
@@ -4378,7 +4390,7 @@ function drawConv() {
   const [hh, mm] = ($("convIn").value || "00:00").split(":").map(Number);
   const d = new Date(); d.setHours(hh, mm, 0, 0);
   const tz = cities[current().city].tz;
-  $("convOut").textContent = new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: hc() }).format(d);
+  $("convOut").textContent = new Intl.DateTimeFormat(locale(), { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: hc() }).format(d);
 }
 $("convIn").oninput = drawConv;
 
@@ -4404,7 +4416,7 @@ function places() {
     group: i < US_COUNT ? "us" : i < BASE.cities ? "world" : "mine" }));
 }
 let wSel = null;
-const fmtZone = (tz, opts) => new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: hc(), ...opts }).format(new Date());
+const fmtZone = (tz, opts) => new Intl.DateTimeFormat(locale(), { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: hc(), ...opts }).format(new Date());
 function drawWorld() {
   if ($("world").hidden) return;
   const ui = UI[lang], all = places();
@@ -4418,7 +4430,7 @@ function drawWorld() {
   }).join("");
   const p = all.find(x => x.key === wSel);
   const off = tzOffsetHours(p.tz);
-  const google = `https://news.google.com/search?q=${encodeURIComponent(p.name)}&hl=${lang === "zh" ? "zh-TW" : "en-US"}`;
+  const google = `https://news.google.com/search?q=${encodeURIComponent(p.name)}&hl=${locale()}`;
   const links = p.news.concat([[ui.wGoogle, google]]);
   $("wDetail").innerHTML = `
     <h2>${esc(p.name)}</h2>
@@ -4480,8 +4492,7 @@ function drawSettings() {
   $("sTitle").textContent = ui.sTitle; $("sClose").textContent = ui.close;
   $("sGrid").innerHTML = `
     <div class="srow"><span class="lbl">${ui.langK}</span><div class="seg">
-      <button class="chip" type="button" data-lang="zh" aria-pressed="${lang === "zh"}">中文</button>
-      <button class="chip" type="button" data-lang="en" aria-pressed="${lang === "en"}">English</button></div></div>
+      ${LANGS.map(l => `<button class="chip" type="button" data-lang="${l}" lang="${l}" aria-pressed="${lang === l}">${LANG_NAMES[l]}</button>`).join("")}</div></div>
     <div class="srow"><span class="lbl">${ui.theme}</span>${seg("theme", [["auto", ui.tAuto], ["dark", ui.tDark], ["light", ui.tLight]])}</div>
     <div class="srow"><span class="lbl">${ui.font}</span>${seg("font", [["s", ui.fS], ["m", ui.fM], ["l", ui.fL], ["xl", ui.fXL]])}</div>
     <div class="srow"><span class="lbl">${ui.unit}</span>${seg("unit", [["auto", ui.auto], ["c", "°C"], ["f", "°F"]])}</div>
@@ -4502,7 +4513,7 @@ $("settings").onclick = e => {
   const b = e.target.closest("[data-pref]");
   if (b) setPref(b.dataset.pref, b.dataset.val);
   const l = e.target.closest("[data-lang]");
-  if (l && l.dataset.lang !== lang) { toggleLang(); drawSettings(); }
+  if (l && l.dataset.lang !== lang) { toggleLang(l.dataset.lang); drawSettings(); }
 };
 applyPrefs();
 
@@ -4648,13 +4659,13 @@ function applyCustom() {
     const text = { name: c.name, geo: c.desc, tags };
     cities.push({ tz: TZS.includes(c.tz) ? c.tz : "America/New_York", custom: true,
       sky: { seed: hash(c.id) % 997 + 1, n: 18, h: Math.min(1, Math.max(.3, +c.height || .7)), terrain: ["flat", "hills", "mountains"].includes(c.terrain) ? c.terrain : "flat" },
-      zh: text, en: text });
+      zh: text, en: text, es: text });
     GEO.push([num(c.lat), num(c.lon), ""]); CITY_LANDMARK.push("");
   });
   custom.companies.forEach(c => {
     const text = { name: c.name, hq: c.hq || "—", info: c.info, tip: c.tip || "" };
     companies.push({ id: c.id, color: /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6b7280", mark: String(c.name).trim().charAt(0).toUpperCase() || "?",
-      founded: c.founded || "—", zh: text, en: text, custom: true });
+      founded: c.founded || "—", zh: text, en: text, es: text, custom: true });
   });
   custom.quiz.forEach(q => QUIZ.push([UI.en.subj[q.subject] ? q.subject : "cs", q.question, [q.o0, q.o1, q.o2, q.o3], Math.min(3, Math.max(0, +q.answer || 0)), q.exp || ""]));
   custom.words.forEach(w => WORDS.push([w.word, w.pos || "", w.def || w.zh || "", w.ex || ""]));

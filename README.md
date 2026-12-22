@@ -18,7 +18,7 @@
   <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-JS-f7df1e?logo=javascript&logoColor=black">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5a0fc8?logo=pwa&logoColor=white">
   <img alt="Works offline" src="https://img.shields.io/badge/offline-ready-2e7d32">
-  <img alt="English and Chinese" src="https://img.shields.io/badge/lang-EN%20%7C%20%E4%B8%AD%E6%96%87-f08a5d">
+  <img alt="English, Spanish and Chinese" src="https://img.shields.io/badge/lang-EN%20%7C%20ES%20%7C%20%E4%B8%AD%E6%96%87-f08a5d">
   <img alt="Hosted on GitHub Pages" src="https://img.shields.io/badge/hosted-GitHub%20Pages-222?logo=github">
 </p>
 
@@ -52,7 +52,7 @@
 - **Daily goals** and a **daily review card**
 - **Reminders** with calendar (.ics) export
 - **Customize**: add your own cities, companies, questions, words and quotes; export and import backups
-- **Settings**: English or Chinese, light or dark theme, text size, °C/°F, 12/24-hour clock, home location
+- **Settings**: English, Spanish or Chinese, light or dark theme, text size, °C/°F, 12/24-hour clock, home location
 - **Keyboard shortcuts**: <kbd>Space</kbd> new set (or start / pause on Focus), <kbd>1</kbd>–<kbd>4</kbd> answer and <kbd>N</kbd> next on Learn, <kbd>←</kbd> <kbd>→</kbd> history, <kbd>F</kbd> save, <kbd>C</kbd> copy, <kbd>L</kbd> language, <kbd>Z</kbd> zen
 
 ## On your phone
