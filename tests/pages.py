@@ -3,6 +3,8 @@ async def main():
   async with async_playwright() as p:
     b,c=await ctx(p); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); E=pg.evaluate
     await pg.goto("http://localhost:8766/index.html"); await pg.wait_for_timeout(700)
+    # the "alerts are blocked" explanation can appear at any moment after adding a reminder
+    await pg.add_locator_handler(pg.locator("#alertBox .box"),lambda: pg.click("#alertClose"))
     print("back hidden",not await pg.is_visible("#modeDaily")); d=await pg.text_content("#city")
     await pg.click("#btn"); print("back shown",await pg.is_visible("#modeDaily")); await pg.click("#modeDaily"); print("back works",await pg.text_content("#city")==d and not await pg.is_visible("#modeDaily"))
     await pg.click("#cityMore summary"); await pg.select_option("#cityPick",label="Taipei"); print("pin",await pg.text_content("#city"),"|",await pg.text_content("#cityMoreT"))

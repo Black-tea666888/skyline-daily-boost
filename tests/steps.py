@@ -24,5 +24,8 @@ async def main():
     await E("startExam(10)"); ok("endless calculus exam",await E("exam.qs.length===10&&exam.qs.every(x=>x.q[0]==='calc')")); await E("exam=null;saveExam();drawLearn()")
     ok("words are well formed",await E("WORDS.every(w=>w.length===4&&w.every(Boolean))&&new Set(WORDS.map(w=>w[0])).size===WORDS.length"))
     ok("endless English: blank fits, options share a part of speech",await E("(()=>{learn.filter='endeng';for(let i=0;i<400;i++){nextQuestion();const q=curQ();if(q[0]!=='en'||new Set(q[2]).size!==4)return false;if(q[1].includes('___')){const by=w=>WORDS.find(x=>x[0]===w);const a=by(q[2][q[3]]);if(!q[1].includes(a[2])||q[2].some(o=>by(o)[1]!==a[1]))return false}}return true})()"))
+    m=await E("(()=>{const n={calc:0,en:0,cs:0};for(let i=0;i<2000;i++){const k=genEndless('endmix')[0];n[k in n?k:'cs']++}return n})()")
+    ok("exam mix is about 50/30/20",abs(m["calc"]-1000)<130 and abs(m["cs"]-600)<130 and abs(m["en"]-400)<130,m)
+    await pg.select_option("#qFilters","endmix"); await E("startExam(20)"); ok("exam mix runs as an exam",await E("exam.qs.length===20")); await E("exam=null;saveExam();drawLearn()")
     ok("no errors",not errs,errs); await b.close(); print("FAILED",bad)
 asyncio.run(main())
