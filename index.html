@@ -2486,7 +2486,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "51";
+const APP_VERSION = "52";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3452,7 +3452,52 @@ const QUIZ = [
   ["money", "What is gross income?", ["Income before tax and other deductions", "Income after tax", "Money saved", "Money borrowed"], 0, "Income after deductions is called net income."],
   ["money", "What does GDP measure?", ["The value of goods and services a country produces", "A country's gold", "A country's population", "Government debt"], 0, "It is usually measured per quarter or per year."],
   ["money", "What is a common warning sign of a scam?", ["A promise of high returns with no risk", "A written contract", "A clear list of fees", "Time to think it over"], 0, "Pressure to act fast is another warning sign."],
-  ["money", "Why does paying only the minimum on a credit card cost more?", ["Interest keeps growing on the rest", "The price of the item rises", "The card stops working", "Taxes are added"], 0, "The unpaid balance is charged interest again and again."]
+  ["money", "Why does paying only the minimum on a credit card cost more?", ["Interest keeps growing on the rest", "The price of the item rises", "The card stops working", "Taxes are added"], 0, "The unpaid balance is charged interest again and again."],
+  ["db", "What does SQL stand for?", ["Structured Query Language", "Simple Question Language", "System Query Logic", "Stored Query List"], 0, "It is the standard language for relational databases."],
+  ["db", "Which SQL statement reads data without changing it?", ["SELECT", "UPDATE", "INSERT", "DELETE"], 0, "The other three change rows."],
+  ["db", "Which SQL keyword removes duplicate rows from a result?", ["DISTINCT", "UNIQUE", "DIFFERENT", "SINGLE"], 0, "It is written right after SELECT."],
+  ["db", "What does an INNER JOIN return?", ["Rows with a match in both tables", "All rows of the left table", "All rows of both tables", "Every possible pair of rows"], 0, "Every possible pair is a CROSS JOIN."],
+  ["db", "What does ROLLBACK do?", ["Undoes the current transaction", "Saves the transaction", "Deletes the table", "Restarts the server"], 0, "COMMIT saves the changes instead."],
+  ["db", "Which function counts all rows in SQL?", ["COUNT(*)", "SUM(*)", "TOTAL()", "LEN()"], 0, "COUNT(column) skips NULL values, but COUNT(*) does not."],
+  ["db", "How do you test for a missing value in SQL?", ["IS NULL", "= NULL", "== NULL", "EQUALS NULL"], 0, "A comparison with = NULL is never true."],
+  ["db", "What best prevents SQL injection?", ["Parameterized queries", "Longer table names", "More indexes", "A faster server"], 0, "The input is sent as data, never as part of the command."],
+  ["db", "What does a many-to-many relationship usually need?", ["A junction table", "A single column", "Two databases", "No keys"], 0, "The extra table holds one foreign key to each side."],
+  ["net", "Which protocol encrypts web traffic?", ["HTTPS", "HTTP", "FTP", "Telnet"], 0, "HTTPS runs HTTP over TLS."],
+  ["net", "What is the default port for HTTPS?", ["443", "80", "21", "25"], 0, "Plain HTTP uses port 80."],
+  ["net", "What does DHCP do?", ["Gives devices IP addresses automatically", "Encrypts files", "Finds the shortest path", "Blocks viruses"], 0, "It also hands out the gateway and DNS server."],
+  ["net", "Which address always means this computer itself?", ["127.0.0.1", "192.168.0.1", "8.8.8.8", "255.255.255.255"], 0, "It is called the loopback address."],
+  ["net", "What does latency measure?", ["Delay", "Data per second", "Signal strength", "Number of users"], 0, "Data per second is throughput."],
+  ["net", "What does a firewall do?", ["Filters traffic by rules", "Speeds up the CPU", "Stores web pages", "Assigns domain names"], 0, "It decides which connections are allowed."],
+  ["money", "What is net worth?", ["What you own minus what you owe", "Your yearly salary", "Your bank balance", "Your monthly savings"], 0, "Assets minus debts."],
+  ["money", "What is a bond?", ["A loan to a company or government", "A share of a company", "An insurance policy", "A bank account"], 0, "The issuer promises to pay it back with interest."],
+  ["money", "What does insurance do?", ["Spreads the cost of a risk over many people", "Guarantees profit", "Prevents accidents", "Removes all costs"], 0, "Everyone pays a little so that a large loss is covered."],
+  ["money", "If supply rises and demand stays the same, what usually happens to the price?", ["It falls", "It rises", "It stays fixed", "It doubles"], 0, "More goods compete for the same buyers."],
+  ["money", "What is a fixed cost for a shop?", ["Monthly rent", "Flour for bread", "Delivery per order", "Packaging per item"], 0, "It stays the same however much is sold."],
+  ["money", "What is profit?", ["Revenue minus costs", "Revenue plus costs", "Total sales", "Money borrowed"], 0, "A business makes a loss when costs are higher than revenue."],
+  ["money", "What does liquidity describe?", ["How easily something turns into cash", "How risky something is", "How old something is", "How much tax is due"], 0, "Cash is the most liquid asset and a house is much less so."],
+  ["money", "What is a recession?", ["A period when the economy shrinks", "A sudden rise in wages", "A new tax", "A type of loan"], 0, "Output falls and unemployment usually rises."],
+  ["stat", "What is the variance of the values 5, 5, 5, 5?", ["0", "5", "1", "25"], 0, "The values do not vary at all."],
+  ["stat", "What is the standard deviation?", ["The square root of the variance", "The square of the variance", "The mean of the values", "Half the range"], 0, "It has the same unit as the data."],
+  ["stat", "Two fair coins are flipped. What is the chance of two heads?", ["1/4", "1/2", "1/3", "1/8"], 0, "1/2 × 1/2 = 1/4."],
+  ["stat", "What is the probability that an event with P = 0.3 does not happen?", ["0.7", "0.3", "1.3", "0.03"], 0, "1 − 0.3 = 0.7."],
+  ["stat", "What is the expected value of one roll of a fair six-sided die?", ["3.5", "3", "4", "6"], 0, "(1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6."],
+  ["stat", "Which chart shows how one numeric variable is distributed?", ["Histogram", "Pie chart", "Map", "Flowchart"], 0, "Each bar counts the values in one range."],
+  ["stat", "What does a p-value below 0.05 usually lead to?", ["Rejecting the null hypothesis", "Proving the null hypothesis", "A larger sample", "A negative mean"], 0, "It means such data would be unusual if the null hypothesis were true."],
+  ["stat", "What does the 90th percentile mean?", ["90% of values are at or below it", "10% of values are below it", "It is 90% of the maximum", "It is the average of 90 values"], 0, "A child at the 90th percentile for height is taller than most."],
+  ["logic", "What is the output of 1 AND 0?", ["0", "1", "2", "Undefined"], 0, "AND needs both inputs to be 1."],
+  ["logic", "What is the output of 1 XOR 1?", ["0", "1", "2", "Undefined"], 0, "XOR is 1 only when the inputs differ."],
+  ["logic", "What does a multiplexer do?", ["Selects one of several inputs", "Adds two numbers", "Stores one bit", "Inverts a signal"], 0, "The select lines choose which input reaches the output."],
+  ["logic", "How many select lines does an 8-to-1 multiplexer need?", ["3", "8", "2", "4"], 0, "2³ = 8."],
+  ["logic", "What does NOT (NOT A) equal?", ["A", "NOT A", "0", "1"], 0, "Two inversions cancel."],
+  ["hist", "Which wall marked the northern frontier of Roman Britain?", ["Hadrian's Wall", "The Great Wall", "The Berlin Wall", "The Western Wall"], 0, "Building began in AD 122."],
+  ["hist", "Which writing system was used in ancient Mesopotamia?", ["Cuneiform", "Hieroglyphs", "Latin letters", "Braille"], 0, "It was pressed into clay tablets."],
+  ["hist", "Which stone helped scholars read Egyptian hieroglyphs?", ["Rosetta Stone", "Blarney Stone", "Sunstone", "Moabite Stone"], 0, "It carries the same text in three scripts."],
+  ["hist", "Which African empire was ruled by Mansa Musa?", ["Mali", "Zulu", "Aksum", "Kongo"], 0, "He is remembered for his wealth and his pilgrimage to Mecca in 1324."],
+  ["hist", "Which period of Japanese history began in 1868?", ["Meiji", "Edo", "Heian", "Showa"], 0, "It brought rapid modernization."],
+  ["hist", "Which document, sealed in 1215, limited the English king's power?", ["Magna Carta", "Bill of Rights", "Domesday Book", "Mayflower Compact"], 0, "King John accepted it at Runnymede."],
+  ["hist", "Whose expedition was the first to sail around the world?", ["Ferdinand Magellan's", "Christopher Columbus's", "James Cook's", "Vasco da Gama's"], 0, "Magellan died on the way, and Juan Sebastián Elcano finished the voyage in 1522."],
+  ["hist", "Who led much of South America to independence from Spain, with a country named after him?", ["Simón Bolívar", "José de San Martín", "Che Guevara", "Hernán Cortés"], 0, "Bolivia is named after him."],
+  ["hist", "Which scientist won Nobel Prizes in both physics and chemistry?", ["Marie Curie", "Albert Einstein", "Niels Bohr", "Rosalind Franklin"], 0, "She won in 1903 and 1911 for work on radioactivity."]
 ];
 
 // worked solutions, one small step at a time, keyed by question text
@@ -4224,7 +4269,33 @@ const WORLD_CITIES = [
   W("雪梨", "Sydney", "Australia/Sydney", [-33.87, 151.21], "hills", .6, 20, "opera", "澳洲最大城市，雪梨歌劇院與港灣大橋相望，海灘就在市區旁。", "Australia's largest city, where the Opera House faces the Harbour Bridge and beaches sit beside downtown.", ["歌劇院", "港灣大橋", "邦迪海灘"], ["Opera House", "Harbour Bridge", "Bondi Beach"],
     [["ABC News (Australia)", "https://www.abc.net.au/news"], ["The Sydney Morning Herald", "https://www.smh.com.au"]]),
   W("奧克蘭", "Auckland", "Pacific/Auckland", [-36.85, 174.76], "hills", .5, 16, "tower", "紐西蘭最大城市，建在數十座死火山之間，兩側都是海港，被稱為「帆之城」。", "New Zealand's largest city, built among dozens of dormant volcanoes between two harbours. Called the City of Sails.", ["天空塔", "火山", "帆之城"], ["Sky Tower", "Volcanoes", "City of Sails"],
-    [["RNZ", "https://www.rnz.co.nz"], ["NZ Herald", "https://www.nzherald.co.nz"]])
+    [["RNZ", "https://www.rnz.co.nz"], ["NZ Herald", "https://www.nzherald.co.nz"]]),
+  W("奈洛比", "Nairobi", "Africa/Nairobi", [-1.29, 36.82], "hills", 0.5, 16, "", "肯亞首都，海拔約 1,800 公尺，市區旁就是有獅子和長頸鹿的國家公園。", "Kenya's capital sits about 1,800 meters above sea level, with a national park of lions and giraffes at its edge.", ["國家公園", "高原", "新創聚落"], ["National park", "Highlands", "Startup hub"],
+    [["Nation", "https://nation.africa"]]),
+  W("拉哥斯", "Lagos", "Africa/Lagos", [6.52, 3.38], "flat", 0.6, 24, "", "奈及利亞最大城市，由潟湖與島嶼組成，是非洲音樂與電影的重鎮。", "Nigeria's largest city spreads over a lagoon and islands, and is a powerhouse of African music and film.", ["潟湖", "Afrobeats", "奈萊塢"], ["Lagoon", "Afrobeats", "Nollywood"],
+    [["Premium Times", "https://www.premiumtimesng.com"]]),
+  W("卡薩布蘭加", "Casablanca", "Africa/Casablanca", [33.57, -7.59], "flat", 0.45, 18, "", "摩洛哥最大城市與商港，哈桑二世清真寺矗立在大西洋岸邊。", "Morocco's largest city and main port, where the Hassan II Mosque rises beside the Atlantic.", ["大西洋", "哈桑二世清真寺", "港口"], ["Atlantic", "Hassan II Mosque", "Port"],
+    [["Hespress", "https://en.hespress.com"]]),
+  W("德里", "Delhi", "Asia/Kolkata", [28.61, 77.21], "flat", 0.5, 22, "", "印度首都新德里所在的大都會，紅堡與現代捷運並存。", "The metropolis that holds India's capital, New Delhi, where the Red Fort stands beside a modern metro.", ["紅堡", "印度門", "街頭小吃"], ["Red Fort", "India Gate", "Street food"],
+    [["The Hindu", "https://www.thehindu.com"]]),
+  W("雅加達", "Jakarta", "Asia/Jakarta", [-6.21, 106.85], "flat", 0.85, 28, "", "爪哇島西北岸的巨型都會，是印尼最大的城市。", "A giant metropolis on the northwest coast of Java, and Indonesia's largest city.", ["爪哇海", "民族紀念碑", "咖啡"], ["Java Sea", "National Monument", "Coffee"],
+    [["ANTARA News", "https://en.antaranews.com"]]),
+  W("馬尼拉", "Manila", "Asia/Manila", [14.6, 120.98], "flat", 0.7, 26, "", "菲律賓首都，面向以夕陽聞名的馬尼拉灣，保有西班牙時期的王城區。", "The Philippine capital faces Manila Bay, famous for its sunsets, and keeps the old walled city of Intramuros.", ["馬尼拉灣", "王城區", "夕陽"], ["Manila Bay", "Intramuros", "Sunsets"],
+    [["Inquirer", "https://www.inquirer.net"]]),
+  W("胡志明市", "Ho Chi Minh City", "Asia/Ho_Chi_Minh", [10.78, 106.7], "flat", 0.7, 24, "", "越南最大城市，西貢河蜿蜒而過，街上機車川流不息。", "Vietnam's largest city, wrapped by the Saigon River and filled with streams of motorbikes.", ["西貢河", "機車", "越式咖啡"], ["Saigon River", "Motorbikes", "Iced coffee"],
+    [["VnExpress International", "https://e.vnexpress.net"]]),
+  W("墨爾本", "Melbourne", "Australia/Melbourne", [-37.81, 144.96], "flat", 0.75, 24, "", "澳洲東南部的文化之都，以巷弄咖啡、街頭藝術和路面電車聞名。", "A cultural capital in southeast Australia, known for laneway cafes, street art and trams.", ["雅拉河", "路面電車", "咖啡"], ["Yarra River", "Trams", "Coffee"],
+    [["ABC News", "https://www.abc.net.au/news"]]),
+  W("利馬", "Lima", "America/Lima", [-12.05, -77.04], "flat", 0.45, 20, "", "祕魯首都，建在太平洋岸的懸崖上，幾乎不下雨，以美食聞名。", "Peru's capital stands on cliffs above the Pacific. It hardly ever rains, and the food is world famous.", ["太平洋懸崖", "檸汁醃魚", "歷史中心"], ["Pacific cliffs", "Ceviche", "Historic center"],
+    [["El Comercio", "https://elcomercio.pe"]]),
+  W("波哥大", "Bogotá", "America/Bogota", [4.71, -74.07], "mountains", 0.5, 20, "", "哥倫比亞首都，位於安地斯山脈約 2,600 公尺的高原上。", "Colombia's capital lies on a plateau in the Andes, about 2,600 meters above sea level.", ["安地斯山", "黃金博物館", "單車道"], ["Andes", "Gold Museum", "Bike lanes"],
+    [["El Tiempo", "https://www.eltiempo.com"]]),
+  W("聖地牙哥", "Santiago", "America/Santiago", [-33.45, -70.67], "mountains", 0.6, 20, "", "智利首都，晴天時城市後方就是白雪覆頂的安地斯山。", "Chile's capital, with the snow-capped Andes rising right behind the city on clear days.", ["安地斯山", "葡萄酒谷", "聖母山"], ["Andes", "Wine valleys", "San Cristóbal Hill"],
+    [["La Tercera", "https://www.latercera.com"]]),
+  W("里約熱內盧", "Rio de Janeiro", "America/Sao_Paulo", [-22.91, -43.17], "mountains", 0.5, 20, "", "巴西海濱大城，基督像俯瞰著山丘、海灣與沙灘。", "Brazil's seaside city, where Christ the Redeemer looks over hills, bays and beaches.", ["基督像", "科帕卡瓦納海灘", "嘉年華"], ["Christ the Redeemer", "Copacabana", "Carnival"],
+    [["O Globo", "https://oglobo.globo.com"]]),
+  W("斯德哥爾摩", "Stockholm", "Europe/Stockholm", [59.33, 18.07], "flat", 0.35, 16, "", "瑞典首都，建在 14 座島嶼上，由許多橋梁相連。", "Sweden's capital is built on 14 islands joined by many bridges.", ["14 座島", "老城", "諾貝爾獎"], ["14 islands", "Old Town", "Nobel Prize"],
+    [["Radio Sweden", "https://www.sverigesradio.se"]])
 ];
 const US_COUNT = cities.length;
 WORLD_CITIES.forEach((w, i) => {
@@ -4552,6 +4623,14 @@ window.sdbBoardChanged = refreshBoard;
 
 /* ================= Custom content editor ================= */
 const BASE = { cities: cities.length, companies: companies.length, quiz: QUIZ.length, words: WORDS.length };
+(() => { // cities you added yourself sit after the built-in ones, so a pinned or home city moves along when the list grows
+  const was = store.get("sdb.cityBase", 39), up = BASE.cities - was;
+  if (up) {
+    if (typeof pin === "number" && pin >= was) { pin += up; store.set("sdb.pin", pin); }
+    if (/^\d+$/.test(prefs.home) && +prefs.home >= was) { prefs.home = String(+prefs.home + up); store.set("sdb.prefs", prefs); }
+  }
+  store.set("sdb.cityBase", BASE.cities);
+})();
 let custom = store.get("sdb.custom", { cities: [], companies: [], quiz: [], words: [] });
 ["cities", "companies", "quiz", "words"].forEach(k => { if (!Array.isArray(custom[k])) custom[k] = []; });
 const TZS = [...new Set(["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu",

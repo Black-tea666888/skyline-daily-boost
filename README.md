@@ -30,7 +30,7 @@
 
 | | |
 | --- | --- |
-| 🌆 **A city** | 39 cities across the US and the world, drawn as a skyline with landmark silhouettes. The sky follows the city's real local time: dawn, day, dusk, night, with real rain, snow or fog. |
+| 🌆 **A city** | 52 cities across the US and the world, drawn as a skyline with landmark silhouettes. The sky follows the city's real local time: dawn, day, dusk, night, with real rain, snow or fog. |
 | 🌤 **Live details** | Local time, current weather, time difference, distance and flight time from where you are, and a link to local news. |
 | 💬 **A quote** | Short, practical encouragement. Save favorites, copy them, or make a share card. |
 | 🏢 **A tech company** | 51 companies from around the world, each with a short profile, a learning tip and a link to its official site. |
@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td><b>Focus timer</b> with rain, waves, stream and white noise generated in the browser, zen mode, automatic breaks, and a 12-week heatmap. It keeps counting if you reload or close the page.</td>
-    <td><b>Learn</b>: 181 words with spaced review, and a quiz where <b>you choose the subjects</b>: math, computer science, science, geography, history, money and English. 355 written questions plus 73 kinds of generated ones, so it never runs out. <b>Step-by-step solutions</b>, <b>timed mock exams</b>, accuracy per subject and a mistakes notebook.</td>
+    <td><b>Learn</b>: 181 words with spaced review, and a quiz where <b>you choose the subjects</b>: math, computer science, science, geography, history, money and English. 400 written questions plus 73 kinds of generated ones, so it never runs out. <b>Step-by-step solutions</b>, <b>timed mock exams</b>, accuracy per subject and a mistakes notebook.</td>
   </tr>
 </table>
 
