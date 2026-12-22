@@ -102,7 +102,7 @@ function applyLogs(logs) {
 }
 
 /* ---------- first sign-in on this device: merge both sides ---------- */
-function mergeFirst(remote) {
+function mergeFirst(remote, offline) {
   const sh = remote.shared || {};
   const mergedFavs = [...new Set([...(sh.favs || []), ...favs])];
   const byId = new Map();
@@ -114,7 +114,8 @@ function mergeFirst(remote) {
     ...sh,
     favs: mergedFavs,
     myQuotes: [...byId.values()],
-    lang: sh.lang || lang,
+    lang: offline ? lang : sh.lang || lang,
+    music: offline ? store.get("sdb.music", null) : sh.music,
     words: Object.fromEntries([...new Set([...Object.keys(sh.words || {}), ...Object.keys(wordLv)])]
       .map(k => [k, Math.max((sh.words || {})[k] || 0, wordLv[k] || 0)])),
     wrong: [...new Set([...(sh.wrong || []), ...wrongs])],
@@ -129,6 +130,7 @@ function mergeFirst(remote) {
 async function push() {
   if (!user) return;
   state = "syncing"; label();
+  const seen = edits;
   try {
     await setDoc(doc(db, "users", user.uid), {
       shared: sharedLocal(),
@@ -136,6 +138,7 @@ async function push() {
       updatedBy: deviceId,
       updatedAt: serverTimestamp()
     }, { merge: true });
+    if (seen === edits) localStorage.removeItem("sdb.dirty");
     state = "idle"; lastSync = Date.now(); localStorage.setItem("sdb.lastSync", JSON.stringify(lastSync));
     const bn = store.get("sdb.boardName", null);
     if (bn) await setDoc(doc(db, "boards", weekKey(), "entries", user.uid), { name: bn, minutes: weekMinutes(), updatedAt: serverTimestamp() });
@@ -146,7 +149,9 @@ async function push() {
   label();
 }
 const SYNCED = /^sdb\.(favs|myQuotes|lang|streak|last|log|quiz$|words$|wrong$|reminders$|custom$|music$|goals\.)/;
+let edits = 0;
 window.sdbOnLocalChange = k => {
+  if (!applying && DIRTY.test(k)) { edits++; try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} }
   if (!user || applying || !SYNCED.test(k)) return;
   clearTimeout(pushTimer); pushTimer = setTimeout(push, 800);
 };
@@ -182,7 +187,9 @@ async function start(u) {
     const snap = await getDoc(ref);
     const mergedKey = "sdb.merged." + u.uid;
     if (snap.exists()) {
-      if (!store.get(mergedKey, false)) { mergeFirst(snap.data()); setTimeout(() => toast(ui().acMerged, "ok"), 1800); }
+      // edits made here before sign-in finished, or while offline, are merged instead of overwritten
+      if (store.get(mergedKey, false) && store.get("sdb.dirty", false)) mergeFirst(snap.data(), true);
+      else if (!store.get(mergedKey, false)) { mergeFirst(snap.data()); setTimeout(() => toast(ui().acMerged, "ok"), 1800); }
       else applyShared(snap.data().shared);
       applyLogs(snap.data().logs);
     }

@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1026">
 <meta name="description" content="Daily encouragement with live city skylines, weather, 51 tech companies, a focus timer and endless practice quizzes.">
 <title>Skyline Daily Boost</title>
@@ -58,8 +58,8 @@
   /* ---------- Layout ---------- */
   .wrap {
     position: relative; z-index: 1; min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px 16px 40px; gap: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: calc(24px + env(safe-area-inset-top)) 16px 40px; gap: 14px;
   }
   .card {
     width: min(620px, 100%); padding: clamp(20px, 4.5vw, 34px); border-radius: 26px;
@@ -399,7 +399,7 @@
   .zen .chip { border-color: rgba(255,255,255,.5); color: #fff; }
 
   /* ---------- Light theme ---------- */
-  body.light { --ink: #151a2e; --muted: rgba(21,26,46,.62); --glass: rgba(250,251,255,.78); --line: rgba(21,26,46,.12); --accent: #b7791f; }
+  body.light { --ink: #151a2e; --muted: rgba(21,26,46,.74); --glass: rgba(250,251,255,.9); --line: rgba(21,26,46,.14); --accent: #8a5607; }
   body.light .card, body.light .panel { color: var(--ink); }
   body.light .modal .box { background: #f6f7fb; color: var(--ink); }
   body.light .geo, body.light .qexp, body.light .company p { color: var(--ink); }
@@ -543,7 +543,7 @@
   .seg.thumbed .chip[aria-pressed="true"], .seg.thumbed .chip[aria-selected="true"] { background: transparent !important; transition: color .3s; }
   .seg .chip { position: relative; z-index: 1; }
   @media (prefers-reduced-motion: reduce) { .seg > .seg-thumb { transition: none; } }
-  .appver { display: none; text-align: center; font-size: .72rem; opacity: .55; margin: 10px 0 0; }
+  .appver { display: none; text-align: center; font-size: .8rem; color: rgba(255,255,255,.88); text-shadow: 0 1px 4px rgba(0,0,0,.65); margin: 6px 0 0; }
   body[data-page="me"] .appver { display: block; order: 9; }
   .tmusic { justify-items: stretch; }
   .musgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
@@ -659,7 +659,7 @@
     box-shadow: inset 0 1px 0 var(--g-hi), 0 30px 80px rgba(0,0,0,.45);
   }
   body.light .card, body.light .modal .box, body.light .chip, body.light .round, body.light .fact, body.light .company { --g-hi: rgba(255,255,255,.95); --g-edge: rgba(255,255,255,.7); }
-  body.light .card { background: linear-gradient(140deg, rgba(255,255,255,.6), rgba(255,255,255,.4) 50%, rgba(255,255,255,.5)); box-shadow: inset 0 1px 0 var(--g-hi), 0 30px 70px rgba(20,24,60,.18); }
+  body.light .card { background: linear-gradient(140deg, rgba(250,251,255,.93), rgba(244,246,253,.86) 50%, rgba(248,249,255,.9)); box-shadow: inset 0 1px 0 var(--g-hi), 0 30px 70px rgba(20,24,60,.18); }
   body.light .chip, body.light .round { background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.35)); color: var(--ink); }
   body.light .fact, body.light .company { background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.25)); border-color: rgba(255,255,255,.6); }
   body.light .modal .box { background: linear-gradient(150deg, rgba(255,255,255,.78), rgba(245,247,255,.66)); }
@@ -668,6 +668,32 @@
     .card, .modal .box { background: var(--glass); backdrop-filter: none; -webkit-backdrop-filter: none; }
     .card::before { display: none; }
   }
+  /* ---------- v41: contrast, touch targets, breaks, heatmap ---------- */
+  body.locked { overflow: hidden; }
+  body.light input::placeholder, body.light textarea::placeholder { color: rgba(21,26,46,.6) !important; }
+  body.light .streak { background: rgba(138,86,7,.12); }
+  body.light .bar i { background: rgba(21,26,46,.16); } body.light .bar.today i { background: var(--accent); }
+  body.light .ring circle:first-child { stroke: rgba(21,26,46,.1); }
+  body.light #ringBar { stroke: #d98b1c; }
+  .ring.brk #ringBar, body.light .ring.brk #ringBar { stroke: #3fae7a; }
+  .qactions .icon { min-height: 40px; padding: 8px 16px; font-size: .88rem; }
+  .tlinks { gap: 8px; } .tlinks .aclink { min-height: 40px; padding: 8px 12px; font-size: .86rem; }
+  #sndPick .chip { min-height: 36px; padding: 6px 11px; }
+  .colink { padding: 8px 0; margin-top: 2px; }
+  .pick { min-height: 32px; }
+  #vol { height: 32px; }
+  .awake { width: 100%; }
+  .modal .box:focus { outline: none; }
+  .heat { margin-top: 18px; }
+  .heat h4 { margin: 0 0 8px; font-size: .85rem; }
+  .heatgrid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .heatgrid button { aspect-ratio: 1; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 5px; cursor: pointer; background: rgba(255,255,255,.1); }
+  body.light .heatgrid button { background: rgba(21,26,46,.09); }
+  .heatgrid button[data-l="1"], body.light .heatgrid button[data-l="1"] { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .heatgrid button[data-l="2"], body.light .heatgrid button[data-l="2"] { background: color-mix(in srgb, var(--accent) 65%, transparent); }
+  .heatgrid button[data-l="3"], body.light .heatgrid button[data-l="3"] { background: var(--accent); }
+  .heatgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+  .heat .tmsg { margin: 8px 0 0; min-height: 1.4em; }
 </style>
 </head>
 <body>
@@ -707,7 +733,7 @@
             <select id="cityPick" class="pick" aria-label="city"></select></p>
           <p class="city" id="city"></p>
         </div>
-        <div class="clock">
+        <div class="clock" aria-live="off">
           <div class="t" id="clock"></div>
           <div class="p" id="period"></div>
         </div>
@@ -798,6 +824,8 @@
           <button class="btn twide" id="tStart" type="button"></button>
           <div class="tlinks"><button class="aclink" id="tReset" type="button"></button><button class="aclink" id="zenBtn" type="button"></button></div>
           <div class="tmsg" id="tMsg"></div>
+          <button class="chip" id="tBreak" type="button" hidden></button>
+          <div class="tsrow awake" id="awakeRow" hidden><span class="tslabel" id="awakeL"></span><button class="gswitch" id="optAwake" type="button" role="switch"><span class="knob"></span></button></div>
           <div class="tsound">
             <div class="tsrow"><span class="tslabel" id="sndLabel"></span><button class="gswitch" id="noiseBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
             <div class="seg seg-sm" id="sndPick" role="group"></div>
@@ -834,6 +862,7 @@
         <div class="fact"><div class="k" id="kToday"></div><div class="v" id="vToday"></div></div>
         <div class="fact"><div class="k" id="kStreak"></div><div class="v" id="vStreak"></div></div>
       </div>
+      <div class="heat"><h4 id="heatT"></h4><div class="heatgrid" id="heatGrid"></div><p class="tmsg" id="heatInfo"></p></div>
       <div class="board" id="board" hidden></div>
     </div>
     <div id="paneLearn" role="tabpanel" hidden>
@@ -1008,7 +1037,7 @@
   </div>
 </div>
 <div class="modal" id="modal" hidden>
-  <div class="box" role="dialog" aria-modal="true">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shareBtn">
     <img id="shareImg" alt="">
     <div class="row">
       <button class="btn" id="dlBtn" type="button" style="padding:9px 18px;font-size:.92rem"></button>
@@ -1201,6 +1230,8 @@ Object.assign(UI.zh, {
   diff: "與你的時差", dist: h => `距離${h}`, distNone: "距離", flight: "飛行約", hrs: "小時", same: "相同",
   focus: "專注", goalsTab: "今日目標", start: "開始", pause: "暫停", resume: "繼續", reset: "重設",
   tIdle: "選好時間，按開始。", tRun: "專注中，手機先放一邊。", tPaused: "已暫停。",
+  tBreak: n => `休息 ${n} 分鐘`, tBreakRun: "休息中，站起來動一動。", tBreakDone: "休息結束，準備好就開始下一輪。", tAway: n => `你離開時完成了 ${n} 分鐘專注，已幫你記錄。`, awake: "計時中保持螢幕開啟",
+  heatT: "過去 12 週", heatTip: "點一格看當天的專注時間。", bFail: "排行榜暫時連不上，請稍後再試。",
   tDone: "完成一輪專注！休息一下。", rounds: n => `今天完成 ${n} 輪`,
   goalPh: i => "＋ 新增今天的目標", allDone: "今天的目標全部完成 ",
   set: "設定", sTitle: "設定", theme: "主題", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
@@ -1285,6 +1316,8 @@ Object.assign(UI.en, {
   diff: "Time vs you", dist: h => `From ${h}`, distNone: "Distance", flight: "Flight time", hrs: "h", same: "Same",
   focus: "Focus", goalsTab: "Today's goals", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset",
   tIdle: "Pick a length and press Start.", tRun: "Focusing. Put your phone away.", tPaused: "Paused.",
+  tBreak: n => `Take a ${n}-min break`, tBreakRun: "On a break. Stand up and stretch.", tBreakDone: "Break's over. Start the next round when you're ready.", tAway: n => `You finished ${n} minutes of focus while away. It's been logged.`, awake: "Keep the screen on while timing",
+  heatT: "Last 12 weeks", heatTip: "Tap a square to see that day's focus time.", bFail: "Can't reach the leaderboard right now. Try again later.",
   tDone: "Focus round done! Take a break.", rounds: n => `${n} round${n === 1 ? "" : "s"} today`,
   goalPh: i => "＋ Add a goal for today", allDone: "All of today's goals done ",
   set: "Settings", sTitle: "Settings", theme: "Theme", tAuto: "System", tDark: "Dark", tLight: "Light",
@@ -1385,6 +1418,9 @@ const store = {
 };
 
 // default language follows the browser: Chinese for zh-*, English for everyone else
+// until sync.js takes over, remember that something changed so it gets merged, not overwritten
+const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|goals\.)/;
+window.sdbOnLocalChange = k => { if (DIRTY.test(k)) try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} };
 let lang = store.get("sdb.lang", /^zh/i.test(navigator.language || "") ? "zh" : "en");
 let mode = store.get("sdb.mode", "daily");
 let favs = store.get("sdb.favs", []).map(x => typeof x === "number" ? "b" + x : x); // migrate old index format
@@ -1615,7 +1651,7 @@ function tzOffsetHours(tz) {
   const now = new Date();
   const asTz = new Date(now.toLocaleString("en-US", { timeZone: tz }));
   const asMe = new Date(now.toLocaleString("en-US"));
-  return Math.round((asTz - asMe) / 1800000) / 2;
+  return Math.round((asTz - asMe) / 900000) / 4;
 }
 
 /* parallax */
@@ -1731,7 +1767,7 @@ function go(state, push = true) {
 
 /* ================= Streak ================= */
 let streak = 1;
-(function updateStreak() {
+function updateStreak() {
   const today = todayKey();
   const last = store.get("sdb.last", null);
   streak = store.get("sdb.streak", 0);
@@ -1741,7 +1777,18 @@ let streak = 1;
     store.set("sdb.last", today); store.set("sdb.streak", streak);
   }
   streak = Math.max(1, streak);
-})();
+}
+updateStreak();
+// a page left open overnight moves on to the new day by itself
+let dayNow = todayKey();
+function checkDay() {
+  if (dayNow === todayKey()) return;
+  dayNow = todayKey(); updateStreak();
+  if (!$("goals").contains(document.activeElement)) $("goals").innerHTML = "";
+  if (mode === "daily") go(dailyState()); else render(false);
+}
+setInterval(checkDay, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDay(); });
 
 /* ================= Actions ================= */
 let toastTimer;
@@ -1795,25 +1842,56 @@ $("favList").onclick = e => {
   favs = favs.filter(x => x !== rm.dataset.rm); store.set("sdb.favs", favs); render(false);
 };
 
+/* ---------- dialogs: Escape closes, focus stays inside, page behind doesn't scroll ---------- */
+const topDialog = () => [...document.querySelectorAll(".modal:not([hidden])")].pop() || null;
+let dlgBack = null;
+const dlgWatch = new MutationObserver(() => {
+  const d = topDialog();
+  document.body.classList.toggle("locked", !!d);
+  if (d && !d.contains(document.activeElement)) {
+    if (!dlgBack) dlgBack = document.activeElement;
+    const bx = d.querySelector(".box"); bx.tabIndex = -1; bx.focus({ preventScroll: true });
+  } else if (!d && dlgBack) { const el = dlgBack; dlgBack = null; if (el.isConnected && el !== document.body) el.focus({ preventScroll: true }); }
+});
+document.querySelectorAll(".modal").forEach(m => dlgWatch.observe(m, { attributes: true, attributeFilter: ["hidden"] }));
 document.addEventListener("keydown", e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
-  const onBtn = e.target.tagName === "BUTTON";
-  if ((e.code === "Space" || e.key === "Enter") && !onBtn) { e.preventDefault(); newSet(); }
+  const d = topDialog(); if (!d) return;
+  if (e.key === "Escape") { d.hidden = true; e.stopImmediatePropagation(); return; }
+  if (e.key !== "Tab") return;
+  const f = [...d.querySelectorAll("button,a[href],input,select,textarea,summary")].filter(x => !x.disabled && x.offsetParent);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], at = document.activeElement;
+  if (e.shiftKey && (at === first || !f.includes(at))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || topDialog()) return;
+  if (e.target.closest && e.target.closest("input,textarea,select")) return;
+  const space = e.code === "Space" || e.key === "Enter", k = e.key.toLowerCase();
+  if (space && e.target.closest && e.target.closest("button,a,summary")) return; // let the focused control work
+  const zen = !$("zen").hidden;
+  if (space && (zen || page === "focus")) { e.preventDefault(); startPause(); drawZen(); return; }
+  if (k === "l") return toggleLang();
+  if (zen || page !== "today") return;
+  if (space) { e.preventDefault(); newSet(); }
   else if (e.key === "ArrowLeft") prev();
   else if (e.key === "ArrowRight") next();
-  else if (e.key.toLowerCase() === "f") toggleFav();
-  else if (e.key.toLowerCase() === "c") copyQuote();
-  else if (e.key.toLowerCase() === "l") toggleLang();
+  else if (k === "f") toggleFav();
+  else if (k === "c") copyQuote();
 });
 
-/* swipe on touch screens */
-let tx = null;
-document.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
-document.addEventListener("touchend", e => {
-  if (tx === null) return;
-  const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 60) dx < 0 ? (hIndex < history.length - 1 ? next() : newSet()) : prev();
+/* swipe the Today card: sideways only, so scrolling and sliders never change the city */
+let swipe = null;
+const todayCard = document.querySelector("main.card");
+todayCard.addEventListener("touchstart", e => {
+  swipe = e.touches.length === 1 && !e.target.closest("input,select") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+}, { passive: true });
+todayCard.addEventListener("touchcancel", () => { swipe = null; }, { passive: true });
+todayCard.addEventListener("touchend", e => {
+  if (!swipe) return;
+  const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, dt = Date.now() - swipe.t; swipe = null;
+  if (dt > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
+  dx < 0 ? (hIndex < history.length - 1 ? next() : newSet()) : prev();
 }, { passive: true });
 
 /* ================= Celebration ================= */
@@ -1831,9 +1909,11 @@ function confetti() {
     setTimeout(() => c.remove(), 3500);
   }
 }
+let chimeCtx = null; // reused: phones only allow a handful of audio contexts
 function chime() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
     [523.25, 659.25, 783.99].forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = f; o.type = "sine";
@@ -1848,10 +1928,10 @@ function chime() {
 
 /* ================= Tools: focus timer & goals ================= */
 const CIRC = 326.73;
-const timer = { total: 25 * 60, left: 25 * 60, end: 0, running: false, id: null, status: "idle" };
+const timer = { total: 25 * 60, left: 25 * 60, end: 0, running: false, id: null, status: "idle", kind: "focus", focusMin: 25 };
 let tab = "focus";
 
-function roundsKey() { return "sdb.rounds." + todayKey(); }
+function roundsKey(d) { return "sdb.rounds." + todayKey(d); }
 function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
 
 function drawTimer() {
@@ -1861,43 +1941,89 @@ function drawTimer() {
   $("tStart").textContent = timer.running ? ui.pause : timer.status === "paused" ? ui.resume : ui.start;
   $("tReset").textContent = ui.reset;
   const rounds = store.get(roundsKey(), 0);
-  const msg = { idle: ui.tIdle, run: ui.tRun, paused: ui.tPaused, done: ui.tDone }[timer.status];
+  const brk = timer.kind === "break", bMin = breakMin();
+  const msg = { idle: ui.tIdle, run: brk ? ui.tBreakRun : ui.tRun, paused: ui.tPaused, done: ui.tDone, rested: ui.tBreakDone }[timer.status];
+  document.querySelector(".ring").classList.toggle("brk", brk);
+  $("tBreak").hidden = timer.status !== "done"; $("tBreak").textContent = ui.tBreak(bMin);
+  $("awakeRow").hidden = !("wakeLock" in navigator); $("awakeL").textContent = ui.awake;
+  $("optAwake").setAttribute("aria-label", ui.awake); $("optAwake").setAttribute("aria-checked", store.get("sdb.awake", true));
   $("tMsg").textContent = rounds ? `${msg} · ${ui.rounds(rounds)}` : msg;
-  document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.min * 60 === timer.total));
+  document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", !brk && +b.dataset.min * 60 === timer.total));
   document.title = timer.running ? `${fmtTime(timer.left)} · ${UI[lang].title}` : UI[lang].title;
 }
+// every fourth round earns a longer break
+function breakMin() { const n = store.get(roundsKey(), 0); return n && n % 4 === 0 ? 15 : 5; }
+function saveTimer() { store.set("sdb.timer", { total: timer.total, left: timer.left, end: timer.end, status: timer.status, kind: timer.kind, focusMin: timer.focusMin }); }
 function tick() {
   timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000));
-  if (timer.left === 0) {
-    clearInterval(timer.id); timer.running = false; timer.status = "done";
-    musicStop();
-    store.set(roundsKey(), store.get(roundsKey(), 0) + 1);
-    chime(); confetti();
-    const fq = Q(Math.floor(Math.random() * allLen()))[lang];
-    toast(fq); notify(UI[lang].tDone, fq);
-    logFocus(timer.total / 60);
-    timer.left = timer.total;
-  } else if (timer.running) musFade(timer.left);
+  if (timer.left === 0) return finishTimer();
+  if (timer.kind === "focus") musFade(timer.left);
   drawTimer();
 }
+function finishTimer() {
+  const ui = UI[lang], end = new Date(timer.end), away = Date.now() - timer.end > 60000;
+  clearInterval(timer.id); timer.running = false; keepAwake(false);
+  if (timer.kind === "break") {
+    timer.kind = "focus"; timer.status = "rested"; timer.total = timer.left = timer.focusMin * 60;
+    if (!away) { chime(); toast(ui.tBreakDone); notify(ui.title, ui.tBreakDone); }
+  } else {
+    const mins = timer.total / 60;
+    musicStop(); timer.status = "done"; timer.left = timer.total;
+    if (store.get("sdb.timerDone", 0) !== timer.end) { // counted once, even with two tabs open
+      store.set("sdb.timerDone", timer.end);
+      store.set(roundsKey(end), store.get(roundsKey(end), 0) + 1);
+      logFocus(mins, end);
+    }
+    if (away) toast(ui.tAway(mins), "ok");
+    else {
+      const fq = Q(Math.floor(Math.random() * allLen()))[lang];
+      chime(); confetti(); toast(fq); notify(ui.tDone, fq);
+    }
+    drawStats();
+  }
+  saveTimer(); drawTimer();
+}
+function runTimer() { timer.running = true; timer.status = "run"; clearInterval(timer.id); timer.id = setInterval(tick, 250); keepAwake(true); }
 function startPause() {
   if (timer.running) {
-    clearInterval(timer.id); timer.running = false; timer.status = "paused";
-    musicStop();
+    timer.left = Math.max(1, Math.round((timer.end - Date.now()) / 1000));
+    clearInterval(timer.id); timer.running = false; timer.status = "paused"; keepAwake(false);
+    if (timer.kind === "focus") musicStop();
   } else {
     timer.end = Date.now() + timer.left * 1000;
-    timer.running = true; timer.status = "run";
-    timer.id = setInterval(tick, 250);
-    musicStart();
+    runTimer();
+    if (timer.kind === "focus") musicStart();
   }
-  drawTimer();
+  saveTimer(); drawTimer();
 }
-function setLength(min) {
+function setLength(min, kind = "focus") {
   if (timer.running) musicStop();
-  clearInterval(timer.id);
-  Object.assign(timer, { total: min * 60, left: min * 60, running: false, status: "idle" });
-  drawTimer();
+  clearInterval(timer.id); keepAwake(false);
+  if (kind === "focus") timer.focusMin = min;
+  Object.assign(timer, { total: min * 60, left: min * 60, running: false, status: "idle", kind });
+  saveTimer(); drawTimer();
 }
+$("tBreak").onclick = () => { setLength(breakMin(), "break"); startPause(); };
+// the timer survives a reload or the phone closing the page
+function restoreTimer() {
+  const t = store.get("sdb.timer", null);
+  if (!t || !(t.total > 0) || !(t.left > 0) || t.left > t.total) return;
+  Object.assign(timer, { total: t.total, left: t.left, end: +t.end || 0, kind: t.kind === "break" ? "break" : "focus", focusMin: +t.focusMin || 25, status: t.status === "paused" ? "paused" : "idle" });
+  if (t.status !== "run") { if (timer.kind === "break" && t.status !== "paused") setLength(timer.focusMin); else drawTimer(); return; }
+  if (timer.end > Date.now()) { runTimer(); tick(); } else finishTimer();
+}
+/* keep the screen on while timing, otherwise phones sleep and miss the end */
+let wakeRef = null;
+async function keepAwake(on) {
+  try {
+    if (!on) { const w = wakeRef; wakeRef = null; if (w) await w.release(); return; }
+    if (!("wakeLock" in navigator) || !store.get("sdb.awake", true) || document.hidden || (wakeRef && !wakeRef.released)) return;
+    const w = await navigator.wakeLock.request("screen");
+    if (timer.running) wakeRef = w; else w.release();
+  } catch (e) {}
+}
+$("optAwake").onclick = () => { store.set("sdb.awake", !store.get("sdb.awake", true)); keepAwake(timer.running && store.get("sdb.awake", true)); drawTimer(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && timer.running) { keepAwake(true); tick(); } });
 
 function goalsKey() { return "sdb.goals." + todayKey(); }
 function getGoals() { return store.get(goalsKey(), [{ t: "", d: false }, { t: "", d: false }, { t: "", d: false }]); }
@@ -2119,13 +2245,13 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "40";
+const APP_VERSION = "41";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
 try { views = (+localStorage.getItem("sdb.views") || 0) + 1; localStorage.setItem("sdb.views", views); } catch (e) {}
 function drawVersion() {
-  const v = lang === "zh" ? "瀏覽 " + views + " 次" : views + " views";
+  const v = lang === "zh" ? "瀏覽 " + views + " 次" : views + (views === 1 ? " view" : " views");
   $("appVer").textContent = "Daily Boost · v" + APP_VERSION + " · " + v;
 }
 drawVersion();
@@ -2162,7 +2288,7 @@ $("tabMine").onclick = () => { tab = "mine"; renderTools(); const pn = $("paneMi
 $("tabLearn").onclick = () => { tab = "learn"; renderTools(); };
 $("tabRemind").onclick = () => { tab = "remind"; renderTools(); const pn = $("paneRemind"); pn.classList.remove("pane-in"); void pn.offsetWidth; pn.classList.add("pane-in"); };
 $("tStart").onclick = startPause;
-$("tReset").onclick = () => setLength(timer.total / 60);
+$("tReset").onclick = () => setLength(timer.kind === "break" ? timer.focusMin : timer.total / 60);
 document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => setLength(+b.dataset.min));
 
 /* ================= Ambient sounds (generated in the browser, no audio files) ================= */
@@ -2336,10 +2462,10 @@ $("notifyBtn").onclick = async () => {
 };
 
 /* ================= Focus log & stats ================= */
-function logFocus(min) {
-  const log = store.get("sdb.log", {}); const k = todayKey();
+function logFocus(min, day) {
+  const log = store.get("sdb.log", {}); const k = todayKey(day);
   log[k] = (log[k] || 0) + min;
-  const keys = Object.keys(log).sort(); while (keys.length > 60) delete log[keys.shift()];
+  const keys = Object.keys(log).sort(); while (keys.length > 400) delete log[keys.shift()];
   store.set("sdb.log", log);
 }
 function drawStats() {
@@ -2347,16 +2473,27 @@ function drawStats() {
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
   const other = window.sdbRemoteLogs || {}; // minutes logged on your other devices
-  const vals = days.map(d => {
-    const k = todayKey(d);
-    return (log[k] || 0) + Object.values(other).reduce((a, l) => a + (l[k] || 0), 0);
-  }), max = Math.max(25, ...vals);
+  const minsOn = d => { const k = todayKey(d); return (log[k] || 0) + Object.values(other).reduce((a, l) => a + (l[k] || 0), 0); };
+  const vals = days.map(minsOn), max = Math.max(25, ...vals);
   $("bars").innerHTML = days.map((d, i) =>
     `<div class="bar${i === 6 ? " today" : ""}"><b>${vals[i] || ""}</b><i style="height:${(vals[i] / max * 80).toFixed(0)}%"></i><span>${ui.weekdays[d.getDay()]}</span></div>`).join("");
   $("kWeek").textContent = ui.week; $("vWeek").textContent = `${vals.reduce((a, b) => a + b, 0)} ${ui.min}`;
   $("kToday").textContent = ui.todayMin; $("vToday").textContent = `${vals[6]} ${ui.min}`;
   $("kStreak").textContent = ui.streakK; $("vStreak").textContent = ui.days(streak);
+  // 12-week heatmap, one column per week
+  const now = new Date(), cells = [], loc = lang === "zh" ? "zh-TW" : "en-US";
+  for (let i = 77 + now.getDay(); i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), m = minsOn(d);
+    const lbl = `${d.toLocaleDateString(loc, { month: "short", day: "numeric", weekday: "short" })} · ${m} ${ui.min}`;
+    cells.push(`<button type="button" tabindex="-1" data-l="${m === 0 ? 0 : m < 30 ? 1 : m < 75 ? 2 : 3}" aria-label="${lbl}"></button>`);
+  }
+  $("heatT").textContent = ui.heatT; $("heatGrid").innerHTML = cells.join(""); $("heatInfo").textContent = ui.heatTip;
 }
+$("heatGrid").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("heatGrid").querySelectorAll("[aria-pressed]").forEach(x => x.removeAttribute("aria-pressed"));
+  b.setAttribute("aria-pressed", "true"); $("heatInfo").textContent = b.getAttribute("aria-label");
+};
 
 /* ================= My quotes ================= */
 function drawMine() {
@@ -2518,6 +2655,18 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").h
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
 }
+
+/* an app left open for hours checks for a new version when you return, and reloads only if nothing is in progress */
+let verAt = Date.now();
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || location.protocol !== "https:" || Date.now() - verAt < 3600000) return;
+  verAt = Date.now();
+  try {
+    const m = (await (await fetch("sw.js", { cache: "no-cache" })).text()).match(/sdb-v(\d+)/);
+    const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (m && +m[1] > +APP_VERSION && !timer.running && !noiseOn && !typing && !topDialog() && $("zen").hidden) location.reload();
+  } catch (e) {}
+});
 
 /* ================= Learning: daily word & quiz ================= */
 const WORDS = [
@@ -2694,7 +2843,7 @@ const QUIZ = [
   ["en", "Choose the word closest in meaning to \"tedious\".", ["exciting", "boring", "simple", "clever"], 1, "tedious = boring."]
 ];
 
-// ---- endless practice: freshly generated questions (numbers + calculus) ----
+// ---- endless practice: freshly generated questions (tech, calculus and vocabulary) ----
 const qgSUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
 const qgSup = n => String(n).split("").map(c => qgSUP[c] || c).join("");
 const qgTerm = (c, k) => k === 0 ? String(c) : (c === 1 ? "" : String(c)) + "x" + (k === 1 ? "" : qgSup(k));
@@ -2706,6 +2855,8 @@ function qgMake(subj, text, correct, wrongs, exp) {
   opts.splice(idx, 0, String(correct));
   return [subj, text, opts, idx, exp];
 }
+const qgR = n => Math.floor(Math.random() * n);
+const qgPick = n => { const set = new Set(); while (set.size < n) set.add(1 + qgR(20)); return [...set]; };
 const qgList = [
   () => { const n = 2 + Math.floor(Math.random() * 254), b = n.toString(2);
     const parts = [...b].map((d, i) => d === "1" ? 2 ** (b.length - 1 - i) : null).filter(x => x !== null);
@@ -2732,6 +2883,53 @@ const qgList = [
     return qgMake("calc", `∫ ${qgTerm(c, n)} dx = ?`, ans,
       [qgTerm(c, n + 1) + " + C", qgTerm(k, n) + " + C", qgTerm(k, n + 1), qgTerm(k + 1, n + 1) + " + C"],
       `Integrate term by term: ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C, so the answer is ${ans}.`); },
+  () => { const n = 17 + Math.floor(Math.random() * 239), h = n.toString(16).toUpperCase();
+    return qgMake("num", `What is hexadecimal ${h} in decimal?`, n, [n + 16, n - 1, n - 16, n + 1],
+      `${h} = ${Math.floor(n / 16)} × 16 + ${n % 16} = ${n}.`); },
+  () => { const a = 3 + qgR(13), b = 3 + qgR(13), c = a + b;
+    return qgMake("num", `Add in binary: ${a.toString(2)} + ${b.toString(2)} = ?`, c.toString(2), [(c + 1).toString(2), (c - 1).toString(2), (c + 2).toString(2), (a ^ b).toString(2)],
+      `${a} + ${b} = ${c}, which is ${c.toString(2)} in binary.`); },
+  () => { const n = 1 + qgR(127), f = v => (v & 255).toString(2).padStart(8, "0");
+    return qgMake("num", `What is −${n} in 8-bit two's complement?`, f(-n), [f(~n), f(n), f(n | 128), f(-n + 2)],
+      `${n} is ${f(n)}. Invert the bits to get ${f(~n)}, then add 1: ${f(-n)}.`); },
+  () => { const a = 1 + qgR(15), b = 1 + qgR(15), f = v => v.toString(2).padStart(4, "0");
+    return qgMake("logic", `What is ${f(a)} XOR ${f(b)}?`, f(a ^ b), [f(a & b), f(a | b), f(15 - (a ^ b)), f((a ^ b) ^ 1)],
+      `XOR gives 1 where the bits differ, so the result is ${f(a ^ b)}.`); },
+  () => { const p = 24 + qgR(7), h = 2 ** (32 - p);
+    return qgMake("net", `How many usable host addresses does an IPv4 /${p} subnet have?`, h - 2, [h, h - 1, 2 * h - 2, h / 2 - 2],
+      `There are ${32 - p} host bits: 2^${32 - p} − 2 = ${h - 2}, leaving out the network and broadcast addresses.`); },
+  () => { const k = 4 + qgR(8), n = 2 ** k - 1;
+    return qgMake("ds", `At most how many comparisons does binary search need on a sorted array of ${n} items?`, k, [k + 1, k - 1, n, Math.ceil(n / 2)],
+      `Each comparison halves the range, and 2^${k} − 1 = ${n}, so ${k} comparisons are enough.`); },
+  () => { const h = 2 + qgR(6), n = 2 ** (h + 1) - 1;
+    return qgMake("ds", `How many nodes does a perfect binary tree of height ${h} have? (The root alone has height 0.)`, n, [n + 1, 2 ** h - 1, 2 ** h, 2 * n + 1],
+      `2^(h+1) − 1 = 2^${h + 1} − 1 = ${n}.`); },
+  () => { const [a, b, c, d] = qgPick(4);
+    return qgMake("ds", `An empty stack runs: push ${a}, push ${b}, pop, push ${c}, push ${d}, pop. What is on top now?`, c, [a, b, d],
+      `${b} and ${d} were popped, leaving ${a} at the bottom and ${c} on top.`); },
+  () => { const [a, b, c, d] = qgPick(4);
+    return qgMake("ds", `An empty queue runs: enqueue ${a}, ${b}, ${c}, dequeue, enqueue ${d}. What is at the front now?`, b, [a, c, d],
+      `A queue is first in, first out, so ${a} leaves first and ${b} is next.`); },
+  () => { const a = 2 + qgR(7), b = 2 + qgR(7), c = 2 + qgR(7);
+    return qgMake("ds", `Evaluate the postfix expression: ${a} ${b} ${c} × +`, a + b * c, [(a + b) * c, a * b + c, a + b + c, a + b * c + 1],
+      `${b} × ${c} = ${b * c} first, then ${a} + ${b * c} = ${a + b * c}.`); },
+  () => { const n = 4 + qgR(8), t = n * (n - 1) / 2;
+    return qgMake("prog", `In Python, what is sum(range(${n}))?`, t, [t + n, t - 1, n, t + 1],
+      `range(${n}) runs from 0 to ${n - 1}, and those add up to ${t}.`); },
+  () => { const k = 1 + qgR(6), kb = 2 ** k;
+    return qgMake("arch", `How many address bits are needed for ${kb} KB of byte-addressable memory? (1 KB = 1024 bytes)`, 10 + k, [k, 9 + k, 11 + k, 8 * kb],
+      `${kb} KB = 2^${k} × 2^10 = 2^${10 + k} bytes, so ${10 + k} bits.`); },
+  () => { const a = 2 + qgR(8);
+    return qgMake("calc", `lim(x→${a}) (x² − ${a * a}) / (x − ${a}) = ?`, 2 * a, [0, a, a * a, "does not exist"],
+      `Factor and cancel to get x + ${a}, then substitute x = ${a}: ${2 * a}.`); },
+  () => { const a = 2 + qgR(4), b = 1 + qgR(8), n = 3 + qgR(4), g = `(${a}x + ${b})`;
+    return qgMake("calc", `d/dx ${g}${qgSup(n)} = ?`, `${n * a}${g}${qgSup(n - 1)}`, [`${n}${g}${qgSup(n - 1)}`, `${n * a}${g}${qgSup(n)}`, `${a}${g}${qgSup(n - 1)}`],
+      `Chain rule: ${n}${g}${qgSup(n - 1)} × ${a} = ${n * a}${g}${qgSup(n - 1)}.`); },
+  () => { const a = 2 + qgR(4), k = 1 + qgR(4), v = k * a * a;
+    return qgMake("calc", `∫ from 0 to ${a} of ${2 * k}x dx = ?`, v, [2 * v, 2 * k * a, k * a, v + k],
+      `The antiderivative is ${k === 1 ? "" : k}x². At ${a} it is ${v} and at 0 it is 0, so the answer is ${v}.`); },
+  () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
+    return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); }
 ];
 function genEndless() {
   for (let t = 0; t < 60; t++) {
@@ -2742,6 +2940,13 @@ function genEndless() {
 }
 const TECH = ["cs", "num", "logic", "arch", "ds", "net", "db", "prog"];
 const learn = { word: 0, q: 0, gen: null, picked: null, filter: store.get("sdb.qfilter", "all") };
+// options appear in a different order each day, so the answer's position can't be memorized
+function optOrder(q) {
+  const o = q[2].map((_, i) => i); if (learn.gen) return o;
+  const r = rng(hash(todayKey() + q[1])); r(); r();
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
 function curQ() { return learn.gen || QUIZ[learn.q]; }
 // word familiarity: 0 = new / not yet, each "know" adds 1; 1+ counts as mastered
 let wordLv = store.get("sdb.words", {});
@@ -2783,12 +2988,14 @@ function drawLearn() {
   $("qScore").textContent = ui.score(sc.correct, sc.total);
   $("qText").textContent = q[1];
   const done = learn.picked !== null;
-  $("qOpts").innerHTML = q[2].map((o, i) => {
+  const order = optOrder(q);
+  $("qOpts").innerHTML = order.map((i, k) => {
+    const o = q[2][i];
     const cls = done ? (i === q[3] ? " right" : i === learn.picked ? " wrong" : "") : "";
-    return `<button class="opt${cls}" data-opt="${i}" type="button"${done ? " disabled" : ""}>${String.fromCharCode(65 + i)}. ${esc(o)}</button>`;
+    return `<button class="opt${cls}" data-opt="${i}" type="button"${done ? " disabled" : ""}>${String.fromCharCode(65 + k)}. ${esc(o)}</button>`;
   }).join("");
   $("qExp").hidden = !done;
-  if (done) $("qExp").textContent = `${learn.picked === q[3] ? ui.right : `${ui.wrong} ${String.fromCharCode(65 + q[3])}${lang === "zh" ? "。" : "."}`} ${q[4]}`;
+  if (done) $("qExp").textContent = `${learn.picked === q[3] ? ui.right : `${ui.wrong} ${String.fromCharCode(65 + order.indexOf(q[3]))}${lang === "zh" ? "。" : "."}`} ${q[4]}`;
 }
 
 $("qOpts").onclick = e => {
@@ -3239,8 +3446,9 @@ $("zStart").onclick = () => { startPause(); drawZen(); };
 $("zSound").onclick = () => { noise(!noiseOn); drawSound(); drawZen(); };
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+  if (topDialog()) return;
   if (e.key === "Escape" && !$("zen").hidden) exitZen();
-  else if (e.key.toLowerCase() === "z" && !e.metaKey && !e.ctrlKey) ($("zen").hidden ? enterZen : exitZen)();
+  else if (e.key.toLowerCase() === "z" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) ($("zen").hidden ? enterZen : exitZen)();
 });
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !$("zen").hidden) exitZen(); });
 setInterval(drawZen, 1000);
@@ -3317,8 +3525,8 @@ function drawBoard() {
     <ol>${boardRows === null ? "" : boardRows.length ? boardRows.map((r, i) =>
       `<li class="${r.mine ? "me" : ""}"><span>${(i + 1) + ". "}${esc(r.name)}</span><b>${r.minutes} ${ui.min}</b></li>`).join("") : `<li class="tmsg">${ui.bEmpty}</li>`}</ol>`;
   const j = $("bJoin"), l = $("bLeave");
-  if (j) j.onclick = async () => { const n = $("bName").value.trim(); if (!n) return; await B.join(n, weekKey(), weekMinutes()); toast(ui.bJoined); refreshBoard(); };
-  if (l) l.onclick = async () => { await B.leave(weekKey()); toast(ui.bLeft); refreshBoard(); };
+  if (j) j.onclick = async () => { const n = $("bName").value.trim(); if (!n) return; try { await B.join(n, weekKey(), weekMinutes()); toast(ui.bJoined); } catch (e) { toast(ui.bFail, "error"); } refreshBoard(); };
+  if (l) l.onclick = async () => { try { await B.leave(weekKey()); toast(ui.bLeft); } catch (e) { toast(ui.bFail, "error"); } refreshBoard(); };
 }
 async function refreshBoard() {
   const B = window.sdbBoard;
@@ -3462,7 +3670,7 @@ function drawEditor() {
 function openEditor(cat) {
   if (cat) ed.cat = cat;
   ed.editing = null; $("editor").hidden = false; drawEditor();
-  setTimeout(() => { const f = $("eForm").querySelector("input,textarea"); if (f) f.focus(); }, 30);
+  if (window.matchMedia("(pointer: fine)").matches) setTimeout(() => { const f = $("eForm").querySelector("input,textarea"); if (f) f.focus(); }, 30);
 }
 $("editBtn").onclick = () => openEditor();
 $("eClose").onclick = () => { $("editor").hidden = true; };
@@ -3558,6 +3766,7 @@ if (window.SDB_FIREBASE && location.protocol.startsWith("http")) {
 setInterval(tickClock, 15000);
 setInterval(() => paintScene(current()), 10 * 60 * 1000); // sky follows real time
 showPage(page, false);
+restoreTimer();
 </script>
 </body>
 </html>
