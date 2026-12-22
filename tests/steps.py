@@ -22,5 +22,7 @@ async def main():
     ok("endless calculus: only calculus, always with steps",await E("[...Array(80)].every(()=>{nextQuestion();return curQ()[0]==='calc'&&stepsOf(curQ()).length>2})"))
     await E("learn.gen=qgList[qgList.length-3]();while(!learn.gen||!learn.gen[1].includes('relative'))learn.gen=qgList[Math.floor(Math.random()*qgList.length)]();learn.picked=(learn.gen[3]+1)%4;learn.step=null;drawLearn();learn.step=9;drawLearn();scrollTo(0,0)"); await pg.wait_for_timeout(500); await pg.screenshot(path="endcalc.png")
     await E("startExam(10)"); ok("endless calculus exam",await E("exam.qs.length===10&&exam.qs.every(x=>x.q[0]==='calc')")); await E("exam=null;saveExam();drawLearn()")
+    ok("words are well formed",await E("WORDS.every(w=>w.length===4&&w.every(Boolean))&&new Set(WORDS.map(w=>w[0])).size===WORDS.length"))
+    ok("endless English: blank fits, options share a part of speech",await E("(()=>{learn.filter='endeng';for(let i=0;i<400;i++){nextQuestion();const q=curQ();if(q[0]!=='en'||new Set(q[2]).size!==4)return false;if(q[1].includes('___')){const by=w=>WORDS.find(x=>x[0]===w);const a=by(q[2][q[3]]);if(!q[1].includes(a[2])||q[2].some(o=>by(o)[1]!==a[1]))return false}}return true})()"))
     ok("no errors",not errs,errs); await b.close(); print("FAILED",bad)
 asyncio.run(main())

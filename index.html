@@ -1475,7 +1475,7 @@ Object.assign(UI.zh, {
   signedOut: "已登出，資料只存在這台裝置", signOutQ: "再按一次登出", syncErr: "同步失敗，稍後會再試", syncErrPerm: "同步失敗：雲端資料庫拒絕存取。請確認 Firebase 的 Firestore 規則已經發佈。", syncErrNet: "同步失敗：目前沒有網路，連上後會自動同步。",
   learnTab: "學習", speak: "發音", qNext: "下一題", wNext: "換一個單字", right: "答對了！", wrong: "正確答案是",
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
-  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分", endcs: "無限計概" },
+  subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限綜合題", endcalc: "無限微積分", endcs: "無限計概", endeng: "無限英文" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
@@ -1566,7 +1566,7 @@ Object.assign(UI.en, {
   signedOut: "Signed out. Data stays on this device only.", signOutQ: "Tap again to sign out", syncErr: "Sync failed. Will retry.", syncErrPerm: "Sync failed: the cloud database refused access. Check that the Firestore rules are published in Firebase.", syncErrNet: "Sync failed: you're offline. It will sync when you're back online.",
   learnTab: "Learn", speak: "Listen", qNext: "Next question", wNext: "New word", right: "Correct!", wrong: "The answer is",
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
-  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus", endcs: "Endless computer science" },
+  subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless mix", endcalc: "Endless calculus", endcs: "Endless computer science", endeng: "Endless English" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
@@ -2474,7 +2474,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "48";
+const APP_VERSION = "49";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3020,7 +3020,68 @@ const WORDS = [
   ["trivial", "adj.", "very easy or not important", "The proof is trivial when n equals 1."],
   ["underlying", "adj.", "basic but not immediately obvious", "Find the underlying cause, not just the symptom."],
   ["valid", "adj.", "correct, reasonable or officially accepted", "Enter a valid email address."],
-  ["yield", "v.", "to produce a result", "Multiplying both sides by 2 yields x = 6."]
+  ["yield", "v.", "to produce a result", "Multiplying both sides by 2 yields x = 6."],
+  ["abandon", "v.", "to leave or give up something completely", "They had to abandon the plan when the money ran out."],
+  ["abrupt", "adj.", "sudden and unexpected", "The meeting came to an abrupt end."],
+  ["accelerate", "v.", "to go faster or make something go faster", "A graphics card can accelerate the training of a model."],
+  ["accessible", "adj.", "easy to reach, use or understand", "The website is accessible to blind users."],
+  ["accomplish", "v.", "to succeed in doing something", "You can accomplish a lot in twenty-five quiet minutes."],
+  ["acknowledge", "v.", "to accept or admit that something is true", "He was quick to acknowledge his mistake."],
+  ["adapt", "v.", "to change to suit a new situation", "New students soon adapt to life on campus."],
+  ["advocate", "v.", "to publicly support an idea", "Many doctors advocate regular exercise."],
+  ["allege", "v.", "to say something is true without proving it", "The reports allege that the company hid the problem."],
+  ["alleviate", "v.", "to make pain or a problem less serious", "A short walk can alleviate stress."],
+  ["ambitious", "adj.", "having a strong wish to succeed", "Finishing in one month is an ambitious goal."],
+  ["ample", "adj.", "more than enough", "There is ample time to check your answers."],
+  ["anonymous", "adj.", "with the name kept secret", "The survey is anonymous, so please be honest."],
+  ["appropriate", "adj.", "suitable for the situation", "Choose the appropriate data type for each column."],
+  ["barrier", "n.", "something that blocks progress or movement", "Language can be a barrier to finding a job abroad."],
+  ["cease", "v.", "to stop", "The noise did not cease until midnight."],
+  ["chronological", "adj.", "arranged in the order that things happened", "List the events in chronological order."],
+  ["collapse", "v.", "to fall down or fail suddenly", "The bridge could collapse in a strong earthquake."],
+  ["commence", "v.", "to begin", "The ceremony will commence at nine."],
+  ["compensate", "v.", "to make up for something bad or missing", "Hard work can compensate for a late start."],
+  ["competent", "adj.", "having the skill to do something well", "She is a competent engineer."],
+  ["comprehend", "v.", "to understand fully", "It took me an hour to comprehend the proof."],
+  ["concise", "adj.", "short and clear", "Keep your summary concise."],
+  ["consecutive", "adj.", "following one after another without a break", "She studied for thirty consecutive days."],
+  ["consequence", "n.", "a result of an action", "Missing the deadline has a serious consequence."],
+  ["controversial", "adj.", "causing a lot of disagreement", "The new rule is highly controversial."],
+  ["convince", "v.", "to make someone believe something", "You need evidence to convince the reader."],
+  ["cultivate", "v.", "to develop a skill or habit over time", "Try to cultivate the habit of reading every day."],
+  ["dedicate", "v.", "to give time or effort to one purpose", "I dedicate one hour a day to calculus."],
+  ["deliberate", "adj.", "done on purpose", "It was a deliberate choice, not an accident."],
+  ["depict", "v.", "to show something in a picture or in words", "The graphs depict the change in temperature."],
+  ["deteriorate", "v.", "to become worse", "Battery life will deteriorate over the years."],
+  ["dilemma", "n.", "a hard choice between two options", "He faced a dilemma between work and study."],
+  ["discard", "v.", "to throw away", "You may discard the first draft."],
+  ["eligible", "adj.", "allowed to do or receive something", "Transfer students are eligible for the scholarship."],
+  ["endeavor", "n.", "a serious attempt to do something", "Learning a language is a long endeavor."],
+  ["endure", "v.", "to survive something difficult for a long time", "Runners must endure pain near the finish."],
+  ["exaggerate", "v.", "to make something seem bigger or worse than it is", "Do not exaggerate your results in the report."],
+  ["exclude", "v.", "to leave out", "Please exclude empty rows from the total."],
+  ["fragile", "adj.", "easily broken", "The glass screen is fragile."],
+  ["gradual", "adj.", "happening slowly over time", "There was a gradual rise in his scores."],
+  ["hinder", "v.", "to make progress difficult", "Lack of sleep can hinder your memory."],
+  ["illustrate", "v.", "to make something clear with examples or pictures", "Use a diagram to illustrate the process."],
+  ["indispensable", "adj.", "absolutely necessary", "A good dictionary is indispensable for this course."],
+  ["inferior", "adj.", "lower in quality", "The copy is inferior to the original."],
+  ["meticulous", "adj.", "very careful about small details", "She kept meticulous notes of every experiment."],
+  ["negligible", "adj.", "too small to matter", "The difference in speed is negligible."],
+  ["obstacle", "n.", "something that makes progress difficult", "Fear is often the biggest obstacle to learning."],
+  ["plausible", "adj.", "seeming likely to be true", "That is a plausible explanation for the error."],
+  ["prevalent", "adj.", "common in a place or at a time", "Smartphones are prevalent among teenagers."],
+  ["profound", "adj.", "very great or deep", "The internet has had a profound effect on education."],
+  ["prohibit", "v.", "to officially forbid", "The rules prohibit phones in the exam room."],
+  ["prominent", "adj.", "important, or easy to notice", "She is a prominent scientist."],
+  ["reluctant", "adj.", "not willing or eager", "He was reluctant to ask for help."],
+  ["rigorous", "adj.", "very careful, strict and complete", "The proof is short but rigorous."],
+  ["skeptical", "adj.", "having doubts that something is true", "Be skeptical of claims without data."],
+  ["spontaneous", "adj.", "happening naturally, without planning", "The crowd broke into spontaneous applause."],
+  ["superficial", "adj.", "not deep or thorough", "A superficial review will miss the real bug."],
+  ["tentative", "adj.", "not certain or final", "We have a tentative date for the meeting."],
+  ["undermine", "v.", "to make something weaker little by little", "Constant interruptions undermine your focus."],
+  ["vulnerable", "adj.", "easy to attack or harm", "Old software is vulnerable to attack."]
 ];
 
 // [subject, question, options, answer index, explanation]
@@ -3260,7 +3321,31 @@ const QUIZ = [
   ["en", "Choose the word closest in meaning to \"scarce\".", ["insufficient", "common", "frightened", "heavy"], 0, "scarce means there is not enough of something."],
   ["en", "Choose the word closest in meaning to \"thorough\".", ["careful and complete", "quick", "through", "rough"], 0, "A thorough check leaves nothing out."],
   ["en", "Choose the word closest in meaning to \"mitigate\".", ["lessen", "increase", "copy", "move"], 0, "mitigate means to make something less severe."],
-  ["en", "Choose the word opposite in meaning to \"temporary\".", ["permanent", "brief", "modern", "sudden"], 0, "temporary lasts a short time, permanent lasts."]
+  ["en", "Choose the word opposite in meaning to \"temporary\".", ["permanent", "brief", "modern", "sudden"], 0, "temporary lasts a short time, permanent lasts."],
+  ["en", "She has lived in Taichung ___ 2019.", ["since", "for", "from", "during"], 0, "Use since with a starting point and for with a length of time."],
+  ["en", "He asked me ___ I could help him.", ["whether", "that", "what", "which"], 0, "A yes-no question inside a sentence starts with whether or if."],
+  ["en", "The man ___ car was stolen called the police.", ["whose", "who", "whom", "which"], 0, "whose shows possession."],
+  ["en", "I will call you as soon as I ___ home.", ["get", "will get", "got", "am getting"], 0, "Time clauses about the future use the present simple."],
+  ["en", "This is the first time I ___ sushi.", ["have eaten", "eat", "ate", "am eating"], 0, "After 'This is the first time', use the present perfect."],
+  ["en", "You had better ___ a doctor.", ["see", "to see", "seeing", "saw"], 0, "had better is followed by the base verb."],
+  ["en", "There is no point ___ about it now.", ["worrying", "to worry", "worry", "worried"], 0, "There is no point (in) + -ing."],
+  ["en", "She speaks English more ___ than her brother.", ["fluently", "fluent", "fluency", "fluentness"], 0, "An adverb describes the verb speaks."],
+  ["en", "Only after the exam ___ how tired I was.", ["did I realize", "I realized", "I did realize", "realized I"], 0, "Only after at the start of a sentence requires inversion."],
+  ["en", "The movie was so boring ___ I fell asleep.", ["that", "which", "as", "than"], 0, "The pattern is so + adjective + that."],
+  ["en", "It was ___ a difficult question that nobody answered.", ["such", "so", "very", "too"], 0, "Use such before a noun phrase and so before an adjective alone."],
+  ["en", "He is not old enough ___ a car.", ["to drive", "driving", "drive", "for driving"], 0, "adjective + enough + to + base verb."],
+  ["en", "Each of the players ___ a number.", ["has", "have", "are having", "were having"], 0, "Each is singular."],
+  ["en", "I would rather stay home than ___ out.", ["go", "going", "to go", "went"], 0, "would rather A than B uses base verbs on both sides."],
+  ["en", "The house ___ when we arrived, so we could not go in.", ["was being painted", "was painting", "painted", "has painted"], 0, "The painting was in progress and passive, so use the past continuous passive."],
+  ["en", "___ from space, the Earth looks blue.", ["Seen", "Seeing", "See", "To seeing"], 0, "The Earth is seen, so the past participle is used."],
+  ["en", "He must ___ the message, because he already replied.", ["have read", "read", "be reading", "had read"], 0, "must have + past participle is a confident guess about the past."],
+  ["en", "We look forward to ___ from you.", ["hearing", "hear", "heard", "be heard"], 0, "to is a preposition here, so a gerund follows."],
+  ["en", "Not a single student ___ late today.", ["was", "were", "are", "have been"], 0, "A single student is singular."],
+  ["en", "Unless you ___ now, you will miss the train.", ["leave", "will leave", "left", "don't leave"], 0, "Unless means if not, so the verb stays positive and in the present."],
+  ["en", "My phone needs ___.", ["charging", "charge", "charged", "to charging"], 0, "need + -ing has a passive meaning, the same as needs to be charged."],
+  ["en", "Choose the word opposite in meaning to \"expand\".", ["shrink", "grow", "explain", "extend"], 0, "expand means to become larger."],
+  ["en", "Choose the word opposite in meaning to \"vague\".", ["clear", "weak", "empty", "slow"], 0, "vague means not clear."],
+  ["en", "Choose the word closest in meaning to \"diligent\".", ["hard-working", "lazy", "polite", "clever"], 0, "A diligent person works carefully and steadily."]
 ];
 
 // worked solutions, one small step at a time, keyed by question text
@@ -3531,13 +3616,16 @@ const qgList = [
     return qgMake("arch", `Virtual addresses have ${v} bits and pages are ${2 ** (o - 10)} KB. How many bits is the virtual page number?`, r, [o, v, r + 1, r - 1, r + 2], "Address bits = page number bits + offset bits.",
       [`${2 ** (o - 10)} KB = 2^${o} bytes`, `Offset needs ${o} bits`, `⇒ ${v} − ${o} = ${r}`]); },
   () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
-    return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); }
+    return qgMake("en", `Which word means "${w[0][2]}"?`, w[0][0], w.slice(1).map(x => x[0]), `${w[0][0]}: ${w[0][3] || w[0][2]}`); },
+  () => { const k = WORDS.filter(x => new RegExp(`\\b${x[0]}\\b`).test(x[3])), a = k[qgR(k.length)]; // fill in the blank, from the example sentences
+    const o = shuffled(WORDS.filter(x => x[1] === a[1] && x !== a)).slice(0, 3).map(x => x[0]);
+    return qgMake("en", `${a[3].replace(new RegExp(`\\b${a[0]}\\b`), "___")} (${a[2]})`, a[0], o, `${a[0]} means ${a[2]}.`); }
 ];
-const isEndless = f => ["endless", "endcalc", "endcs"].includes(f);
+const isEndless = f => ["endless", "endcalc", "endcs", "endeng"].includes(f);
 function genEndless(f) {
   for (let t = 0; t < 400; t++) {
     const q = qgList[Math.floor(Math.random() * qgList.length)]();
-    if (q && (f !== "endcalc" || q[0] === "calc") && (f !== "endcs" || TECH.includes(q[0]))) return q;
+    if (q && (f !== "endcalc" || q[0] === "calc") && (f !== "endcs" || TECH.includes(q[0])) && (f !== "endeng" || q[0] === "en")) return q;
   }
   return null;
 }
@@ -3597,7 +3685,7 @@ function drawLearn() {
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   $("qFilters").setAttribute("aria-label", ui.subjPick);
-  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endcalc", "endcs", "endless", "wrong"].map(f =>
+  $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endcalc", "endcs", "endeng", "endless", "wrong"].map(f =>
     `<option value="${f}"${learn.filter === f ? " selected" : ""}>${f === "all" ? ui.all : f === "wrong" ? ui.wrongBook(wrongs.length) : ui.subj[f]}</option>`).join("");
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   $("qScore").textContent = ui.score(sc.correct, sc.total);
