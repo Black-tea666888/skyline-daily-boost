@@ -865,6 +865,9 @@
   .bar.today i, body.light .bar.today i { background: linear-gradient(var(--a1), var(--a2)); }
   .zctl { opacity: 1; } .zen .chip, body.light .zen .chip { min-height: 46px; padding: 10px 20px; color: #fff; background: rgba(8,12,30,.42); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
   body:not(.light) input::placeholder, body:not(.light) textarea::placeholder { color: rgba(226,233,255,.62) !important; }
+  .steps { margin-top: 14px; } .steps ol, .panel .steps ol { list-style: none; margin: 0; padding: 0 0 0 18px; display: block; border-left: 2px solid var(--a2); }
+  .steps li, .panel .steps li, .panel .exrev .steps li { display: block; margin: 0; padding: 7px 0; background: none; border-radius: 0; font-size: 1.02rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+  .steps li:last-child { font-weight: 600; } .steps li.new { animation: rise .4s cubic-bezier(.2, .9, .3, 1) both; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
@@ -874,7 +877,7 @@
   .bnav button[aria-current="page"], body:not(.light) .bnav button[aria-current="page"] { color: var(--accent); }
   .lens, body.light .lens, body:not(.light) .lens { background: var(--soft2); }
   .lens::after { content: ""; position: absolute; left: 34%; right: 34%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--a2); box-shadow: 0 0 10px 1px var(--a2); }
-  @media (prefers-reduced-motion: reduce) { #content.fade > *, .deal > *, .ring.live::after, .opt.right { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #content.fade > *, .deal > *, .ring.live::after, .opt.right, .steps li.new { animation: none; } }
   @media (prefers-reduced-transparency: reduce) { body:not(.light) .card, body:not(.light) .panel, body:not(.light) .bnav { background: #0f1430; } }
 </style>
 </head>
@@ -1071,6 +1074,7 @@
         <p class="qtext" id="qText"></p>
         <div class="opts" id="qOpts"></div>
         <p class="qexp" id="qExp" hidden></p>
+        <div class="steps" id="qSteps" hidden><ol id="qStepList"></ol><button class="chip wide" id="qStepBtn" type="button"></button></div>
         <div class="presets" style="margin-top:10px">
           <button class="chip" id="qNext" type="button"></button>
         </div>
@@ -1474,6 +1478,7 @@ Object.assign(UI.zh, {
   subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限題" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
+  stepShow: "看分步驟詳解", stepNext: (a, b) => `下一步（${a}／${b}）`,
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
   ex: { t: "模擬考", d: "依上面選的科目出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
   subjT: "各科正確率", subjTip: "從最弱的科目排起，點一下直接練習。", subjNone: "答幾題之後，這裡會顯示你最需要加強的科目。",
@@ -1564,6 +1569,7 @@ Object.assign(UI.en, {
   subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
+  stepShow: "Show the steps", stepNext: (a, b) => `Next step (${a}/${b})`,
   due: n => `${n} to review today`, noDue: "All reviews done for today",
   ex: { t: "Mock exam", d: "Uses the subject chosen above. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
   subjT: "Accuracy by subject", subjTip: "Weakest first. Tap one to practice it.", subjNone: "Answer a few questions and your weakest subjects will show up here.",
@@ -2468,7 +2474,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "45";
+const APP_VERSION = "46";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3257,6 +3263,89 @@ const QUIZ = [
   ["en", "Choose the word opposite in meaning to \"temporary\".", ["permanent", "brief", "modern", "sudden"], 0, "temporary lasts a short time, permanent lasts."]
 ];
 
+// worked solutions, one small step at a time, keyed by question text
+const STEPS = {
+  "d/dx (x²·sin x) = ?": ["Let u = x², v = sin x", "u′ = 2x", "v′ = cos x", "(uv)′ = u′v + uv′", "⇒ 2x·sin x + x²·cos x"],
+  "d/dx (x / (x + 1)) = ?": ["Let u = x, v = x + 1", "u′ = 1, v′ = 1", "(u/v)′ = (u′v − uv′)/v²", "= ((x + 1) − x)/(x + 1)²", "⇒ 1/(x + 1)²"],
+  "d/dx (sin x / x) = ?": ["Let u = sin x, v = x", "u′ = cos x, v′ = 1", "(u/v)′ = (u′v − uv′)/v²", "⇒ (x·cos x − sin x)/x²"],
+  "d/dx (sin³ x) = ?": ["Let u = sin x", "sin³ x = u³", "d(u³)/du = 3u²", "du/dx = cos x", "⇒ 3 sin² x · cos x"],
+  "d/dx (e^(x²)) = ?": ["Let u = x²", "d(eᵘ)/du = eᵘ", "du/dx = 2x", "eᵘ · 2x", "⇒ 2x·e^(x²)"],
+  "d/dx (arctan x) = ?": ["Let y = arctan x ⇒ tan y = x", "sec² y · y′ = 1", "y′ = 1/sec² y", "sec² y = 1 + tan² y = 1 + x²", "⇒ 1/(1 + x²)"],
+  "d/dx (arcsin x) = ?": ["Let y = arcsin x ⇒ sin y = x", "cos y · y′ = 1", "y′ = 1/cos y", "cos y = √(1 − sin² y) = √(1 − x²)", "⇒ 1/√(1 − x²)"],
+  "d/dx (2ˣ) = ?": ["2ˣ = e^(x·ln 2)", "Let u = x·ln 2 ⇒ u′ = ln 2", "(eᵘ)′ = eᵘ · u′", "= e^(x·ln 2) · ln 2", "⇒ 2ˣ·ln 2"],
+  "d/dx (xˣ) for x > 0 = ?": ["Let y = xˣ", "ln y = x·ln x", "y′/y = ln x + x · (1/x)", "y′/y = ln x + 1", "y′ = y(ln x + 1)", "⇒ xˣ(ln x + 1)"],
+  "d/dx (sec x) = ?": ["sec x = (cos x)⁻¹", "Let u = cos x ⇒ u′ = −sin x", "(u⁻¹)′ = −u⁻² · u′", "= sin x/cos² x", "= (1/cos x) · (sin x/cos x)", "⇒ sec x·tan x"],
+  "d/dx (ln(cos x)) = ?": ["Let u = cos x", "u′ = −sin x", "(ln u)′ = u′/u", "= −sin x/cos x", "⇒ −tan x"],
+  "d/dx (x²·ln x) = ?": ["Let u = x², v = ln x", "u′ = 2x, v′ = 1/x", "(uv)′ = u′v + uv′", "= 2x·ln x + x² · (1/x)", "⇒ 2x·ln x + x"],
+  "If x² + y² = 25, what is dy/dx?": ["Differentiate both sides by x", "(x²)′ = 2x", "(y²)′ = 2y · y′", "2x + 2y · y′ = 0", "2y · y′ = −2x", "⇒ y′ = −x/y"],
+  "If xy = 1, what is dy/dx in terms of x and y?": ["Differentiate both sides by x", "(xy)′ = y + x · y′", "y + x · y′ = 0", "x · y′ = −y", "⇒ y′ = −y/x"],
+  "If x³ + y³ = 6xy, what is dy/dx?": ["Differentiate both sides by x", "3x² + 3y² · y′ = 6y + 6x · y′", "Divide by 3 ⇒ x² + y² · y′ = 2y + 2x · y′", "y² · y′ − 2x · y′ = 2y − x²", "y′(y² − 2x) = 2y − x²", "⇒ y′ = (2y − x²)/(y² − 2x)"],
+  "If x = t² and y = t³, what is dy/dx for t ≠ 0?": ["dx/dt = 2t", "dy/dt = 3t²", "dy/dx = (dy/dt)/(dx/dt)", "= 3t²/(2t)", "⇒ 3t/2"],
+  "lim(x→0) (eˣ − 1)/x = ?": ["x → 0 gives the form 0/0", "Let f(x) = eˣ", "(eˣ − 1)/x = (f(x) − f(0))/(x − 0)", "The limit is f′(0)", "f′(x) = eˣ", "⇒ e⁰ = 1"],
+  "lim(x→0) sin 5x / x = ?": ["x → 0 gives the form 0/0", "sin 5x / x = 5 · sin 5x / (5x)", "Let u = 5x, x → 0 ⇒ u → 0", "sin u / u → 1", "⇒ 5 · 1 = 5"],
+  "lim(x→0) (1 − cos x)/x² = ?": ["x → 0 gives the form 0/0", "L'Hôpital ⇒ sin x / (2x)", "Still 0/0", "L'Hôpital again ⇒ cos x / 2", "cos 0 = 1", "⇒ 1/2"],
+  "lim(x→∞) ln x / x = ?": ["x → ∞ gives the form ∞/∞", "L'Hôpital ⇒ (1/x)/1", "= 1/x", "x → ∞ ⇒ 1/x → 0", "⇒ 0"],
+  "lim(x→0⁺) x·ln x = ?": ["x → 0⁺ gives the form 0 · (−∞)", "x·ln x = ln x / (1/x)", "Now the form is −∞/∞", "L'Hôpital ⇒ (1/x)/(−1/x²)", "= −x", "⇒ 0"],
+  "lim(x→∞) (1 + 2/x)ˣ = ?": ["x → ∞ gives the form 1^∞", "Let y = (1 + 2/x)ˣ", "ln y = x·ln(1 + 2/x)", "= ln(1 + 2/x)/(1/x), the form 0/0", "L'Hôpital ⇒ 2/(1 + 2/x) → 2", "ln y → 2", "⇒ y → e²"],
+  "lim(x→∞) (√(x² + x) − x) = ?": ["x → ∞ gives the form ∞ − ∞", "Multiply by (√(x² + x) + x)/(√(x² + x) + x)", "Top = (x² + x) − x² = x", "= x/(√(x² + x) + x)", "Divide top and bottom by x ⇒ 1/(√(1 + 1/x) + 1)", "1/x → 0", "⇒ 1/2"],
+  "lim(x→0) x²·sin(1/x) = ?": ["−1 ≤ sin(1/x) ≤ 1", "x² ≥ 0 ⇒ −x² ≤ x²·sin(1/x) ≤ x²", "−x² → 0", "x² → 0", "⇒ 0"],
+  "lim(x→9) (√x − 3)/(x − 9) = ?": ["x → 9 gives the form 0/0", "x − 9 = (√x)² − 3²", "= (√x − 3)(√x + 3)", "Cancel √x − 3 ⇒ 1/(√x + 3)", "x → 9 ⇒ 1/(3 + 3)", "⇒ 1/6"],
+  "lim(x→∞) (5x³ − x)/(2x³ + 7) = ?": ["x → ∞ gives the form ∞/∞", "Divide top and bottom by x³", "= (5 − 1/x²)/(2 + 7/x³)", "1/x² → 0 and 7/x³ → 0", "⇒ 5/2"],
+  "lim(x→0) tan x / x = ?": ["tan x = sin x/cos x", "tan x / x = (sin x / x) · (1/cos x)", "sin x / x → 1", "1/cos x → 1/1", "⇒ 1 · 1 = 1"],
+  "∫ x·eˣ dx = ?": ["Let u = x, dv = eˣ dx", "du = dx, v = eˣ", "∫ u dv = uv − ∫ v du", "= x·eˣ − ∫ eˣ dx", "⇒ x·eˣ − eˣ + C"],
+  "∫ ln x dx = ?": ["Let u = ln x, dv = dx", "du = (1/x) dx, v = x", "∫ u dv = uv − ∫ v du", "= x·ln x − ∫ x · (1/x) dx", "= x·ln x − ∫ 1 dx", "⇒ x·ln x − x + C"],
+  "∫ x·cos x dx = ?": ["Let u = x, dv = cos x dx", "du = dx, v = sin x", "∫ u dv = uv − ∫ v du", "= x·sin x − ∫ sin x dx", "∫ sin x dx = −cos x", "⇒ x·sin x + cos x + C"],
+  "∫ 2x·e^(x²) dx = ?": ["Let u = x²", "du = 2x dx", "∫ 2x·e^(x²) dx = ∫ eᵘ du", "= eᵘ + C", "⇒ e^(x²) + C"],
+  "∫ sec² x dx = ?": ["tan x = sin x/cos x", "(tan x)′ = (cos² x + sin² x)/cos² x", "= 1/cos² x = sec² x", "⇒ tan x + C"],
+  "∫ sin² x dx = ?": ["sin² x = (1 − cos 2x)/2", "∫ sin² x dx = ∫ 1/2 dx − ∫ (cos 2x)/2 dx", "∫ 1/2 dx = x/2", "∫ cos 2x dx = sin 2x/2", "⇒ x/2 − sin 2x/4 + C"],
+  "∫ tan x dx = ?": ["tan x = sin x/cos x", "Let u = cos x", "du = −sin x dx", "∫ tan x dx = −∫ (1/u) du", "= −ln|u| + C", "⇒ −ln|cos x| + C"],
+  "∫ 1/(1 + x²) dx = ?": ["(arctan x)′ = 1/(1 + x²)", "Integration reverses differentiation", "⇒ arctan x + C"],
+  "∫ x/(x² + 1) dx = ?": ["Let u = x² + 1", "du = 2x dx ⇒ x dx = du/2", "∫ = (1/2) ∫ (1/u) du", "= (1/2)·ln|u| + C", "x² + 1 > 0", "⇒ ln(x² + 1)/2 + C"],
+  "∫ sin³ x·cos x dx = ?": ["Let u = sin x", "du = cos x dx", "∫ = ∫ u³ du", "= u⁴/4 + C", "⇒ sin⁴ x/4 + C"],
+  "∫ 1/(x² − 1) dx = ?": ["x² − 1 = (x − 1)(x + 1)", "Let 1/(x² − 1) = A/(x − 1) + B/(x + 1)", "1 = A(x + 1) + B(x − 1)", "x = 1 ⇒ A = 1/2", "x = −1 ⇒ B = −1/2", "∫ = (1/2)·ln|x − 1| − (1/2)·ln|x + 1| + C", "⇒ (1/2)·ln|(x − 1)/(x + 1)| + C"],
+  "∫₀¹ x·eˣ dx = ?": ["∫ x·eˣ dx = x·eˣ − eˣ", "At x = 1, e − e = 0", "At x = 0, 0 − 1 = −1", "0 − (−1)", "⇒ 1"],
+  "∫₀² (3x² − 2x) dx = ?": ["∫ 3x² dx = x³", "∫ 2x dx = x²", "So the antiderivative is x³ − x²", "At x = 2, 8 − 4 = 4", "At x = 0, 0", "⇒ 4 − 0 = 4"],
+  "∫₋₁¹ x³ dx = ?": ["f(x) = x³", "f(−x) = −x³ = −f(x), so f is odd", "∫ x³ dx = x⁴/4", "1/4 − 1/4", "⇒ 0"],
+  "∫₁^∞ 1/x² dx = ?": ["∫₁^∞ = lim(b→∞) ∫₁ᵇ x⁻² dx", "∫ x⁻² dx = −1/x", "At x = b, −1/b", "At x = 1, −1", "−1/b + 1", "b → ∞ ⇒ −1/b → 0", "⇒ 1"],
+  "∫₀^∞ e^(−x) dx = ?": ["∫₀^∞ = lim(b→∞) ∫₀ᵇ e^(−x) dx", "∫ e^(−x) dx = −e^(−x)", "−e^(−b) − (−1)", "b → ∞ ⇒ e^(−b) → 0", "⇒ 1"],
+  "What is the area between y = x and y = x² for 0 ≤ x ≤ 1?": ["x = x² ⇒ x = 0 or x = 1", "0 < x < 1 ⇒ x > x²", "Area = ∫₀¹ (x − x²) dx", "∫₀¹ x dx = 1/2", "∫₀¹ x² dx = 1/3", "⇒ 1/2 − 1/3 = 1/6"],
+  "Rotate y = √x, 0 ≤ x ≤ 4, about the x-axis. What is the volume?": ["V = π ∫ y² dx", "y = √x ⇒ y² = x", "V = π ∫₀⁴ x dx", "∫ x dx = x²/2", "At x = 4, 16/2 = 8", "⇒ 8π"],
+  "What is d/dx of ∫₀ˣ cos(t²) dt?": ["F(x) = ∫₀ˣ f(t) dt ⇒ F′(x) = f(x)", "f(t) = cos(t²)", "Replace t with x", "⇒ cos(x²)"],
+  "What is d/dx of ∫₀^(x²) sin t dt?": ["Let u = x²", "d/du ∫₀ᵘ sin t dt = sin u", "du/dx = 2x", "sin u · 2x", "⇒ 2x·sin(x²)"],
+  "What is the average value of f(x) = x² on [0, 3]?": ["Average = (1/(b − a)) ∫ f(x) dx from a to b", "b − a = 3", "∫₀³ x² dx = 27/3 = 9", "(1/3) · 9", "⇒ 3"],
+  "Where does f(x) = x³ − 3x² have its inflection point?": ["f′(x) = 3x² − 6x", "f″(x) = 6x − 6", "f″(x) = 0 ⇒ x = 1", "x < 1 ⇒ f″(x) < 0", "x > 1 ⇒ f″(x) > 0", "The sign changes ⇒ x = 1"],
+  "What is the absolute maximum of f(x) = x³ − 3x on [0, 2]?": ["f′(x) = 3x² − 3", "f′(x) = 0 ⇒ x = ±1", "Only x = 1 is in [0, 2]", "f(0) = 0", "f(1) = −2 (absolute minimum)", "f(2) = 8 − 6 = 2", "⇒ absolute maximum 2"],
+  "What is the minimum value of x + 4/x for x > 0?": ["Let f(x) = x + 4/x", "f′(x) = 1 − 4/x²", "f′(x) = 0 ⇒ x² = 4", "x > 0 ⇒ x = 2", "f″(x) = 8/x³ > 0", "f(2) = 2 + 2", "⇒ absolute minimum 4"],
+  "A rectangle has perimeter 20. What is its largest possible area?": ["Let the sides be x and y", "2x + 2y = 20 ⇒ y = 10 − x", "A = x(10 − x) = 10x − x²", "A′ = 10 − 2x", "A′ = 0 ⇒ x = 5", "A″ = −2 < 0", "A = 5 · 5", "⇒ absolute maximum 25"],
+  "For f(x) = x² on [1, 3], which c satisfies the mean value theorem?": ["(f(b) − f(a))/(b − a) = (9 − 1)/(3 − 1)", "= 4", "f′(x) = 2x", "2c = 4", "⇒ c = 2"],
+  "What is the tangent line to y = eˣ at x = 0?": ["f(0) = e⁰ = 1, so the point is (0, 1)", "f′(x) = eˣ", "f′(0) = 1", "y − 1 = 1 · (x − 0)", "⇒ y = x + 1"],
+  "What is the tangent line to y = ln x at x = 1?": ["f(1) = ln 1 = 0, so the point is (1, 0)", "f′(x) = 1/x", "f′(1) = 1", "y − 0 = 1 · (x − 1)", "⇒ y = x − 1"],
+  "A circle's radius grows at 2 cm/s. How fast is its area growing when r = 5 cm?": ["A = πr²", "dA/dt = 2πr · (dr/dt)", "r = 5, dr/dt = 2", "2π · 5 · 2", "⇒ 20π cm²/s"],
+  "Which series converges?": ["Σ 1/nᵖ converges ⇔ p > 1", "1/n has p = 1, diverges", "1/√n has p = 1/2, diverges", "n/(n + 1) → 1 ≠ 0, diverges", "1/n² has p = 2 > 1", "⇒ Σ 1/n² converges"],
+  "What is the sum 1 + 1/2 + 1/4 + 1/8 + … ?": ["First term a = 1", "Ratio r = 1/2", "|r| < 1, so it converges", "Sum = a/(1 − r)", "= 1/(1/2)", "⇒ 2"],
+  "What is the Maclaurin series of eˣ?": ["f(x) = Σ f⁽ⁿ⁾(0)·xⁿ/n!", "f(x) = eˣ ⇒ f⁽ⁿ⁾(x) = eˣ", "f⁽ⁿ⁾(0) = 1, ∀ n", "⇒ Σ xⁿ/n!"],
+  "What are the first nonzero terms of the Maclaurin series of sin x?": ["f(0) = sin 0 = 0", "f′(0) = cos 0 = 1", "f″(0) = −sin 0 = 0", "f‴(0) = −cos 0 = −1", "Coefficient of x³ is −1/3! = −1/6", "⇒ x − x³/6 + …"],
+  "What is the radius of convergence of Σ xⁿ/n! ?": ["Let aₙ = xⁿ/n!", "|aₙ₊₁/aₙ| = |x|/(n + 1)", "n → ∞ ⇒ |x|/(n + 1) → 0", "0 < 1, ∀ x", "⇒ radius ∞"],
+  "If f(x, y) = x²y + y³, what is ∂f/∂x?": ["Treat y as a constant", "∂(x²y)/∂x = 2xy", "∂(y³)/∂x = 0", "⇒ 2xy"],
+  "If f(x, y) = x²y + y³, what is ∂f/∂y?": ["Treat x as a constant", "∂(x²y)/∂y = x²", "∂(y³)/∂y = 3y²", "⇒ x² + 3y²"],
+  "What is the gradient of f(x, y) = x² + y² at (1, 2)?": ["∂f/∂x = 2x", "∂f/∂y = 2y", "∇f = (2x, 2y)", "x = 1, y = 2", "⇒ (2, 4)"],
+  "∫₀¹∫₀² xy dy dx = ?": ["Inner ∫₀² xy dy, with x constant", "= x · (y²/2) from 0 to 2", "= x · 2 = 2x", "Outer ∫₀¹ 2x dx = x² from 0 to 1", "⇒ 1"],
+  "At x = 0, the function f(x) = |x| is…": ["lim(x→0) |x| = 0 = f(0) ⇒ continuous", "x < 0 ⇒ |x|/x = −1", "x > 0 ⇒ |x|/x = 1", "−1 ≠ 1 ⇒ f′(0) does not exist", "⇒ continuous but not differentiable"],
+  "d/dx (x·eˣ) = ?": ["Let u = x, v = eˣ", "u′ = 1, v′ = eˣ", "(uv)′ = u′v + uv′", "= eˣ + x·eˣ", "⇒ eˣ(x + 1)"],
+  "d/dx (x² + 1)³ = ?": ["Let u = x² + 1", "(u³)′ = 3u² · u′", "u′ = 2x", "3(x² + 1)² · 2x", "⇒ 6x(x² + 1)²"],
+  "d/dx (tan x) = ?": ["tan x = sin x/cos x", "(u/v)′ = (u′v − uv′)/v²", "= (cos² x + sin² x)/cos² x", "= 1/cos² x", "⇒ sec² x"],
+  "d/dx (√x) = ?": ["√x = x^(1/2)", "(xⁿ)′ = n·xⁿ⁻¹", "= (1/2)·x^(−1/2)", "⇒ 1/(2√x)"],
+  "d/dx (e^(2x)) = ?": ["Let u = 2x", "(eᵘ)′ = eᵘ · u′", "u′ = 2", "⇒ 2e^(2x)"],
+  "d/dx ln(x² + 1) = ?": ["Let u = x² + 1", "(ln u)′ = u′/u", "u′ = 2x", "⇒ 2x/(x² + 1)"],
+  "d²/dx² (x⁴) = ?": ["(xⁿ)′ = n·xⁿ⁻¹", "(x⁴)′ = 4x³", "(4x³)′ = 4 · 3x²", "⇒ 12x²"],
+  "lim(x→2) (x² − 4) / (x − 2) = ?": ["x → 2 gives the form 0/0", "x² − 4 = (x − 2)(x + 2)", "Cancel x − 2 ⇒ x + 2", "⇒ 2 + 2 = 4"],
+  "lim(x→0) (1 − cos x) / x = ?": ["x → 0 gives the form 0/0", "L'Hôpital ⇒ sin x / 1", "⇒ sin 0 = 0"],
+  "What are the critical points of f(x) = x³ − 3x?": ["f′(x) = 3x² − 3", "f′(x) = 0", "3x² = 3", "x² = 1", "⇒ x = ±1"],
+  "∫₀^π sin x dx = ?": ["∫ sin x dx = −cos x", "At x = π, −cos π = 1", "At x = 0, −cos 0 = −1", "⇒ 1 − (−1) = 2"],
+  "lim(x→∞) (3x² + 1) / x² = ?": ["Divide top and bottom by x²", "= 3 + 1/x²", "1/x² → 0", "⇒ 3"],
+  "∫₁^e (1/x) dx = ?": ["∫ (1/x) dx = ln x, x > 0", "At x = e, ln e = 1", "At x = 1, ln 1 = 0", "⇒ 1 − 0 = 1"]
+};
+
 // ---- endless practice: freshly generated questions (tech, calculus and vocabulary) ----
 const qgSUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
 const qgSup = n => String(n).split("").map(c => qgSUP[c] || c).join("");
@@ -3421,6 +3510,15 @@ function drawLearn() {
     return `<button class="opt${cls}" data-opt="${i}" type="button"${done ? " disabled" : ""}>${String.fromCharCode(65 + k)}. ${esc(o)}</button>`;
   }).join("");
   $("qExp").hidden = !done;
+  // wrong answer: the first step is already open. right answer: steps wait behind the button
+  const st = done && Object.hasOwn(STEPS, q[1]) ? STEPS[q[1]] : null;
+  if (!done) learn.step = null; else if (learn.step === null || learn.step === undefined) learn.step = learn.picked === q[3] ? 0 : 1;
+  $("qSteps").hidden = !st;
+  if (st) {
+    $("qStepList").innerHTML = st.slice(0, learn.step).map((x, i) => `<li class="${i === learn.step - 1 ? "new" : ""}">${esc(x)}</li>`).join("");
+    $("qStepBtn").hidden = learn.step >= st.length;
+    $("qStepBtn").textContent = learn.step ? ui.stepNext(learn.step, st.length) : ui.stepShow;
+  }
   if (done) $("qExp").textContent = `${learn.picked === q[3] ? ui.right : `${ui.wrong} ${String.fromCharCode(65 + order.indexOf(q[3]))}${lang === "zh" ? "。" : "."}`} ${q[4]}`;
 }
 
@@ -3492,7 +3590,7 @@ function drawExam() {
     el.innerHTML = `<h4>${t.score}</h4><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
       <div class="qacts"><button class="chip" type="button" data-ex="again">${t.again}</button><button class="chip" type="button" data-ex="close">${t.done}</button></div>
       ${bad.length ? `<h4 style="margin-top:18px">${t.rev}</h4><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
-        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div></li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
+        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div>${Object.hasOwn(STEPS, x.q[1]) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${STEPS[x.q[1]].map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
     return;
   }
   const x = exam.qs[exam.i], open = exam.qs.filter(y => y.a === null).length;
@@ -3547,6 +3645,7 @@ function nextQuestion() {
   const choices = pool.length > 1 ? pool.filter(i => i !== learn.q) : pool;
   learn.q = choices[Math.floor(Math.random() * choices.length)]; learn.picked = null; drawLearn();
 }
+$("qStepBtn").onclick = () => { learn.step++; drawLearn(); };
 $("qNext").onclick = nextQuestion;
 $("qFilters").onchange = e => {
   learn.filter = e.target.value; store.set("sdb.qfilter", learn.filter); nextQuestion();

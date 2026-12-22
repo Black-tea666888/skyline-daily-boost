@@ -1,0 +1,22 @@
+from base import *
+bad=[]
+def ok(n,v,i=""):
+    print("PASS" if v else "FAIL",n,i); v or bad.append(n)
+async def main():
+  async with async_playwright() as p:
+    b,c=await ctx(p); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); E=pg.evaluate
+    await pg.goto("http://localhost:8766/index.html"); await pg.wait_for_timeout(700)
+    ok("every solution belongs to a question",await E("Object.keys(STEPS).every(k=>QUIZ.some(q=>q[1]===k))"),await E("Object.keys(STEPS).length"))
+    ok("bank is well formed",await E("QUIZ.every(q=>q.length===5&&q[2].length===4&&new Set(q[2]).size===4&&q[3]>=0&&q[3]<4&&UI.en.subj[q[0]])&&new Set(QUIZ.map(q=>q[1])).size===QUIZ.length"))
+    ok("version matches cache",await E("fetch('sw.js').then(r=>r.text()).then(t=>t.includes('sdb-v'+APP_VERSION+'\"'))"))
+    await E("showPage('learn');setLearn('quiz');learn.gen=null;learn.q=QUIZ.findIndex(q=>q[1].startsWith('∫ 1/(x² − 1)'));learn.picked=null;drawLearn()")
+    ok("no steps before answering",not await pg.is_visible("#qSteps"))
+    w=await E("(QUIZ[learn.q][3]+1)%4"); await pg.click(f"#qOpts [data-opt='{w}']"); ok("wrong opens step 1",await pg.locator("#qStepList li").count()==1)
+    n=await E("STEPS[curQ()[1]].length")
+    for i in range(n-1): await pg.click("#qStepBtn")
+    ok("one step per tap, then done",await pg.locator("#qStepList li").count()==n and not await pg.is_visible("#qStepBtn")); await pg.wait_for_timeout(500)
+    ok("no sideways scroll",await E("document.documentElement.scrollWidth<=innerWidth")); await E("document.querySelector('#qText').scrollIntoView()"); await pg.screenshot(path="steps.png")
+    await pg.click("#qNext"); ok("next resets",not await pg.is_visible("#qSteps"))
+    await E("learn.filter='calc';startExam(20);submitExam()"); print("review folds",await pg.locator(".exrev .fold").count()); await pg.locator(".exrev .fold summary").first.click(); await pg.locator(".exrev .fold").first.scroll_into_view_if_needed(); await pg.wait_for_timeout(300); await pg.screenshot(path="review.png")
+    ok("no errors",not errs,errs); await b.close(); print("FAILED",bad)
+asyncio.run(main())
