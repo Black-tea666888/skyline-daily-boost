@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td><b>Focus timer</b> with rain, waves, stream and white noise generated in the browser, zen mode, automatic breaks, and a 12-week heatmap. It keeps counting if you reload or close the page.</td>
-    <td><b>Learn</b>: a daily word, 108 quiz questions by subject, an <b>endless mode</b> with 22 kinds of generated questions, and a mistakes notebook.</td>
+    <td><b>Learn</b>: 120 words with spaced review, 108 quiz questions by subject, <b>timed mock exams</b>, accuracy per subject, an <b>endless mode</b> with 22 kinds of generated questions, and a mistakes notebook.</td>
   </tr>
 </table>
 
@@ -53,7 +53,7 @@
 - **Reminders** with calendar (.ics) export
 - **Customize**: add your own cities, companies, questions, words and quotes; export and import backups
 - **Settings**: English or Chinese, light or dark theme, text size, °C/°F, 12/24-hour clock, home location
-- **Keyboard shortcuts**: <kbd>Space</kbd> new set (or start / pause on Focus), <kbd>←</kbd> <kbd>→</kbd> history, <kbd>F</kbd> save, <kbd>C</kbd> copy, <kbd>L</kbd> language, <kbd>Z</kbd> zen
+- **Keyboard shortcuts**: <kbd>Space</kbd> new set (or start / pause on Focus), <kbd>1</kbd>–<kbd>4</kbd> answer and <kbd>N</kbd> next on Learn, <kbd>←</kbd> <kbd>→</kbd> history, <kbd>F</kbd> save, <kbd>C</kbd> copy, <kbd>L</kbd> language, <kbd>Z</kbd> zen
 
 ## On your phone
 

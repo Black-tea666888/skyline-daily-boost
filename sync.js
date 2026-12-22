@@ -60,8 +60,17 @@ function sharedLocal() {
     streak: store.get("sdb.streak", 1), last: store.get("sdb.last", todayKey()),
     goals: goalsLocal(),
     quiz: store.get("sdb.quiz", { total: 0, correct: 0 }),
-    words: wordLv, wrong: wrongs, reminders, custom, music: store.get("sdb.music", null)
+    words: wordLv, wordDue, subj: store.get("sdb.subj", {}), wrong: wrongs, reminders, custom, music: store.get("sdb.music", null)
   };
+}
+// per subject, keep whichever side has answered more
+function mergeSubj(a) {
+  const b = store.get("sdb.subj", {}), out = {};
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].forEach(k => {
+    const ok = v => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === "number"), x = ok(a[k]) ? a[k] : [0, 0], y = ok(b[k]) ? b[k] : [0, 0];
+    out[k] = x[1] >= y[1] ? x : y;
+  });
+  return out;
 }
 function applyShared(sh) {
   if (!sh) return;
@@ -79,6 +88,8 @@ function applyShared(sh) {
     }
     if (sh.quiz && typeof sh.quiz.total === "number" && sh.quiz.total >= store.get("sdb.quiz", { total: 0 }).total) store.set("sdb.quiz", sh.quiz);
     if (sh.words && typeof sh.words === "object") { wordLv = sh.words; store.set("sdb.words", wordLv); }
+    if (sh.wordDue && typeof sh.wordDue === "object") { wordDue = sh.wordDue; store.set("sdb.wordDue", wordDue); }
+    if (sh.subj && typeof sh.subj === "object") store.set("sdb.subj", mergeSubj(sh.subj));
     if (sh.custom && typeof sh.custom === "object") {
       custom = { cities: [], companies: [], quiz: [], words: [], ...sh.custom }; store.set("sdb.custom", custom); applyCustom();
     }
@@ -118,6 +129,8 @@ function mergeFirst(remote, offline) {
     music: offline ? store.get("sdb.music", null) : sh.music,
     words: Object.fromEntries([...new Set([...Object.keys(sh.words || {}), ...Object.keys(wordLv)])]
       .map(k => [k, Math.max((sh.words || {})[k] || 0, wordLv[k] || 0)])),
+    wordDue: Object.fromEntries([...new Set([...Object.keys(sh.wordDue || {}), ...Object.keys(wordDue)])]
+      .map(k => [k, [(sh.wordDue || {})[k] || "", wordDue[k] || ""].sort()[1]])),
     wrong: [...new Set([...(sh.wrong || []), ...wrongs])],
     custom: Object.fromEntries(["cities", "companies", "quiz", "words"].map(k =>
       [k, [...new Map([...((sh.custom || {})[k] || []), ...custom[k]].map(x => [x.id, x])).values()]])),
@@ -148,7 +161,7 @@ async function push() {
   }
   label();
 }
-const SYNCED = /^sdb\.(favs|myQuotes|lang|streak|last|log|quiz$|words$|wrong$|reminders$|custom$|music$|goals\.)/;
+const SYNCED = /^sdb\.(favs|myQuotes|lang|streak|last|log|quiz$|words$|wordDue$|subj$|wrong$|reminders$|custom$|music$|goals\.)/;
 let edits = 0;
 window.sdbOnLocalChange = k => {
   if (!applying && DIRTY.test(k)) { edits++; try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} }

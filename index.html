@@ -694,6 +694,29 @@
   .heatgrid button[data-l="3"], body.light .heatgrid button[data-l="3"] { background: var(--accent); }
   .heatgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
   .heat .tmsg { margin: 8px 0 0; min-height: 1.4em; }
+  /* ---------- v42: dialogs above the nav, exam, subject bars ---------- */
+  .modal { z-index: 30; } .toast { z-index: 40; } .celebrate { z-index: 41; }
+  input[type=range], input[type=checkbox] { accent-color: var(--accent); }
+  body.light .modal .box { background: linear-gradient(150deg, rgba(252,253,255,.96), rgba(243,245,253,.93)); }
+  .qacts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .exstart { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .exstart h4, .exam h4, .subjs h4 { margin: 0 0 4px; font-size: .92rem; }
+  .exstart .tmsg, .exam .tmsg { text-align: left; margin: 0; }
+  .exhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .exhead .low { color: #e0564a; }
+  .exdots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .exdots button { width: 32px; height: 32px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font-size: .8rem; cursor: pointer; }
+  .exdots button.has { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .exdots button[aria-current="true"] { box-shadow: 0 0 0 2px var(--ink); }
+  .opt.picked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+  .exscore { font-size: 3rem; font-weight: 700; line-height: 1.1; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .exrev { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .panel .exrev li { display: block; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.07); font-size: .88rem; line-height: 1.6; }
+  body.light .exrev li { background: rgba(21,26,46,.05); }
+  .exrev b { display: block; } .exrev .bad { opacity: .75; text-decoration: line-through; }
+  .subjs { margin-top: 18px; }
+  .subjs button { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; width: 100%; padding: 9px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .86rem; text-align: left; cursor: pointer; }
+  .subjs .progress { grid-column: 1 / -1; margin: 0; }
 </style>
 </head>
 <body>
@@ -863,6 +886,7 @@
         <div class="fact"><div class="k" id="kStreak"></div><div class="v" id="vStreak"></div></div>
       </div>
       <div class="heat"><h4 id="heatT"></h4><div class="heatgrid" id="heatGrid"></div><p class="tmsg" id="heatInfo"></p></div>
+      <div class="subjs" id="subjs"></div>
       <div class="board" id="board" hidden></div>
     </div>
     <div id="paneLearn" role="tabpanel" hidden>
@@ -879,7 +903,8 @@
         </div>
         <div class="wprog"><span id="wProg"></span><div class="progress"><i id="wBar" style="width:0"></i></div></div>
       </div>
-      <div class="quiz">
+      <div class="exam quiz" id="exam" hidden></div>
+      <div class="quiz" id="quizBox">
         <label class="qsubj"><span id="qSubjLbl"></span><select id="qFilters" class="pick"></select></label>
         <div class="qhead"><span class="tag" id="qSubject"></span><span class="tmsg" id="qScore"></span></div>
         <p class="qtext" id="qText"></p>
@@ -888,6 +913,7 @@
         <div class="presets" style="margin-top:10px">
           <button class="chip" id="qNext" type="button"></button>
         </div>
+        <div class="exstart"><h4 id="exT"></h4><p class="tmsg" id="exD"></p><div class="qacts" id="exBtns"></div></div>
       </div>
     </div>
     <div id="paneRemind" role="tabpanel" hidden>
@@ -1286,7 +1312,10 @@ Object.assign(UI.zh, {
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
   subj: { cs: "科技全部", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", calc: "微積分", en: "英文", zh: "國文", endless: "無限題" },
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
-  know: "認識", unsure: "不熟", mastered: (a, b) => `已掌握 ${a}／${b} 個單字`,
+  due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
+  ex: { t: "模擬考", d: "依上面選的科目出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
+  subjT: "各科正確率", subjTip: "從最弱的科目排起，點一下直接練習。", subjNone: "答幾題之後，這裡會顯示你最需要加強的科目。",
+  know: "認識", unsure: "還不熟", mastered: (a, b) => `已掌握 ${a}／${b} 個單字`,
   remindTab: "提醒", rPh: "提醒內容，例如：打開網站看今天的鼓勵語", rDefault: "看看今天的鼓勵語，做一題練習 ",
   rAdd: "新增提醒", rAdded: "提醒已新增", rNone: "還沒有提醒，設定一個每天固定的時間吧。", rNoDay: "至少選一天",
   rCal: "行事曆", rDel: "刪除", everyday: "每天", weekdays5: "週一到週五", weekend: "週末",
@@ -1372,6 +1401,9 @@ Object.assign(UI.en, {
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
   subj: { cs: "All tech", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", calc: "Calculus", en: "English", zh: "Chinese", endless: "Endless" },
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
+  due: n => `${n} to review today`, noDue: "All reviews done for today",
+  ex: { t: "Mock exam", d: "Uses the subject chosen above. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
+  subjT: "Accuracy by subject", subjTip: "Weakest first. Tap one to practice it.", subjNone: "Answer a few questions and your weakest subjects will show up here.",
   know: "Know it", unsure: "Not yet", mastered: (a, b) => `${a}/${b} words mastered`,
   remindTab: "Reminders", rPh: "Reminder text, e.g. check today's boost", rDefault: "Check today's boost and do one practice question ",
   rAdd: "Add reminder", rAdded: "Reminder added", rNone: "No reminders yet. Pick a time for every day.", rNoDay: "Pick at least one day",
@@ -1419,7 +1451,7 @@ const store = {
 
 // default language follows the browser: Chinese for zh-*, English for everyone else
 // until sync.js takes over, remember that something changed so it gets merged, not overwritten
-const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|goals\.)/;
+const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|wordDue$|subj$|goals\.)/;
 window.sdbOnLocalChange = k => { if (DIRTY.test(k)) try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} };
 let lang = store.get("sdb.lang", /^zh/i.test(navigator.language || "") ? "zh" : "en");
 let mode = store.get("sdb.mode", "daily");
@@ -1872,6 +1904,11 @@ document.addEventListener("keydown", e => {
   const zen = !$("zen").hidden;
   if (space && (zen || page === "focus")) { e.preventDefault(); startPause(); drawZen(); return; }
   if (k === "l") return toggleLang();
+  if (!zen && page === "learn") { // 1–4 answer, N next
+    const box = exam ? $("exam") : $("quizBox"), b = /^[1-4]$/.test(k) ? box.querySelectorAll(".opt")[+k - 1] : k === "n" ? box.querySelector(exam ? '[data-ex="next"]' : "#qNext") : null;
+    if (b && !b.disabled) b.click();
+    return;
+  }
   if (zen || page !== "today") return;
   if (space) { e.preventDefault(); newSet(); }
   else if (e.key === "ArrowLeft") prev();
@@ -2245,7 +2282,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "41";
+const APP_VERSION = "42";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2487,6 +2524,7 @@ function drawStats() {
     const lbl = `${d.toLocaleDateString(loc, { month: "short", day: "numeric", weekday: "short" })} · ${m} ${ui.min}`;
     cells.push(`<button type="button" tabindex="-1" data-l="${m === 0 ? 0 : m < 30 ? 1 : m < 75 ? 2 : 3}" aria-label="${lbl}"></button>`);
   }
+  drawSubjects();
   $("heatT").textContent = ui.heatT; $("heatGrid").innerHTML = cells.join(""); $("heatInfo").textContent = ui.heatTip;
 }
 $("heatGrid").onclick = e => {
@@ -2728,7 +2766,68 @@ const WORDS = [
   ["sequence", "n.", "an ordered set of items or events", "The Fibonacci sequence starts with 0 and 1."],
   ["significant", "adj.", "important or large enough to notice", "There was a significant improvement in her test scores."],
   ["simulate", "v.", "to imitate the behavior of a real system", "We used software to simulate the circuit."],
-  ["verify", "v.", "to check that something is true or correct", "Always verify your answer by plugging it back in."]
+  ["verify", "v.", "to check that something is true or correct", "Always verify your answer by plugging it back in."],
+  ["acquire", "v.", "to get or gain something", "You acquire new skills by building real projects."],
+  ["adjacent", "adj.", "next to or very near something", "Two adjacent nodes share an edge in the graph."],
+  ["aggregate", "v.", "to collect separate parts into a whole", "The report aggregates sales from every store."],
+  ["alter", "v.", "to change something, usually slightly", "Do not alter the original file."],
+  ["analogy", "n.", "a comparison that helps explain something", "An analogy with water pipes makes voltage easier to understand."],
+  ["apparent", "adj.", "easy to see or understand", "The cause of the bug became apparent after we read the log."],
+  ["approximate", "adj.", "close to the exact value, but not exact", "The approximate answer is good enough here."],
+  ["arbitrary", "adj.", "chosen at random or without a particular reason", "The function works for an array of arbitrary length."],
+  ["asset", "n.", "something useful or valuable", "Clear writing is an asset in any job."],
+  ["assume", "v.", "to accept something as true without proof", "Assume that n is a positive integer."],
+  ["authentic", "adj.", "real and not copied or false", "The system checks that each message is authentic."],
+  ["bias", "n.", "an unfair preference for or against something", "Biased data leads to unfair results."],
+  ["capacity", "n.", "the greatest amount something can hold or do", "The queue has reached its capacity."],
+  ["coherent", "adj.", "logical, clear and well connected", "Write a coherent answer, not a list of facts."],
+  ["coincide", "v.", "to happen at the same time", "The exam coincides with the holiday."],
+  ["compatible", "adj.", "able to work together without problems", "This library is compatible with older browsers."],
+  ["complement", "v.", "to go well with something and make it more complete", "Practice problems complement the textbook."],
+  ["component", "n.", "one of the parts that make up a system", "Each component can be tested separately."],
+  ["compromise", "n.", "an agreement where each side gives up something", "The design is a compromise between speed and cost."],
+  ["confine", "v.", "to keep within certain limits", "Confine your answer to one page."],
+  ["conserve", "v.", "to use carefully so that it is not wasted", "The phone dims its screen to conserve power."],
+  ["contradict", "v.", "to say or show the opposite of something", "The two results contradict each other."],
+  ["convert", "v.", "to change from one form to another", "Convert the binary number to decimal."],
+  ["criterion", "n.", "a standard used to judge something", "Speed was the main criterion for our choice."],
+  ["decline", "v.", "to become less or smaller; or to refuse politely", "Memory use declined after the update."],
+  ["deduce", "v.", "to reach an answer by reasoning from facts", "We can deduce the value of x from these two equations."],
+  ["diminish", "v.", "to become smaller or less important", "The benefit diminishes as you add more threads."],
+  ["discrete", "adj.", "separate and distinct, not continuous", "Integers are discrete, while real numbers are continuous."],
+  ["diverse", "adj.", "including many different types", "The team has a diverse set of skills."],
+  ["dominant", "adj.", "stronger or more common than others", "The dominant term decides the time complexity."],
+  ["elaborate", "v.", "to explain something in more detail", "Could you elaborate on your second point?"],
+  ["encounter", "v.", "to meet or run into something, often a problem", "If you encounter an error, check the input first."],
+  ["equivalent", "adj.", "equal in value or meaning", "The two expressions are logically equivalent."],
+  ["exceed", "v.", "to be greater than a limit or amount", "The file must not exceed 10 MB."],
+  ["explicit", "adj.", "stated clearly and directly", "Give explicit types to your variables."],
+  ["exploit", "v.", "to make full use of something", "Caches exploit the fact that programs reuse recent data."],
+  ["feasible", "adj.", "possible to do", "Checking every case is not feasible for large inputs."],
+  ["fluctuate", "v.", "to keep changing up and down", "Network speed fluctuates during the day."],
+  ["impose", "v.", "to force a rule or limit on someone", "The API imposes a limit on the number of requests."],
+  ["incentive", "n.", "something that encourages a person to act", "A small reward can be an incentive to study."],
+  ["induce", "v.", "to cause something to happen", "A changing magnetic field induces a current."],
+  ["inherent", "adj.", "existing as a natural part of something", "Every method has inherent limits."],
+  ["inhibit", "v.", "to slow down or prevent something", "Fear of mistakes can inhibit learning."],
+  ["intuitive", "adj.", "easy to understand without explanation", "The app has an intuitive interface."],
+  ["invoke", "v.", "to call a function or make a rule take effect", "The button invokes the save function."],
+  ["mutual", "adj.", "shared by two or more people or things", "The project was built on mutual trust."],
+  ["notion", "n.", "an idea or belief about something", "The notion of a limit is central to calculus."],
+  ["novel", "adj.", "new and different from before", "They proposed a novel way to compress images."],
+  ["obscure", "adj.", "not well known, or hard to understand", "The error came from an obscure setting."],
+  ["obsolete", "adj.", "no longer used because something better exists", "Floppy disks are now obsolete."],
+  ["preliminary", "adj.", "happening before the main part", "The preliminary results look promising."],
+  ["proportion", "n.", "a part or share compared with the whole", "A large proportion of the marks comes from the final exam."],
+  ["reinforce", "v.", "to make something stronger", "Daily review reinforces what you learned."],
+  ["restrict", "v.", "to limit something", "Access is restricted to team members."],
+  ["retain", "v.", "to keep or continue to have something", "Short reviews help you retain new words."],
+  ["simultaneous", "adj.", "happening at exactly the same time", "The server allows ten simultaneous connections."],
+  ["subsequent", "adj.", "coming after something else", "Subsequent tests confirmed the first result."],
+  ["trivial", "adj.", "very easy or not important", "The proof is trivial when n equals 1."],
+  ["underlying", "adj.", "basic but not immediately obvious", "Find the underlying cause, not just the symptom."],
+  ["valid", "adj.", "correct, reasonable or officially accepted", "Enter a valid email address."],
+  ["yield", "v.", "to produce a result", "Multiplying both sides by 2 yields x = 6."]
 ];
 
 // [subject, question, options, answer index, explanation]
@@ -2951,12 +3050,18 @@ function curQ() { return learn.gen || QUIZ[learn.q]; }
 // word familiarity: 0 = new / not yet, each "know" adds 1; 1+ counts as mastered
 let wordLv = store.get("sdb.words", {});
 let wrongs = store.get("sdb.wrong", []);
+// spaced review: each time you know a word on its review day, the next review moves further away
+let wordDue = store.get("sdb.wordDue", {});
+const GAPS = [1, 3, 7, 14, 30, 60];
+const isDue = w => (wordLv[w] || 0) > 0 && (wordDue[w] || "") <= todayKey();
+function dayPlus(n) { const d = new Date(); d.setDate(d.getDate() + n); return todayKey(d); }
 function pickWord(avoid) {
-  // weight unfamiliar words higher so they come back more often
-  const weights = WORDS.map((w, i) => i === avoid ? 0 : 1 / (1 + 2 * (wordLv[w[0]] || 0)));
-  let t = Math.random() * weights.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < weights.length; i++) { t -= weights[i]; if (t <= 0) return i; }
-  return 0;
+  const ids = WORDS.map((_, i) => i).filter(i => i !== avoid), any = a => a[Math.floor(Math.random() * a.length)];
+  const due = ids.filter(i => isDue(WORDS[i][0])), fresh = ids.filter(i => !wordLv[WORDS[i][0]]);
+  if (due.length) return any(due);
+  if (fresh.length) return any(fresh);
+  // nothing new or due: the ones coming up soonest
+  return any(ids.sort((x, y) => (wordDue[WORDS[x][0]] || "").localeCompare(wordDue[WORDS[y][0]] || "")).slice(0, 10));
 }
 function poolFor(filter) {
   if (filter === "wrong") return wrongs.filter(i => QUIZ[i]);
@@ -2978,7 +3083,9 @@ function drawLearn() {
   $("wSpeak").hidden = !("speechSynthesis" in window);
   $("qNext").textContent = ui.qNext; $("wNext").textContent = ui.unsure; $("wKnow").textContent = ui.know;
   const mastered = WORDS.filter(x => (wordLv[x[0]] || 0) >= 1).length;
-  $("wProg").textContent = ui.mastered(mastered, WORDS.length);
+  const due = WORDS.filter(x => isDue(x[0])).length;
+  $("wProg").textContent = ui.mastered(mastered, WORDS.length) + (mastered ? " · " + (due ? ui.due(due) : ui.noDue) : "");
+  drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   $("qSubjLbl").textContent = ui.subjPick;
   $("qFilters").innerHTML = ["all", "cs", "num", "logic", "arch", "ds", "net", "db", "prog", "calc", "en", "endless", "wrong"].map(f =>
@@ -3002,15 +3109,107 @@ $("qOpts").onclick = e => {
   const b = e.target.closest("[data-opt]"); if (!b || learn.picked !== null) return;
   learn.picked = +b.dataset.opt;
   const ok = learn.picked === curQ()[3];
+  if (recordAnswer(learn.q, curQ()[0], ok)) toast(UI[lang].wrongCleared);
+  if (learn.q >= 0) store.set("sdb.quizToday", { date: todayKey(), q: learn.q, picked: learn.picked });
+  if (ok) confetti();
+  drawLearn();
+};
+// one place that counts an answer: totals, subject accuracy, mistakes notebook, daily log
+function recordAnswer(id, subj, ok) {
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
   sc.total++; if (ok) sc.correct++;
   store.set("sdb.quiz", sc);
-  if (learn.q >= 0 && !ok && !wrongs.includes(learn.q)) { wrongs.push(learn.q); store.set("sdb.wrong", wrongs); }
-  if (learn.q >= 0 && ok && wrongs.includes(learn.q)) { wrongs = wrongs.filter(x => x !== learn.q); store.set("sdb.wrong", wrongs); toast(UI[lang].wrongCleared); }
-  if (learn.q >= 0) store.set("sdb.quizToday", { date: todayKey(), q: learn.q, picked: learn.picked });
-  if (ok) confetti();
+  const sj = store.get("sdb.subj", {}), r = sj[subj] || [0, 0];
+  sj[subj] = [r[0] + (ok ? 1 : 0), r[1] + 1]; store.set("sdb.subj", sj);
   dayLog("q", ok);
-  drawLearn();
+  if (id < 0) return false;
+  const had = wrongs.includes(id);
+  if (!ok && !had) { wrongs.push(id); store.set("sdb.wrong", wrongs); }
+  if (ok && had) { wrongs = wrongs.filter(x => x !== id); store.set("sdb.wrong", wrongs); return true; }
+  return false;
+}
+
+/* ---------- mock exam: timed, answers only after submitting; survives a reload ---------- */
+let exam = store.get("sdb.exam", null), examArm = "";
+if (exam && !(Array.isArray(exam.qs) && exam.qs.length)) exam = null;
+const saveExam = () => store.set("sdb.exam", exam);
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function startExam(n) {
+  let qs;
+  if (learn.filter === "endless") {
+    const seen = new Set(); qs = [];
+    for (let t = 0; t < 500 && qs.length < n; t++) { const g = genEndless(); if (g && !seen.has(g[1])) { seen.add(g[1]); qs.push({ id: -1, q: g, o: [0, 1, 2, 3], a: null }); } }
+  } else qs = shuffled(poolFor(learn.filter)).slice(0, n).map(i => ({ id: i, q: QUIZ[i], o: shuffled([0, 1, 2, 3]), a: null }));
+  if (!qs.length) { toast(UI[lang].ex.few); return; }
+  exam = { qs, i: 0, at: Date.now(), end: Date.now() + qs.length * 60000, done: null, len: n };
+  saveExam(); drawLearn(); $("exam").scrollIntoView({ block: "nearest" });
+}
+function submitExam() {
+  if (!exam || exam.done) return;
+  let c = 0;
+  exam.qs.forEach(x => { const ok = x.a === x.q[3]; if (ok) c++; recordAnswer(QUIZ[x.id] && QUIZ[x.id][1] === x.q[1] ? x.id : -1, x.q[0], ok); });
+  exam.done = { c, secs: Math.round((Math.min(Date.now(), exam.end) - exam.at) / 1000), score: Math.round(c / exam.qs.length * 100) };
+  const h = store.get("sdb.exams", []); h.push({ d: todayKey(), s: exam.done.score, n: exam.qs.length }); store.set("sdb.exams", h.slice(-30));
+  saveExam(); if (exam.done.score >= 80) confetti();
+  drawLearn(); $("exam").scrollIntoView({ block: "start" });
+}
+const examLeft = () => Math.max(0, Math.round((exam.end - Date.now()) / 1000));
+function drawExam() {
+  const ui = UI[lang], t = ui.ex, el = $("exam");
+  el.hidden = !exam; $("quizBox").hidden = !!exam;
+  document.querySelector("#paneLearn .word").hidden = !!exam;
+  $("exT").textContent = t.t; $("exD").textContent = t.d;
+  $("exBtns").innerHTML = [10, 20].map(n => `<button class="chip" type="button" data-exam="${n}">${t.n(n)}</button>`).join("");
+  if (!exam) return;
+  const L = i => String.fromCharCode(65 + i), n = exam.qs.length;
+  if (exam.done) {
+    const bad = exam.qs.filter(x => x.a !== x.q[3]), best = Math.max(...store.get("sdb.exams", []).map(h => h.s), exam.done.score);
+    el.innerHTML = `<h4>${t.score}</h4><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
+      <div class="qacts"><button class="chip" type="button" data-ex="again">${t.again}</button><button class="chip" type="button" data-ex="close">${t.done}</button></div>
+      ${bad.length ? `<h4 style="margin-top:18px">${t.rev}</h4><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
+        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div></li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
+    return;
+  }
+  const x = exam.qs[exam.i], open = exam.qs.filter(y => y.a === null).length;
+  el.innerHTML = `<div class="exhead"><span>${exam.i + 1} / ${n}</span><span class="tag">${esc(ui.subj[x.q[0]] || "")}</span><span id="exLeft">${fmtTime(examLeft())}</span></div>
+    <div class="exdots">${exam.qs.map((y, i) => `<button type="button" data-exgo="${i}" class="${y.a !== null ? "has" : ""}" aria-current="${i === exam.i}">${i + 1}</button>`).join("")}</div>
+    <p class="qtext">${esc(x.q[1])}</p>
+    <div class="opts">${x.o.map((o, k) => `<button class="opt${x.a === o ? " picked" : ""}" type="button" data-exopt="${o}" aria-pressed="${x.a === o}">${L(k)}. ${esc(x.q[2][o])}</button>`).join("")}</div>
+    <div class="qacts"><button class="chip" type="button" data-ex="prev"${exam.i ? "" : " disabled"}>${t.prev}</button><button class="chip" type="button" data-ex="next"${exam.i < n - 1 ? "" : " disabled"}>${t.next}</button>
+    <button class="chip acmain" type="button" data-ex="submit">${examArm === "submit" ? t.sure(open) : t.submit}</button><button class="chip" type="button" data-ex="quit">${examArm === "quit" ? t.quitSure : t.quit}</button></div>`;
+}
+$("exBtns").onclick = e => { const b = e.target.closest("[data-exam]"); if (b) startExam(+b.dataset.exam); };
+$("exam").onclick = e => {
+  const b = e.target.closest("button"); if (!b || !exam) return;
+  const d = b.dataset, arm = examArm; examArm = "";
+  if (!exam.done && !examLeft()) return submitExam();
+  if (d.exgo) exam.i = +d.exgo;
+  else if (d.exopt) exam.qs[exam.i].a = +d.exopt;
+  else if (d.ex === "prev") exam.i = Math.max(0, exam.i - 1);
+  else if (d.ex === "next") exam.i = Math.min(exam.qs.length - 1, exam.i + 1);
+  else if (d.ex === "submit") { if (arm === "submit" || exam.qs.every(x => x.a !== null)) return submitExam(); examArm = "submit"; }
+  else if (d.ex === "quit") { if (arm === "quit") exam = null; else examArm = "quit"; }
+  else if (d.ex === "again") return startExam(exam.len);
+  else if (d.ex === "close") exam = null;
+  saveExam(); drawLearn();
+};
+setInterval(() => {
+  if (!exam || exam.done) return;
+  const left = examLeft(), el = $("exLeft");
+  if (!left) return submitExam();
+  if (el) { el.textContent = fmtTime(left); el.classList.toggle("low", left <= 60); }
+}, 1000);
+
+/* accuracy per subject, weakest first */
+function drawSubjects() {
+  const ui = UI[lang], sj = store.get("sdb.subj", {});
+  const rows = Object.keys(sj).filter(k => ui.subj[k] && sj[k][1] > 0).map(k => ({ k, c: sj[k][0], n: sj[k][1], p: Math.round(sj[k][0] / sj[k][1] * 100) })).sort((a, b) => a.p - b.p || b.n - a.n);
+  $("subjs").innerHTML = `<h4>${ui.subjT}</h4><p class="tmsg" style="margin:0 0 6px;text-align:left">${rows.length ? ui.subjTip : ui.subjNone}</p>` +
+    rows.map(r => `<button type="button" data-subj="${r.k}"><span>${ui.subj[r.k]}</span><span>${r.p}% · ${r.c}/${r.n}</span><span class="progress"><i style="width:${r.p}%"></i></span></button>`).join("");
+}
+$("subjs").onclick = e => {
+  const b = e.target.closest("[data-subj]"); if (!b) return;
+  learn.filter = b.dataset.subj; store.set("sdb.qfilter", learn.filter); nextQuestion(); showPage("learn");
 };
 function nextQuestion() {
   if (learn.filter === "endless") {
@@ -3029,7 +3228,10 @@ $("qFilters").onchange = e => {
 };
 function rateWord(known) {
   const w = WORDS[learn.word][0];
-  wordLv[w] = known ? (wordLv[w] || 0) + 1 : 0;
+  const lv = wordLv[w] || 0;
+  if (!known) { wordLv[w] = 0; delete wordDue[w]; }
+  else if (!lv || isDue(w)) { wordLv[w] = lv + 1; wordDue[w] = dayPlus(GAPS[Math.min(lv, GAPS.length - 1)]); }
+  store.set("sdb.wordDue", wordDue);
   if (known) dayLog("w", true);
   store.set("sdb.words", wordLv);
   learn.word = pickWord(learn.word); drawLearn();
