@@ -54,7 +54,7 @@
   @keyframes twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
   .orb {
     position: absolute; width: 90px; height: 90px; border-radius: 50%;
-    top: 12vh; right: 12vw; transition: all 1.2s ease; filter: blur(.3px);
+    top: 0; right: 12vw; transform: translateY(12vh); transition: transform 1.2s ease; filter: blur(.3px);
   }
   .layer { position: absolute; left: -4%; right: -4%; bottom: 0; transition: transform .25s ease-out; }
   .layer svg { width: 100%; height: 100%; display: block; }
@@ -882,6 +882,8 @@
   #langSel { margin: 0; } .now span { display: inline-block; white-space: pre; } .now span:not(:empty) + span:not(:empty)::before { content: none; } .now span:not(:empty):has(+ span:not(:empty))::after { content: " · "; } :lang(ja) { word-break: auto-phrase; }
   .minrow { flex-wrap: nowrap !important; } .minrow .chip { white-space: nowrap; }
   @media (max-width: 380px) { .minrow .chip { padding-left: 9px; padding-right: 9px; } }
+  /* quick repeated taps never zoom the page */
+  button, a, input, select, summary, label { touch-action: manipulation; }
   .ownlen { width: 100%; height: 40px; margin: -4px 0; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
@@ -1912,7 +1914,7 @@ function paintScene(state) {
   const orb = $("orb");
   orb.style.background = s.orb;
   orb.style.boxShadow = s.glow;
-  orb.style.top = p === "day" ? "9vh" : p === "night" ? "11vh" : "26vh";
+  orb.style.transform = `translateY(${p === "day" ? 9 : p === "night" ? 11 : 26}vh)`;
   ["l1", "l2", "l3"].forEach((id, i) => { $(id).innerHTML = buildLayer(c.sky, i, s.bld[i], p); });
   document.querySelector('meta[name="theme-color"]').content = s.theme;
   setWeather(state.city, p);
@@ -2418,6 +2420,7 @@ $("goals").addEventListener("input", e => {
   }
 });
 
+let drawnLang = "";
 function renderTools() {
   const ui = UI[lang];
   $("tabFocus").textContent = ui.focus;
@@ -2432,7 +2435,9 @@ function renderTools() {
     $("pane" + T).hidden = tab !== t;
   });
   document.querySelectorAll("#bnav [data-page]").forEach(b => { b.textContent = ui.pages[b.dataset.page]; b.toggleAttribute("aria-current", b.dataset.page === page); if (b.dataset.page === page) b.setAttribute("aria-current", "page"); });
-  lensTo(page, !!window.__lensReady); window.__lensReady = true;
+  if (!window.__lensReady) { window.__lensReady = true; lensTo(page, false); }
+  else if (drawnLang !== lang) requestAnimationFrame(() => lensTo(page));
+  drawnLang = lang;
   $("meTitle").textContent = ui.meTitle;
   const needHome = isIOS() && !isStandalone();
   $("installRow").hidden = !needHome; $("installRow").textContent = ui.installRow;
@@ -2448,20 +2453,26 @@ function renderTools() {
 let page = store.get("sdb.page", "today");
 if (!["today", "focus", "learn", "me"].includes(page)) page = "today";
 /* segmented switches get a thumb that glides to the selected option */
-function syncSeg(seg, instant) {
-  let th = seg.querySelector(":scope > .seg-thumb");
-  if (!th) { th = document.createElement("span"); th.className = "seg-thumb"; seg.prepend(th); seg.classList.add("thumbed"); instant = true; }
-  const on = seg.querySelector('.chip[aria-pressed="true"], .chip[aria-selected="true"]');
-  if (!on || !on.offsetWidth) { th.style.opacity = 0; return; }
-  if (instant) th.style.transition = "none";
-  th.style.opacity = 1; th.style.width = on.offsetWidth + "px"; th.style.setProperty("--tx", on.offsetLeft + "px");
-  if (instant) { th.offsetWidth; th.style.transition = ""; }
+function syncSegs(segs, instant) {
+  const jobs = segs.map(seg => {
+    let th = seg.querySelector(":scope > .seg-thumb"), fresh = instant;
+    if (!th) { th = document.createElement("span"); th.className = "seg-thumb"; seg.prepend(th); seg.classList.add("thumbed"); fresh = true; }
+    return { th, fresh, on: seg.querySelector('.chip[aria-pressed="true"], .chip[aria-selected="true"]') };
+  });
+  jobs.forEach(j => { j.w = j.on ? j.on.offsetWidth : 0; j.x = j.w ? j.on.offsetLeft : 0; }); // read all sizes first, then write, so the page is laid out once
+  jobs.forEach(j => {
+    if (!j.w) { j.th.style.opacity = 0; return; }
+    if (j.fresh) j.th.style.transition = "none";
+    j.th.style.opacity = 1; j.th.style.width = j.w + "px"; j.th.style.setProperty("--tx", j.x + "px");
+  });
+  const still = jobs.filter(j => j.w && j.fresh);
+  if (still.length) requestAnimationFrame(() => requestAnimationFrame(() => still.forEach(j => { j.th.style.transition = ""; })));
 }
-const segSyncAll = instant => document.querySelectorAll(".seg").forEach(sg => syncSeg(sg, instant));
+const segSyncAll = instant => syncSegs([...document.querySelectorAll(".seg")], instant);
 new MutationObserver(muts => {
   const segs = new Set();
   muts.forEach(m => { const sg = m.target.closest && m.target.closest(".seg"); if (sg) segs.add(sg); });
-  segs.forEach(sg => requestAnimationFrame(() => syncSeg(sg)));
+  if (segs.size) requestAnimationFrame(() => syncSegs([...segs]));
 }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "aria-selected"] });
 window.addEventListener("resize", () => segSyncAll(true));
 /* ---------- music platforms ---------- */
@@ -2598,7 +2609,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "58";
+const APP_VERSION = "59";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2609,19 +2620,37 @@ function drawVersion() {
 }
 drawVersion();
 const PAGE_ORDER = ["today", "focus", "learn", "me"];
-function showPage(p, scroll = true) {
-  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page;
+let deepPage = !!(window.history.state && window.history.state.sub), goingBack = false;
+window.addEventListener("popstate", e => {
+  if (goingBack) { // our own step back; if another page was opened meanwhile, keep it
+    goingBack = false;
+    if (page !== "today") window.history.pushState({ sub: page }, "");
+    return;
+  }
+  const p = e.state && e.state.sub || "today"; deepPage = p !== "today";
+  if (p !== page) showPage(p, true, true);
+});
+function showPage(p, scroll = true, fromBack = false) {
+  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page; let enter = null;
   page = p; store.set("sdb.page", p); document.body.dataset.page = p;
   if (changed && scroll) {
     const els = p === "today" ? [document.querySelector(".todaycard")] : p === "me" ? [$("meCard"), $("toolsPanel")] : [$("toolsPanel")];
-    els.forEach(el => { el.classList.remove("page-in-r", "page-in-l"); void el.offsetWidth; el.classList.add("page-in-" + dir); });
+    els.forEach(el => el.classList.remove("page-in-r", "page-in-l"));
+    enter = () => els.forEach(el => el.classList.add("page-in-" + dir));
+    // the phone's Back button returns to Today before it leaves the site
+    if (!fromBack) {
+      if (goingBack) { /* handled when the step back lands */ }
+      else if (p !== "today") window.history[deepPage ? "replaceState" : "pushState"]({ sub: p }, "");
+      else if (deepPage) { goingBack = true; window.history.back(); }
+      deepPage = p !== "today";
+    }
   }
   if (p === "focus") tab = "focus";
   else if (p === "learn") tab = "learn";
   else if (p === "me" && (tab === "focus" || tab === "learn")) tab = "goals";
   renderTools();
-  if (scroll) window.scrollTo({ top: 0 });
-  requestAnimationFrame(() => segSyncAll(true));
+  if (scroll && window.scrollY) window.scrollTo({ top: 0, behavior: changed || reduceMotion ? "auto" : "smooth" });
+  requestAnimationFrame(() => { lensTo(page); segSyncAll(true); if (enter) enter(); });
 }
 /* sliding pill behind the current page label */
 function lensTo(p, animate = true) {
@@ -2825,6 +2854,7 @@ function logFocus(min, day) {
   store.set("sdb.log", log);
 }
 function drawStats() {
+  if (page !== "me" || tab !== "stats") return; // drawn when opened
   const ui = UI[lang], log = store.get("sdb.log", {});
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
@@ -2838,10 +2868,10 @@ function drawStats() {
   $("kToday").textContent = ui.todayMin; $("vToday").textContent = `${vals[6]} ${ui.min}`;
   $("kStreak").textContent = ui.streakK; $("vStreak").textContent = ui.days(streak);
   // 12-week heatmap, one column per week
-  const now = new Date(), cells = [], loc = locale();
+  const now = new Date(), cells = [], fmt = new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric", weekday: "short" });
   for (let i = 77 + now.getDay(); i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), m = minsOn(d);
-    const lbl = `${d.toLocaleDateString(loc, { month: "short", day: "numeric", weekday: "short" })} · ${m} ${ui.min}`;
+    const lbl = `${fmt.format(d)} · ${m} ${ui.min}`;
     cells.push(`<button type="button" tabindex="-1" data-l="${m === 0 ? 0 : m < 30 ? 1 : m < 75 ? 2 : 3}" aria-label="${lbl}"></button>`);
   }
   drawSubjects();
@@ -4717,7 +4747,7 @@ function drawSettings() {
       </select></div>`;
   $("homeSel").onchange = e => setPref("home", e.target.value);
   $("langSel").onchange = async e => { await toggleLang(e.target.value); drawSettings(); $("langSel").focus(); };
-  $("sGrid").querySelectorAll(".seg").forEach(sg => syncSeg(sg, true));
+  syncSegs([...$("sGrid").querySelectorAll(".seg")], true);
 }
 $("setBtn").onclick = () => { $("settings").hidden = false; drawSettings(); };
 $("sClose").onclick = () => { $("settings").hidden = true; };
