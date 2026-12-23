@@ -23,5 +23,18 @@ async def main():
         r=await E("(()=>{const a=$('lens').getBoundingClientRect(),b=document.querySelector('#bnav [aria-current=page]').getBoundingClientRect(),bad=[...document.querySelectorAll('.seg')].filter(s=>{const o=s.querySelector('.chip[aria-pressed=true],.chip[aria-selected=true]'),t=s.querySelector('.seg-thumb');if(!o||!o.offsetWidth)return false;const x=o.getBoundingClientRect(),y=t.getBoundingClientRect();return Math.abs(x.left-y.left)>2||Math.abs(x.width-y.width)>2}).length;return [Math.abs(a.left-b.left),bad]})()")
         ok("highlights line up on "+q,r[0]<8 and r[1]==0,r)
     await E("document.documentElement.scrollTo(0,300)"); await go("me"); await pg.wait_for_timeout(900); ok("tap the open page to go to the top",await E("scrollY")==0)
+    await go("today"); await w()
+    s=await c.new_cdp_session(pg)
+    async def drag(dx,dy,steps=8,hold=0):
+        x,y=200,330; await s.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":x,"y":y}]})
+        for i in range(1,steps+1): await s.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x+dx*i/steps,"y":y+dy*i/steps}]}); await pg.wait_for_timeout(16+hold)
+        mid=await E("parseFloat(todayCard.style.translate)||0"); await s.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]}); await pg.wait_for_timeout(700); return mid
+    H=lambda: E("[hIndex,history.length]"); rest=lambda: E("!todayCard.style.translate&&!todayCard.style.opacity")
+    h=await H(); m=await drag(-150,5); h2=await H(); ok("card follows the finger, then a new city",m<-60 and h2[0]==h[0]+1 and await rest(),[m,h,h2])
+    await drag(150,5); ok("swipe back",(await H())[0]==h[0] and await rest())
+    h=await H(); await drag(-45,2,8,40); ok("a small slow drag springs back",await H()==h and await rest())
+    h=await H(); await drag(-20,-140); ok("scrolling never changes the city",await H()==h and await rest())
+    await E("scrollTo(0,0)"); await go("me"); await w(); a=await pg.get_attribute("#notifyBtn","aria-checked")
+    await E("window.hit=0;$('notifyBtn').onclick=()=>{hit++};0"); await pg.click("#notifyLbl"); await pg.click("#notifyBtn"); ok("the whole row works, once per tap",await E("hit")==2,await E("hit"))
     ok("nothing jumps",await E("CLS")<.02,await E("CLS")); ok("no errors",not errs,errs); await b.close(); print("FAILED",bad)
 asyncio.run(main())

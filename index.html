@@ -884,6 +884,9 @@
   @media (max-width: 380px) { .minrow .chip { padding-left: 9px; padding-right: 9px; } }
   /* quick repeated taps never zoom the page */
   button, a, input, select, summary, label { touch-action: manipulation; }
+  .todaycard { touch-action: pan-y pinch-zoom; }
+  .tsrow:has(> .gswitch), .merow { cursor: pointer; min-height: 44px; }
+  #cityPick { min-height: 44px; }
   .ownlen { width: 100%; height: 40px; margin: -4px 0; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
@@ -2229,16 +2232,32 @@ if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) document.quer
 /* swipe the Today card: sideways only, so scrolling and sliders never change the city */
 let swipe = null;
 const todayCard = document.querySelector(".todaycard");
+const slideCard = (x, ms, ease) => { todayCard.style.transition = ms ? `translate ${ms}ms ${ease}, opacity ${ms}ms ${ease}` : "none"; todayCard.style.translate = x ? x + "px 0" : ""; todayCard.style.opacity = x ? Math.max(.25, 1 - Math.abs(x) / 420) : ""; };
 todayCard.addEventListener("touchstart", e => {
-  swipe = e.touches.length === 1 && !e.target.closest("input,select") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+  swipe = e.touches.length === 1 && !e.target.closest("input,select") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dx: 0 } : null;
 }, { passive: true });
-todayCard.addEventListener("touchcancel", () => { swipe = null; }, { passive: true });
-todayCard.addEventListener("touchend", e => {
+todayCard.addEventListener("touchmove", e => {
   if (!swipe) return;
-  const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, dt = Date.now() - swipe.t; swipe = null;
-  if (dt > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
-  dx < 0 ? (hIndex < history.length - 1 ? next() : newSet()) : prev();
+  const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+  if (!swipe.side) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; if (Math.abs(dx) < Math.abs(dy) * 1.4) { swipe = null; return; } swipe.side = true; }
+  swipe.dx = dx > 0 && hIndex <= 0 ? dx * .25 : dx; // nothing before the first city: it pulls back
+  if (!reduceMotion) slideCard(swipe.dx * .7, 0);
 }, { passive: true });
+todayCard.addEventListener("touchcancel", () => { swipe = null; slideCard(0, 220, "ease-out"); }, { passive: true });
+todayCard.addEventListener("touchend", e => {
+  const sw = swipe; swipe = null; if (!sw || !sw.side) return;
+  const dx = sw.dx, fast = Math.abs(dx) / Math.max(1, Date.now() - sw.t) > .5;
+  if (Math.abs(dx) < (fast ? 40 : 90)) { slideCard(0, 260, "cubic-bezier(.22,1,.36,1)"); return; }
+  const move = () => dx < 0 ? (hIndex < history.length - 1 ? next() : newSet()) : prev();
+  if (reduceMotion) { move(); return; }
+  slideCard(Math.sign(dx) * 260, 120, "ease-in");
+  setTimeout(() => { move(); slideCard(Math.sign(dx) * -120, 0); requestAnimationFrame(() => requestAnimationFrame(() => slideCard(0, 320, "cubic-bezier(.22,1,.36,1)"))); }, 120);
+}, { passive: true });
+/* a switch can be tapped anywhere on its row */
+document.addEventListener("click", e => {
+  const row = e.target.closest && e.target.closest(".tsrow,.merow"); if (!row || e.target.closest("button,a,input,select,label")) return;
+  const sw = row.querySelector(":scope > .gswitch"); if (sw && !sw.disabled) sw.click();
+});
 
 /* ================= Celebration ================= */
 function confetti() {
@@ -2609,7 +2628,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "59";
+const APP_VERSION = "60";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;

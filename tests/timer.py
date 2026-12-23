@@ -12,10 +12,11 @@ async def main():
     sw="""([sel,dx,dy])=>{const e=document.querySelector(sel),r=e.getBoundingClientRect(),x=200,y=r.top+10;
       const t=(X,Y)=>new Touch({identifier:1,target:e,clientX:X,clientY:Y});
       e.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(x,y)],changedTouches:[t(x,y)]}));
+      e.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[t(x+dx,y+dy)],changedTouches:[t(x+dx,y+dy)]}));
       e.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[t(x+dx,y+dy)]}));return [mode,history.length,hIndex]}"""
     # history is shadowed by the page's own lexical `history`
     ok("swipe diagonal ignored",(await E(sw,["#quote",-90,200]))[1]==1)
-    ok("swipe left works",(await E(sw,["#quote",-120,5]))[1]==2)
+    await E(sw,["#quote",-120,5]); await pg.clock.run_for(600); ok("swipe left works",await E("history.length")==2)
     await pg.click('#bnav [data-page=focus]')
     ok("volume drag keeps city",(await E(sw,["#vol",-120,0]))[1]==2)
     # keyboard
