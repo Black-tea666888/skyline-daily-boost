@@ -2628,7 +2628,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "60";
+const APP_VERSION = "61";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3695,10 +3695,56 @@ const QUIZ = [
   ["stat", "Two dice are rolled. What is the chance that the sum is 7?", ["1/7", "1/12", "1/6", "7/36"], 2, "6 of the 36 outcomes add up to 7."],
   ["stat", "A score is 80, the mean is 70 and the standard deviation is 5. What is the z-score?", ["−2", "10", "0.5", "2"], 3, "(80 − 70)/5 = 2."],
   ["stat", "A fair coin is flipped 3 times. What is the chance of at least one head?", ["7/8", "3/8", "1/8", "1/2"], 0, "1 minus the chance of no heads."],
+  ["geo", "What is the capital of Australia?", ["Perth", "Canberra", "Sydney", "Melbourne"], 1, "Sydney is the largest city, but the capital is Canberra."],
+  ["geo", "What is the capital of Canada?", ["Ottawa", "Montreal", "Toronto", "Vancouver"], 0, "Ottawa is in the province of Ontario. Toronto is the largest city."],
+  ["geo", "Which strait separates Spain from Morocco?", ["Bering Strait", "Bosporus", "Strait of Malacca", "Strait of Gibraltar"], 3, "It joins the Atlantic Ocean and the Mediterranean Sea."],
+  ["geo", "Which strait separates Asia from North America?", ["Strait of Magellan", "Strait of Gibraltar", "Bering Strait", "Strait of Hormuz"], 2, "It lies between Russia and Alaska."],
+  ["geo", "Which mountain range contains Mount Everest?", ["Andes", "Himalayas", "Rocky Mountains", "Alps"], 1, "The range formed where the Indian plate pushes into the Eurasian plate."],
+  ["geo", "Which mountain range runs along the west side of South America?", ["Andes", "Urals", "Himalayas", "Atlas Mountains"], 0, "It is the longest mountain range on land."],
+  ["geo", "Which canal links the Mediterranean Sea and the Red Sea?", ["Panama Canal", "Corinth Canal", "Kiel Canal", "Suez Canal"], 3, "Ships between Europe and Asia use it to avoid going around Africa."],
+  ["geo", "Which imaginary line lies at 0° longitude?", ["Arctic Circle", "Equator", "Prime meridian", "Tropic of Cancer"], 2, "It passes through Greenwich in London."],
+  ["geo", "What do contour lines on a map join?", ["Points of equal temperature", "Points of equal height", "Points of equal rainfall", "Cities of equal size"], 1, "Lines close together mean a steep slope."],
+  ["geo", "What is an archipelago?", ["A group of islands", "A frozen plain", "A deep valley", "A river mouth"], 0, "Indonesia, Japan and the Philippines are examples."],
+  ["geo", "What is a delta?", ["The start of a river", "A crack in a glacier", "A lake inside a volcano", "Land built from sediment at a river mouth"], 3, "The river slows down and drops what it carries. The Nile has a well-known delta."],
+  ["geo", "What is a peninsula?", ["A narrow strip of water", "Land with water on every side", "Land with water on most sides, joined to a larger area", "A flat area high above the sea"], 2, "Italy and Korea are examples."],
+  ["geo", "Which continent has no permanent residents?", ["Africa", "Antarctica", "Australia", "South America"], 1, "Researchers stay for a season or a year, but no one settles there."],
+  ["geo", "In which direction does Earth rotate?", ["From west to east", "From south to north", "From north to south", "From east to west"], 0, "This is why the Sun appears to rise in the east."],
+  ["geo", "Which ocean lies between Africa and Australia?", ["Atlantic Ocean", "Pacific Ocean", "Arctic Ocean", "Indian Ocean"], 3, "It is the third largest ocean."],
+  ["geo", "When it is summer in the northern hemisphere, what season is it in the southern hemisphere?", ["Summer", "Spring", "Winter", "Autumn"], 2, "Earth's axis is tilted, so one half leans toward the Sun while the other leans away."],
+  ["geo", "A city is at UTC+9 and another is at UTC−5. How many hours apart are they?", ["4 hours", "14 hours", "12 hours", "9 hours"], 1, "9 − (−5) = 14."],
+  ["geo", "It is 10:00 in London (UTC+0). What time is it in Tokyo (UTC+9)?", ["19:00", "01:00", "18:00", "21:00"], 0, "Tokyo is 9 hours ahead."],
+  ["sci", "A 2 kg object accelerates at 3 m/s². What net force acts on it?", ["1.5 N", "5 N", "9 N", "6 N"], 3, "F = ma."],
+  ["sci", "A block has a mass of 60 g and a volume of 20 cm³. What is its density?", ["40 g/cm³", "0.33 g/cm³", "3 g/cm³", "1,200 g/cm³"], 2, "Density is mass divided by volume."],
+  ["sci", "A 12 V battery drives a current through a 4 Ω resistor. What is the current?", ["48 A", "3 A", "0.33 A", "8 A"], 1, "Ohm's law: I = V/R."],
+  ["sci", "What is 25 °C in degrees Fahrenheit?", ["77 °F", "45 °F", "81 °F", "57 °F"], 0, "F = C × 9/5 + 32."],
+  ["sci", "A device uses 1,000 W for 3 hours. How much energy is that?", ["30 kWh", "3,000 kWh", "0.33 kWh", "3 kWh"], 3, "Energy is power multiplied by time."],
+  ["sci", "An object speeds up from 5 m/s to 20 m/s in 3 s. What is its acceleration?", ["15 m/s²", "6.7 m/s²", "5 m/s²", "25 m/s²"], 2, "Acceleration is the change in speed divided by the time."],
+  ["sci", "A 10 kg box is lifted 2 m. With g = 10 m/s², how much potential energy does it gain?", ["50 J", "200 J", "20 J", "120 J"], 1, "E = mgh."],
+  ["sci", "What is the kinetic energy of a 4 kg object moving at 3 m/s?", ["18 J", "12 J", "36 J", "6 J"], 0, "E = ½mv²."],
+  ["sci", "How many atoms are in one molecule of H₂SO₄?", ["8", "6", "3", "7"], 3, "2 hydrogen, 1 sulfur and 4 oxygen."],
+  ["sci", "An atom has 11 protons and 12 neutrons. What is its mass number?", ["1", "12", "23", "11"], 2, "Mass number counts protons and neutrons."],
+  ["sci", "A sample has a half-life of 5 years. What fraction is left after 15 years?", ["1/4", "1/8", "1/6", "1/3"], 1, "Three half-lives pass."],
+  ["sci", "A wave has a frequency of 5 Hz and a wavelength of 2 m. How fast does it travel?", ["10 m/s", "2.5 m/s", "0.4 m/s", "7 m/s"], 0, "v = fλ."],
+  ["sci", "What does a catalyst do in a chemical reaction?", ["Adds mass to the products", "Stops it completely", "Turns into the main product", "Speeds it up without being used up"], 3, "It lowers the energy needed to start the reaction."],
+  ["sci", "Which organ pumps blood around the body?", ["Lung", "Liver", "Heart", "Kidney"], 2, "The right side sends blood to the lungs and the left side sends it to the rest of the body."],
 ];
 
 // worked solutions, one small step at a time, keyed by question text
 const STEPS = {
+  "A city is at UTC+9 and another is at UTC−5. How many hours apart are they?": ["Difference = 9 − (−5)", "− (−5) = + 5", "9 + 5", "⇒ 14 hours"],
+  "It is 10:00 in London (UTC+0). What time is it in Tokyo (UTC+9)?": ["Tokyo − London = 9 − 0 = 9 hours", "10:00 + 9 hours", "⇒ 19:00"],
+  "A 2 kg object accelerates at 3 m/s². What net force acts on it?": ["F = m × a", "m = 2 kg, a = 3 m/s²", "2 × 3 = 6", "⇒ 6 N"],
+  "A block has a mass of 60 g and a volume of 20 cm³. What is its density?": ["Density = mass ÷ volume", "60 ÷ 20 = 3", "⇒ 3 g/cm³"],
+  "A 12 V battery drives a current through a 4 Ω resistor. What is the current?": ["V = I × R", "I = V/R", "12 ÷ 4 = 3", "⇒ 3 A"],
+  "What is 25 °C in degrees Fahrenheit?": ["F = C × 9/5 + 32", "25 × 9/5 = 45", "45 + 32", "⇒ 77 °F"],
+  "A device uses 1,000 W for 3 hours. How much energy is that?": ["Energy = power × time", "1,000 W = 1 kW", "1 × 3 = 3", "⇒ 3 kWh"],
+  "An object speeds up from 5 m/s to 20 m/s in 3 s. What is its acceleration?": ["a = (v₂ − v₁)/t", "= (20 − 5)/3", "= 15/3", "⇒ 5 m/s²"],
+  "A 10 kg box is lifted 2 m. With g = 10 m/s², how much potential energy does it gain?": ["E = m × g × h", "10 × 10 × 2 = 200", "⇒ 200 J"],
+  "What is the kinetic energy of a 4 kg object moving at 3 m/s?": ["E = ½ × m × v²", "v² = 9", "½ × 4 × 9 = 18", "⇒ 18 J"],
+  "How many atoms are in one molecule of H₂SO₄?": ["H: 2, S: 1, O: 4", "2 + 1 + 4", "⇒ 7"],
+  "An atom has 11 protons and 12 neutrons. What is its mass number?": ["Mass number = protons + neutrons", "11 + 12", "⇒ 23"],
+  "A sample has a half-life of 5 years. What fraction is left after 15 years?": ["15 ÷ 5 = 3 half-lives", "1/2 × 1/2 × 1/2 = (1/2)³", "⇒ 1/8"],
+  "A wave has a frequency of 5 Hz and a wavelength of 2 m. How fast does it travel?": ["v = f × λ", "5 × 2 = 10", "⇒ 10 m/s"],
   "What is 15% of 240?": ["15% = 15/100 = 0.15", "0.15 × 240", "⇒ 36"],
   "A price of $80 drops by 25%. What is the new price?": ["25% off ⇒ 75% is left", "75% = 0.75", "0.75 × 80 = 60", "⇒ $60"],
   "A price rises 10%, then falls 10%. Compared with the start, it is…": ["Rise 10% ⇒ × 1.1", "Fall 10% ⇒ × 0.9", "1.1 × 0.9 = 0.99", "0.99 = 1 − 0.01", "⇒ 1% lower"],
