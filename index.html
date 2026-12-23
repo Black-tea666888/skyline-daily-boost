@@ -871,6 +871,7 @@
   .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } .qpick h3 { margin: 12px 0 0; font-size: .82rem; font-weight: 600; color: var(--muted); } .qpick .qacts { gap: 7px; margin-top: 6px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
   .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sGrid { grid-template-columns: minmax(0, 1fr); } #sGrid .srow { min-width: 0; } #sGrid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+  #langSel { margin: 0; } .now span { display: inline-block; white-space: pre; } .now span:not(:empty) + span:not(:empty)::before { content: none; } .now span:not(:empty):has(+ span:not(:empty))::after { content: " · "; } :lang(ja) { word-break: auto-phrase; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
@@ -1251,6 +1252,7 @@
 </div>
 
 <script src="lang-es.js"></script>
+<script src="lang-ja.js"></script>
 <script src="firebase-config.js" onerror="window.SDB_FIREBASE = null"></script>
 <script>
 /* ================= Data ================= */
@@ -1684,12 +1686,14 @@ const store = {
 // until sync.js takes over, remember that something changed so it gets merged, not overwritten
 const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|wordDue$|subj$|goals\.)/;
 window.sdbOnLocalChange = k => { if (DIRTY.test(k)) try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} };
-// Spanish lives in lang-es.js; if that file is missing the site still works in the other two
-if (window.SDB_ES) UI.es = { ...UI.en, ...SDB_ES.ui };
-const LANG_NAMES = { zh: "中文", en: "English", es: "Español" }, LANGS = Object.keys(LANG_NAMES).filter(l => UI[l]);
+// Spanish and Japanese live in their own files; if one is missing the site still works in the others
+const PACKS = Object.fromEntries([["es", window.SDB_ES], ["ja", window.SDB_JA]].filter(p => p[1]));
+for (const l in PACKS) UI[l] = { ...UI.en, ...PACKS[l].ui };
+const LANG_NAMES = { zh: "中文", en: "English", es: "Español", ja: "日本語" }, LANGS = Object.keys(LANG_NAMES).filter(l => UI[l]);
 let lang = store.get("sdb.lang", null) || LANGS.find(l => new RegExp("^" + l, "i").test(navigator.language || "")) || "en";
 if (!UI[lang]) lang = "en";
-const tr = (zh, en, es) => lang === "zh" ? zh : lang === "es" ? es : en, locale = () => tr("zh-TW", "en-US", "es");
+// short strings used in place. Later languages look theirs up by the English text
+const tr = (zh, en, es) => lang === "zh" ? zh : lang === "es" ? es : lang === "en" ? en : PACKS[lang].tr[en] ?? en, locale = () => tr("zh-TW", "en-US", "es");
 let mode = store.get("sdb.mode", "daily");
 let favs = store.get("sdb.favs", []).map(x => typeof x === "number" ? "b" + x : x); // migrate old index format
 let myQuotes = store.get("sdb.myQuotes", []); // [{ id, t }]
@@ -1698,12 +1702,12 @@ function allLen() { return quotes.length + myQuotes.length; }
 function Q(i) {
   if (i < quotes.length) return { ...quotes[i], id: "b" + i };
   const m = myQuotes[i - quotes.length] || myQuotes[0];
-  return m ? { zh: m.t, en: m.t, es: m.t, id: "c" + m.id, mine: true } : { ...quotes[0], id: "b0" };
+  return m ? { zh: m.t, en: m.t, es: m.t, ja: m.t, id: "c" + m.id, mine: true } : { ...quotes[0], id: "b0" };
 }
 function qById(id) {
   if (id[0] === "b") return quotes[+id.slice(1)] ? { ...quotes[+id.slice(1)], id } : null;
   const m = myQuotes.find(x => "c" + x.id === id);
-  return m ? { zh: m.t, en: m.t, es: m.t, id, mine: true } : null;
+  return m ? { zh: m.t, en: m.t, es: m.t, ja: m.t, id, mine: true } : null;
 }
 let history = [], hIndex = -1;
 
@@ -2549,13 +2553,13 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "54";
+const APP_VERSION = "55";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
 try { views = (+localStorage.getItem("sdb.views") || 0) + 1; localStorage.setItem("sdb.views", views); } catch (e) {}
 function drawVersion() {
-  const v = tr("瀏覽 " + views + " 次", views + (views === 1 ? " view" : " views"), views + (views === 1 ? " visita" : " visitas"));
+  const v = lang === "ja" ? views + " 回表示" : tr("瀏覽 " + views + " 次", views + (views === 1 ? " view" : " views"), views + (views === 1 ? " visita" : " visitas"));
   $("appVer").textContent = "Daily Boost · v" + APP_VERSION + " · " + v;
 }
 drawVersion();
@@ -3972,7 +3976,7 @@ function drawLearn() {
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   const names = learn.subs.map(k => ui.subj[k]);
-  $("qSubs").textContent = learn.wrongOnly ? ui.wrongBook(wrongs.length) : names.slice(0, 2).join(lang === "zh" ? "、" : ", ") + (names.length > 2 ? ` +${names.length - 2}` : "");
+  $("qSubs").textContent = learn.wrongOnly ? ui.wrongBook(wrongs.length) : names.slice(0, 2).join(lang === "zh" || lang === "ja" ? "、" : ", ") + (names.length > 2 ? ` +${names.length - 2}` : "");
   $("qSubs").setAttribute("aria-label", `${ui.subjPick}: ${names.join(", ")}`);
   $("qPick").hidden = !learn.picking; $("qMain").hidden = learn.picking;
   if (learn.picking) {
@@ -4001,7 +4005,7 @@ function drawLearn() {
     $("qStepBtn").hidden = learn.step >= st.length;
     $("qStepBtn").textContent = learn.step ? ui.stepNext(learn.step, st.length) : ui.stepShow;
   }
-  if (done) $("qExp").textContent = `${learn.picked === q[3] ? ui.right : `${ui.wrong} ${String.fromCharCode(65 + order.indexOf(q[3]))}${lang === "zh" ? "。" : "."}`} ${q[4]}`;
+  if (done) $("qExp").textContent = `${learn.picked === q[3] ? ui.right : `${ui.wrong} ${String.fromCharCode(65 + order.indexOf(q[3]))}${lang === "zh" || lang === "ja" ? "。" : "."}`} ${q[4]}`;
 }
 
 $("qOpts").onclick = e => {
@@ -4178,7 +4182,7 @@ function daysLabel(days) {
   const name = i => tr("週" + DAYS_ZH[i], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][i]);
   if (sd.length >= 3 && sd.every((v, k) => k === 0 || v === sd[k - 1] + 1)) // a run like Mon–Sat
     return lang === "zh" ? `${name(sd[0])}至${name(sd[sd.length - 1])}` : `${name(sd[0])}–${name(sd[sd.length - 1])}`;
-  return sd.map(i => (tr("週" + DAYS_ZH[i], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][i]))).join(lang === "zh" ? "、" : ", ");
+  return sd.map(i => (tr("週" + DAYS_ZH[i], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][i]))).join(lang === "zh" || lang === "ja" ? "、" : ", ");
 }
 function saveReminders() { store.set("sdb.reminders", reminders); drawReminders(); }
 
@@ -4368,10 +4372,11 @@ WORLD_CITIES.forEach((w, i) => {
   GEO.push([w.g[0], w.g[1], ""]); CITY_LANDMARK.push(w.lm);
 });
 
-if (UI.es) {
-  cities.forEach(c => { const t = SDB_ES.cities[c.en.name]; c.es = t ? { name: t[0], geo: t[1], tags: t[2] } : c.en; });
-  companies.forEach(c => { const t = SDB_ES.companies[c.id]; c.es = t ? { ...c.en, hq: t[0], info: t[1], tip: t[2] } : c.en; });
-  quotes.forEach((q, i) => { q.es = SDB_ES.quotes[i] || q.en; });
+for (const l in PACKS) {
+  const P = PACKS[l];
+  cities.forEach(c => { const t = P.cities[c.en.name]; c[l] = t ? { name: t[0], geo: t[1], tags: t[2] } : c.en; });
+  companies.forEach(c => { const t = P.companies[c.id]; c[l] = t ? { ...c.en, hq: t[0], info: t[1], tip: t[2] } : c.en; });
+  quotes.forEach((q, i) => { q[l] = P.quotes[i] || q.en; });
 }
 
 /* ================= Live weather (Open-Meteo, free, no key) ================= */
@@ -4547,8 +4552,7 @@ function drawSettings() {
   const seg = (k, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="chip" type="button" data-pref="${k}" data-val="${v}" aria-pressed="${String(prefs[k]) === v}">${t}</button>`).join("")}</div>`;
   $("sTitle").textContent = ui.sTitle; $("sClose").textContent = ui.close;
   $("sGrid").innerHTML = `
-    <div class="srow"><span class="lbl">${ui.langK}</span><div class="seg">
-      ${LANGS.map(l => `<button class="chip" type="button" data-lang="${l}" lang="${l}" aria-pressed="${lang === l}">${LANG_NAMES[l]}</button>`).join("")}</div></div>
+    <div class="srow"><span class="lbl">${ui.langK}</span><select class="pick" id="langSel" aria-label="${ui.langK}">${LANGS.map(l => `<option value="${l}" lang="${l}"${lang === l ? " selected" : ""}>${LANG_NAMES[l]}</option>`).join("")}</select></div>
     <div class="srow"><span class="lbl">${ui.theme}</span>${seg("theme", [["auto", ui.tAuto], ["dark", ui.tDark], ["light", ui.tLight]])}</div>
     <div class="srow"><span class="lbl">${ui.font}</span>${seg("font", [["s", ui.fS], ["m", ui.fM], ["l", ui.fL], ["xl", ui.fXL]])}</div>
     <div class="srow"><span class="lbl">${ui.unit}</span>${seg("unit", [["auto", ui.auto], ["c", "°C"], ["f", "°F"]])}</div>
@@ -4560,6 +4564,7 @@ function drawSettings() {
         ${cities.map((c, i) => `<option value="${i}"${String(prefs.home) === String(i) ? " selected" : ""}>${esc(c[lang].name)}</option>`).join("")}
       </select></div>`;
   $("homeSel").onchange = e => setPref("home", e.target.value);
+  $("langSel").onchange = e => { toggleLang(e.target.value); drawSettings(); $("langSel").focus(); };
   $("sGrid").querySelectorAll(".seg").forEach(sg => syncSeg(sg, true));
 }
 $("setBtn").onclick = () => { $("settings").hidden = false; drawSettings(); };
@@ -4568,8 +4573,6 @@ $("settings").onclick = e => {
   if (e.target.id === "settings") { $("settings").hidden = true; return; }
   const b = e.target.closest("[data-pref]");
   if (b) setPref(b.dataset.pref, b.dataset.val);
-  const l = e.target.closest("[data-lang]");
-  if (l && l.dataset.lang !== lang) { toggleLang(l.dataset.lang); drawSettings(); }
 };
 applyPrefs();
 
@@ -4715,13 +4718,13 @@ function applyCustom() {
     const text = { name: c.name, geo: c.desc, tags };
     cities.push({ tz: TZS.includes(c.tz) ? c.tz : "America/New_York", custom: true,
       sky: { seed: hash(c.id) % 997 + 1, n: 18, h: Math.min(1, Math.max(.3, +c.height || .7)), terrain: ["flat", "hills", "mountains"].includes(c.terrain) ? c.terrain : "flat" },
-      zh: text, en: text, es: text });
+      zh: text, en: text, es: text, ja: text });
     GEO.push([num(c.lat), num(c.lon), ""]); CITY_LANDMARK.push("");
   });
   custom.companies.forEach(c => {
     const text = { name: c.name, hq: c.hq || "—", info: c.info, tip: c.tip || "" };
     companies.push({ id: c.id, color: /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6b7280", mark: String(c.name).trim().charAt(0).toUpperCase() || "?",
-      founded: c.founded || "—", zh: text, en: text, es: text, custom: true });
+      founded: c.founded || "—", zh: text, en: text, es: text, ja: text, custom: true });
   });
   custom.quiz.forEach(q => QUIZ.push([UI.en.subj[q.subject] ? q.subject : "cs", q.question, [q.o0, q.o1, q.o2, q.o3], Math.min(3, Math.max(0, +q.answer || 0)), q.exp || ""]));
   custom.words.forEach(w => WORDS.push([w.word, w.pos || "", w.def || w.zh || "", w.ex || ""]));

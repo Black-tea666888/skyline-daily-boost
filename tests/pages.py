@@ -13,7 +13,7 @@ async def main():
     await pg.click("#tStart"); print("reset shown",await pg.is_visible("#tReset")); await pg.click("#tReset"); await pg.click("#zenBtn"); await pg.click("#zExit")
     await pg.reload(); await pg.wait_for_timeout(500); print("fold kept",await E("$('soundBox').open"))
     await pg.click('#bnav [data-page=me]'); await pg.click("#favToggle"); await pg.click("#favClose"); await pg.click("#setBtn"); print("thumbs",await E("[...document.querySelectorAll('#sGrid .seg-thumb')].every(t=>t.offsetWidth>20)")); await pg.screenshot(path="set.png")
-    await pg.click("[data-lang=zh]"); await pg.click("#sClose"); await pg.click("#tabRemind"); await pg.click("#rAdd"); await pg.wait_for_timeout(300); await pg.screenshot(path="rem.png")
+    await pg.select_option("#langSel","zh"); await pg.click("#sClose"); await pg.click("#tabRemind"); await pg.click("#rAdd"); await pg.wait_for_timeout(300); await pg.screenshot(path="rem.png")
     small=[]
     for q in ["today","focus","learn","me"]:
         await pg.click(f"#bnav [data-page={q}]"); small+=await E("[...document.querySelectorAll('button,select,summary,a')].filter(e=>e.offsetParent&&!e.closest('#heatGrid')&&e.getBoundingClientRect().height<36).map(e=>(e.id||e.className)+Math.round(e.getBoundingClientRect().height))")
