@@ -78,7 +78,8 @@ function applyShared(sh) {
   try {
     if (Array.isArray(sh.favs)) { favs = sh.favs; store.set("sdb.favs", favs); }
     if (Array.isArray(sh.myQuotes)) { myQuotes = sh.myQuotes; store.set("sdb.myQuotes", myQuotes); }
-    if (UI[sh.lang]) { lang = sh.lang; store.set("sdb.lang", lang); }
+    if (sh.lang && sh.lang !== lang && LANGS.includes(sh.lang) && !UI[sh.lang]) toggleLang(sh.lang); // its file has to load first
+    else if (UI[sh.lang]) { lang = sh.lang; store.set("sdb.lang", lang); }
     if (sh.last && sh.streak) {
       // keep whichever streak is more recent / longer
       const localLast = store.get("sdb.last", ""), localStreak = store.get("sdb.streak", 1);

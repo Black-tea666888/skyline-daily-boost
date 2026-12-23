@@ -13,6 +13,7 @@ async def main():
     ok("every city draws",await E("cities.every((c,i)=>{go({...current(),city:i});return document.getElementById('city').textContent===c.en.name&&!/undefined|NaN/.test(document.querySelector('.todaycard').innerText)})"))
     r=await E("(()=>{const out=[];for(const [n,k] of [[quotes.length,'quote'],[cities.length,'city'],[companies.length,'company']]){const s=dayNumber(new Date()),st=Math.ceil(s/n)*n;const run=[...Array(n)].map((_,i)=>dailyPick(n,k,st+i));let twice=0;for(let d=s;d<s+3000;d++)if(dailyPick(n,k,d)===dailyPick(n,k,d+1))twice++;out.push([n,new Set(run).size,twice])}return out})()")
     ok("daily picks show everything before repeating, never twice in a row",all(a==b and t==0 for a,b,t in r),r)
+    await E("Promise.all(LANGS.map(loadPack))")
     ok("quotes are unique in every language",await E("LANGS.every(l=>new Set(quotes.map(q=>q[l])).size===quotes.length)"),await E("quotes.length"))
     # a pinned city of your own keeps its place when the built-in list grows
     await E("(()=>{store.set('sdb.custom',{...custom,cities:[{id:'c1',name:'My Town',desc:'A small town',tz:'Asia/Taipei',tags:'a',lat:'25',lon:'121'}]});store.set('sdb.cityBase',39);store.set('sdb.pin',39)})()"); await pg.reload(); await pg.wait_for_timeout(600)

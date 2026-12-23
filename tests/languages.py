@@ -8,11 +8,12 @@ async def main():
     b,c=await ctx(p,360,740,"es-MX"); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); E=pg.evaluate; U="http://localhost:8766/index.html"
     await pg.goto(U); await pg.wait_for_timeout(700)
     ok("Spanish browser gets Spanish",await E("lang==='es'&&document.documentElement.lang==='es'"),await pg.text_content("#btn"))
+    ok("only the needed language is downloaded",await E("!!window.SDB_ES&&!window.SDB_JA")); await E("loadPack('ja')")
     for l in ["es","ja","zh"]: m=await E(SHAPE,l); ok("every interface string exists in "+l,m==[],m)
     ok("cities, companies, quotes all translated",await E("Object.values(PACKS).every(P=>cities.every(c=>P.cities[c.en.name]?.length===3)&&companies.every(c=>P.companies[c.id]?.length===3)&&P.quotes.length===quotes.length)&&quotes.every(q=>LANGS.every(l=>q[l]))"))
     same=await E("Object.keys(PACKS).flatMap(l=>Object.keys(UI.en).filter(k=>typeof UI.en[k]==='string'&&UI.en[k]===UI[l][k]))"); ok("few strings identical to English",set(same)<={"title","fS","fM","fL","fXL","auto","min","hrs","wxNA","lang"},same)
     for L in ["es","ja"]:
-      await E("l=>{$('settings').hidden=true;learn.gen=null;learn.q=0;learn.picked=null;setSubs([]);showPage('today');toggleLang(l)}",L)
+      await E("l=>{$('settings').hidden=true;learn.gen=null;learn.q=0;learn.picked=null;setSubs([]);showPage('today');return toggleLang(l)}",L)
       for q,js in [("today","cityMore.open=true"),("focus","soundBox.open=true"),("words","showPage('learn');setLearn('words')"),("pick","setLearn('quiz')"),("quiz","setSubs(['num','prog','ds']);nextQuestion()"),("exam","startExam(10)"),("me","exam=null;saveExam();showPage('me')"),("stats","$('tabStats').click()"),("remind","$('tabRemind').click()"),("settings","$('setBtn').click()")]:
           if q in ("today","focus"): await E(f"showPage('{q}')")
           await E("()=>{"+js+"}"); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{L}-{q}.png")
@@ -23,6 +24,6 @@ async def main():
     ok("L cycles every language",sorted(seq)==["en","es","ja","zh"],seq)
     miss=await E("(()=>{lang='ja';const src=document.documentElement.innerHTML,out=[];for(const c of [0,1,3,45,51,61,71,80,85,95])if(/[A-Za-z]/.test(wxInfo(c,1).text))out.push(c);return [out,locale(),tr(DAYS_ZH,DAYS_EN,[])[1]]})()"); ok("Japanese weather, dates, weekdays",miss==[[],"ja","月"],miss); await E("lang='en'")
     # still works without the file
-    await c.route("**/lang-es.js",lambda r:r.fulfill(status=404,body="")); await E("localStorage.setItem('sdb.lang','\"es\"')"); await pg.goto(U); await pg.wait_for_timeout(600); ok("falls back without the file",await E("lang==='en'&&LANGS.length===3"))
+    await c.route("**/lang-es.js",lambda r:r.fulfill(status=404,body="")); await E("localStorage.setItem('sdb.lang','\"es\"')"); await pg.goto(U); await pg.wait_for_timeout(600); ok("falls back without the file",await E("lang==='en'"))
     ok("no errors",not errs,errs); await b.close(); print("FAILED",bad)
 asyncio.run(main())

@@ -12,6 +12,7 @@ ui: {
   hint: "Atajos: <kbd>Espacio</kbd> otra ciudad · <kbd>Izquierda</kbd><kbd>Derecha</kbd> atrás / adelante · <kbd>F</kbd> guardar · <kbd>C</kbd> copiar · <kbd>L</kbd> idioma · <kbd>Z</kbd> pantalla completa",
   diff: "Diferencia contigo", dist: h => `Desde ${h}`, distNone: "Distancia", flight: "Tiempo de vuelo", hrs: "h", same: "Igual",
   focus: "Concentración", goalsTab: "Metas", start: "Empezar", pause: "Pausar", resume: "Continuar", reset: "Reiniciar",
+  langFail: "No se pudo cargar ese idioma. Revisa tu conexión e inténtalo de nuevo.", own: "Otro", ownL: "Minutos de concentración",
   tIdle: "Elige una duración y pulsa Empezar.", tRun: "Concentración en marcha. Deja el teléfono a un lado.", tPaused: "En pausa.",
   tBreak: n => `Descansar ${n} min`, tBreakRun: "Descansando. Levántate y estírate.", tBreakDone: "Se acabó el descanso. Empieza la próxima ronda cuando quieras.", tAway: n => `Completaste ${n} minutos de concentración mientras no estabas. Ya están registrados.`, awake: "Mantener la pantalla encendida",
   heatT: "Últimas 12 semanas", heatTip: "Toca un cuadro para ver el tiempo de ese día.", bFail: "No se puede abrir la clasificación ahora. Inténtalo más tarde.",

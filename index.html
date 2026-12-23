@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1026">
 <meta name="description" content="Daily encouragement with live city skylines, weather, 51 tech companies, a focus timer and endless practice quizzes.">
 <title>Skyline Daily Boost</title>
+<link rel="canonical" href="https://black-tea666888.github.io/skyline-daily-boost/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -20,6 +21,13 @@
 <meta property="og:url" content="https://black-tea666888.github.io/skyline-daily-boost/">
 <meta property="og:image" content="https://black-tea666888.github.io/skyline-daily-boost/screenshots/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A night skyline with the city, the time and a quote of the day">
 <style>
   :root {
     --ink: #fff;
@@ -872,6 +880,9 @@
   .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sGrid { grid-template-columns: minmax(0, 1fr); } #sGrid .srow { min-width: 0; } #sGrid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
   #langSel { margin: 0; } .now span { display: inline-block; white-space: pre; } .now span:not(:empty) + span:not(:empty)::before { content: none; } .now span:not(:empty):has(+ span:not(:empty))::after { content: " · "; } :lang(ja) { word-break: auto-phrase; }
+  .minrow { flex-wrap: nowrap !important; } .minrow .chip { white-space: nowrap; }
+  @media (max-width: 380px) { .minrow .chip { padding-left: 9px; padding-right: 9px; } }
+  .ownlen { width: 100%; height: 40px; margin: -4px 0; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
   #content.fade { animation: none; } #content.fade > * { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; }
@@ -1000,11 +1011,13 @@
           <div class="num" id="tNum">25:00</div>
         </div>
         <div class="tctl">
-          <div class="seg" role="group" aria-label="length">
+          <div class="minrow seg" role="group" aria-label="length">
             <button class="chip" data-min="25" type="button">25 min</button>
             <button class="chip" data-min="15" type="button">15 min</button>
             <button class="chip" data-min="5" type="button">5 min</button>
+            <button class="chip" id="minOwn" type="button"></button>
           </div>
+          <input class="ownlen" id="ownLen" type="range" min="5" max="120" step="5" hidden>
           <button class="btn twide" id="tStart" type="button"></button>
           <div class="tlinks"><button class="aclink" id="tReset" type="button"></button><button class="aclink" id="zenBtn" type="button"></button></div>
           <div class="tmsg" id="tMsg"></div>
@@ -1251,8 +1264,14 @@
   </div>
 </div>
 
-<script src="lang-es.js"></script>
-<script src="lang-ja.js"></script>
+<script>
+// only the language in use is downloaded with the page; the others load when chosen
+(function () {
+  var l = ""; try { l = JSON.parse(localStorage.getItem("sdb.lang") || '""'); } catch (e) {}
+  l = l || (navigator.language || "").slice(0, 2).toLowerCase();
+  if (l === "es" || l === "ja") document.write('<script src="lang-' + l + '.js"><\/script>');
+})();
+</script>
 <script src="firebase-config.js" onerror="window.SDB_FIREBASE = null"></script>
 <script>
 /* ================= Data ================= */
@@ -1482,7 +1501,7 @@ const CO_URL = {apple: "https://www.apple.com", microsoft: "https://www.microsof
 Object.assign(UI.zh, {
   diff: "與你的時差", dist: h => `距離${h}`, distNone: "距離", flight: "飛行約", hrs: "小時", same: "相同",
   focus: "專注", goalsTab: "目標", start: "開始", pause: "暫停", resume: "繼續", reset: "重設",
-  tIdle: "選好時間，按開始。", tRun: "專注中，手機先放一邊。", tPaused: "已暫停。",
+  langFail: "語言載入失敗，請檢查網路後再試一次。", own: "自訂", ownL: "專注分鐘數", tIdle: "選好時間，按開始。", tRun: "專注中，手機先放一邊。", tPaused: "已暫停。",
   tBreak: n => `休息 ${n} 分鐘`, tBreakRun: "休息中，站起來動一動。", tBreakDone: "休息結束，準備好就開始下一輪。", tAway: n => `你離開時完成了 ${n} 分鐘專注，已幫你記錄。`, awake: "計時中保持螢幕開啟",
   heatT: "過去 12 週", heatTip: "點一格看當天的專注時間。", bFail: "排行榜暫時連不上，請稍後再試。",
   tDone: "完成一輪專注！休息一下。", rounds: n => `今天完成 ${n} 輪`,
@@ -1574,7 +1593,7 @@ Object.assign(UI.zh, {
 Object.assign(UI.en, {
   diff: "Time vs you", dist: h => `From ${h}`, distNone: "Distance", flight: "Flight time", hrs: "h", same: "Same",
   focus: "Focus", goalsTab: "Goals", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset",
-  tIdle: "Pick a length and press Start.", tRun: "Focusing. Put your phone away.", tPaused: "Paused.",
+  langFail: "Couldn't load that language. Check your connection and try again.", own: "Custom", ownL: "Focus minutes", tIdle: "Pick a length and press Start.", tRun: "Focusing. Put your phone away.", tPaused: "Paused.",
   tBreak: n => `Take a ${n}-min break`, tBreakRun: "On a break. Stand up and stretch.", tBreakDone: "Break's over. Start the next round when you're ready.", tAway: n => `You finished ${n} minutes of focus while away. It's been logged.`, awake: "Keep the screen on while timing",
   heatT: "Last 12 weeks", heatTip: "Tap a square to see that day's focus time.", bFail: "Can't reach the leaderboard right now. Try again later.",
   tDone: "Focus round done! Take a break.", rounds: n => `${n} round${n === 1 ? "" : "s"} today`,
@@ -1686,10 +1705,29 @@ const store = {
 // until sync.js takes over, remember that something changed so it gets merged, not overwritten
 const DIRTY = /^sdb\.(favs|myQuotes|quiz$|words$|wrong$|reminders$|custom$|music$|wordDue$|subj$|goals\.)/;
 window.sdbOnLocalChange = k => { if (DIRTY.test(k)) try { localStorage.setItem("sdb.dirty", "true"); } catch (e) {} };
-// Spanish and Japanese live in their own files; if one is missing the site still works in the others
-const PACKS = Object.fromEntries([["es", window.SDB_ES], ["ja", window.SDB_JA]].filter(p => p[1]));
-for (const l in PACKS) UI[l] = { ...UI.en, ...PACKS[l].ui };
-const LANG_NAMES = { zh: "中文", en: "English", es: "Español", ja: "日本語" }, LANGS = Object.keys(LANG_NAMES).filter(l => UI[l]);
+// Spanish and Japanese live in their own files. If one can't be loaded the site carries on in the current language
+const PACKS = {}, LANG_NAMES = { zh: "中文", en: "English", es: "Español", ja: "日本語" }, LANGS = Object.keys(LANG_NAMES);
+function usePack(l) {
+  const P = window["SDB_" + l.toUpperCase()]; if (!P || PACKS[l]) return !!P;
+  PACKS[l] = P; UI[l] = { ...UI.en, ...P.ui }; return true;
+}
+usePack("es"); usePack("ja");
+function fillPack(l) { // names and descriptions for the built-in content
+  const P = PACKS[l];
+  cities.forEach(c => { const t = P.cities[c.en.name]; c[l] = t ? { name: t[0], geo: t[1], tags: t[2] } : c.en; });
+  companies.forEach(c => { const t = P.companies[c.id]; c[l] = t ? { ...c.en, hq: t[0], info: t[1], tip: t[2] } : c.en; });
+  quotes.forEach((q, i) => { q[l] = P.quotes[i] || q.en; });
+}
+const packWait = {};
+function loadPack(l) {
+  if (UI[l]) return Promise.resolve();
+  return packWait[l] = packWait[l] || new Promise((ok, no) => {
+    const x = document.createElement("script"); x.src = `lang-${l}.js`;
+    x.onload = () => { if (usePack(l)) { fillPack(l); ok(); } else no(); };
+    x.onerror = () => { delete packWait[l]; x.remove(); no(); };
+    document.head.append(x);
+  });
+}
 let lang = store.get("sdb.lang", null) || LANGS.find(l => new RegExp("^" + l, "i").test(navigator.language || "")) || "en";
 if (!UI[lang]) lang = "en";
 // short strings used in place. Later languages look theirs up by the English text
@@ -2089,7 +2127,10 @@ function toast(msg, kind) {
 function newSet() { mode = "random"; store.set("sdb.mode", mode); go(randomState(current())); }
 function prev() { if (hIndex > 0) { hIndex--; go(current(), false); } }
 function next() { if (hIndex < history.length - 1) { hIndex++; go(current(), false); } }
-function toggleLang(to) { lang = UI[to] ? to : LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("sdb.lang", lang); render(false); drawVersion(); }
+async function toggleLang(to) {
+  const next = LANGS.includes(to) ? to : LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  if (!UI[next]) try { await loadPack(next); } catch (e) { toast(UI[lang].langFail, "error"); return; }
+  lang = next; store.set("sdb.lang", lang); render(false); drawVersion(); }
 function toggleFav() {
   const i = Q(current().quote).id, ui = UI[lang];
   if (favs.includes(i)) { favs = favs.filter(x => x !== i); toast(ui.favRemoved); }
@@ -2232,6 +2273,7 @@ function chime() {
 /* ================= Tools: focus timer & goals ================= */
 const CIRC = 326.73;
 const timer = { total: 25 * 60, left: 25 * 60, end: 0, running: false, id: null, status: "idle", kind: "focus", focusMin: 25 };
+let ownOpen = false; // the length slider is showing
 let tab = "focus";
 
 function roundsKey(d) { return "sdb.rounds." + todayKey(d); }
@@ -2256,7 +2298,10 @@ function drawTimer() {
   $("tMsg").hidden = timer.status === "idle" && !rounds;
   $("tMsg").textContent = rounds ? `${msg} · ${ui.rounds(rounds)}` : msg;
   document.querySelectorAll("[data-min]").forEach(b => { b.textContent = `${b.dataset.min} ${ui.min}`; });
-  document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", !brk && +b.dataset.min * 60 === timer.total));
+  const isOwn = !brk && ![5, 15, 25].includes(timer.total / 60);
+  document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", !brk && !ownOpen && +b.dataset.min * 60 === timer.total));
+  $("minOwn").textContent = isOwn ? `${timer.total / 60} ${ui.min}` : ui.own; $("minOwn").setAttribute("aria-pressed", !brk && (ownOpen || isOwn));
+  $("ownLen").hidden = !ownOpen || timer.status !== "idle"; $("ownLen").setAttribute("aria-label", ui.ownL); $("ownLen").setAttribute("aria-valuetext", `${timer.total / 60} ${ui.min}`);
   document.title = timer.running ? `${fmtTime(timer.left)} · ${UI[lang].title}` : UI[lang].title;
 }
 // every fourth round earns a longer break
@@ -2553,7 +2598,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "55";
+const APP_VERSION = "56";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2597,7 +2642,10 @@ $("tabLearn").onclick = () => { tab = "learn"; renderTools(); };
 $("tabRemind").onclick = () => { tab = "remind"; renderTools(); const pn = $("paneRemind"); pn.classList.remove("pane-in"); void pn.offsetWidth; pn.classList.add("pane-in"); };
 $("tStart").onclick = startPause;
 $("tReset").onclick = () => setLength(timer.kind === "break" ? timer.focusMin : timer.total / 60);
-document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => setLength(+b.dataset.min));
+document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => { ownOpen = false; setLength(+b.dataset.min); });
+// any length from 5 minutes to 2 hours, remembered for next time
+$("minOwn").onclick = () => { ownOpen = true; const m = store.get("sdb.ownMin", 45); $("ownLen").value = m; setLength(m); segSyncAll(true); };
+$("ownLen").oninput = e => { store.set("sdb.ownMin", +e.target.value); setLength(+e.target.value); };
 
 /* ================= Ambient sounds (generated in the browser, no audio files) ================= */
 let sndType = store.get("sdb.snd", "rain"), vol = store.get("sdb.vol", .5), noiseOn = false;
@@ -4372,12 +4420,7 @@ WORLD_CITIES.forEach((w, i) => {
   GEO.push([w.g[0], w.g[1], ""]); CITY_LANDMARK.push(w.lm);
 });
 
-for (const l in PACKS) {
-  const P = PACKS[l];
-  cities.forEach(c => { const t = P.cities[c.en.name]; c[l] = t ? { name: t[0], geo: t[1], tags: t[2] } : c.en; });
-  companies.forEach(c => { const t = P.companies[c.id]; c[l] = t ? { ...c.en, hq: t[0], info: t[1], tip: t[2] } : c.en; });
-  quotes.forEach((q, i) => { q[l] = P.quotes[i] || q.en; });
-}
+for (const l in PACKS) fillPack(l);
 
 /* ================= Live weather (Open-Meteo, free, no key) ================= */
 const wxCache = store.get("sdb.wx", {});
@@ -4564,7 +4607,7 @@ function drawSettings() {
         ${cities.map((c, i) => `<option value="${i}"${String(prefs.home) === String(i) ? " selected" : ""}>${esc(c[lang].name)}</option>`).join("")}
       </select></div>`;
   $("homeSel").onchange = e => setPref("home", e.target.value);
-  $("langSel").onchange = e => { toggleLang(e.target.value); drawSettings(); $("langSel").focus(); };
+  $("langSel").onchange = async e => { await toggleLang(e.target.value); drawSettings(); $("langSel").focus(); };
   $("sGrid").querySelectorAll(".seg").forEach(sg => syncSeg(sg, true));
 }
 $("setBtn").onclick = () => { $("settings").hidden = false; drawSettings(); };

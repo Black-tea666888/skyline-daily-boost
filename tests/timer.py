@@ -39,6 +39,11 @@ async def main():
     ok("finished while away counted once",await E("store.get('sdb.log',{})[todayKey()]")==40,await pg.text_content("#toast"))
     await pg.reload(); await pg.clock.run_for(500)
     ok("not counted twice",await E("store.get('sdb.log',{})[todayKey()]")==40)
+    # own length
+    await pg.click("#minOwn"); await E("$('ownLen').value=80;$('ownLen').dispatchEvent(new Event('input'))"); ok("own length 80",await pg.text_content("#tNum")=="80:00" and "80" in await pg.text_content("#minOwn")); await pg.reload(); await pg.clock.run_for(500); ok("own length kept",await pg.text_content("#tNum")=="80:00"); await pg.click("[data-min='25']"); ok("back to 25",await pg.text_content("#tNum")=="25:00" and not await pg.is_visible("#ownLen"))
+    await pg.set_viewport_size({"width":320,"height":700}); await pg.click("#minOwn"); await E("$('ownLen').value=120;$('ownLen').dispatchEvent(new Event('input'))")
+    for l in ["es","ja","zh","en"]: ok("lengths stay on one row "+l,await E("async l=>{await toggleLang(l);const b=[...document.querySelectorAll('.minrow .chip')].map(x=>x.getBoundingClientRect());return new Set(b.map(r=>Math.round(r.top))).size===1&&b.every(r=>r.right<=innerWidth-16)&&document.documentElement.scrollWidth<=innerWidth}",l))
+    await pg.click("[data-min='25']"); await pg.set_viewport_size({"width":390,"height":844})
     # midnight
     await E("showPage('me');mode='daily';go(dailyState())")
     await pg.fill("#goals .goal:not([hidden]) input[type=text]","old goal"); await E("document.activeElement.blur()")
