@@ -2638,7 +2638,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "63";
+const APP_VERSION = "64";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2953,27 +2953,36 @@ function makeCard(custom) {
   const st = current(), c = cities[st.city], p = periodOf(localHour(c.tz)), sk = SKIES[p];
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
+  const r = rng(c.sky.seed), sc = window.CityScene && CityScene.shown, real = sc && sc.seed === c.sky.seed && sc.period === p;
+  const starsOn = () => { x.fillStyle = "#fff"; for (let i = 0; i < 90; i++) { x.globalAlpha = (.3 + r() * .7) * sk.stars; x.beginPath(); x.arc(r() * W, r() * H * .55, r() * 2 + .5, 0, 7); x.fill(); } x.globalAlpha = 1; };
+  const orbAt = (ox, oy, orad) => {
+    const og = x.createRadialGradient(ox, oy, orad * .2, ox, oy, orad * 2.2);
+    og.addColorStop(0, p === "day" ? "rgba(255,240,170,.9)" : p === "night" ? "rgba(255,250,225,.9)" : "rgba(255,180,120,.9)");
+    og.addColorStop(.45, "rgba(255,230,180,.18)"); og.addColorStop(1, "rgba(255,230,180,0)");
+    x.fillStyle = og; x.beginPath(); x.arc(ox, oy, orad * 2.2, 0, 7); x.fill();
+    const od = x.createRadialGradient(ox - orad * .2, oy - orad * .2, 0, ox, oy, orad); od.addColorStop(0, "#fff"); od.addColorStop(.6, p === "night" ? "#efecdf" : "#fff8e2"); od.addColorStop(1, p === "day" ? "#fff3b0" : p === "night" ? "#c9c6b8" : "#ffd29a");
+    x.fillStyle = od; x.beginPath(); x.arc(ox, oy, orad, 0, 7); x.fill();
+  };
+  if (real) { // the same 3D city that is on the screen, framed so the landmark rises above the panel
+    const k = Math.max(W / sc.W, H / sc.H) * 1.02, w = sc.W * k, h = sc.H * k, dx = (W - w) / 2, dy = Math.min(0, Math.max(H - h, H * .47 - h * .56)), put = i => x.drawImage(sc.pics[i], dx, dy, w, h);
+    x.imageSmoothingQuality = "high"; put(0); starsOn();
+    orbAt(Math.min(W - 110, Math.max(110, dx + sc.sun[0] * k)), Math.max(110, dy + sc.sun[1] * k), p === "night" ? 62 : 74);
+    put(1); put(2);
+    const low = x.createLinearGradient(0, H * .8, 0, H); low.addColorStop(0, "rgba(4,7,20,0)"); low.addColorStop(1, "rgba(4,7,20,.72)"); x.fillStyle = low; x.fillRect(0, H * .8, W, H * .2);
+  } else {
   const cols = sk.sky.match(/#[0-9a-f]{6}/gi);
   const gr = x.createLinearGradient(0, 0, 0, H); cols.forEach((col, i) => gr.addColorStop(i / (cols.length - 1), col));
   x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  const r = rng(c.sky.seed);
-  if (p !== "day") { x.fillStyle = "#fff"; for (let i = 0; i < 90; i++) { x.globalAlpha = .3 + r() * .7; x.beginPath(); x.arc(r() * W, r() * H * .55, r() * 2 + .5, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  starsOn();
   sk.bld.forEach((col, layer) => {
     x.fillStyle = col; let bx = -10; const n = 10 + layer * 4, maxH = H * (.42 - layer * .1);
     while (bx < W) { const w = W / n * (.6 + r() * .4), h = maxH * (.35 + r() * .65); x.fillRect(bx, H - h, w, h);
       if (layer === 2 && p !== "day") { x.fillStyle = "#ffd98a"; for (let k = 0; k < 6; k++) x.fillRect(bx + 6 + r() * (w - 16), H - h + 10 + r() * (h - 20), 6, 9); x.fillStyle = col; }
       bx += W / n; }
   });
+  orbAt(860, 330, 110);
+  }
   const fam = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-
-  // sun / moon behind the glass so the blur has something to refract
-  const ox = 860, oy = 330, orad = 110;
-  const og = x.createRadialGradient(ox, oy, orad * .2, ox, oy, orad * 2.2);
-  og.addColorStop(0, p === "day" ? "rgba(255,240,170,.9)" : p === "night" ? "rgba(255,250,225,.9)" : "rgba(255,180,120,.9)");
-  og.addColorStop(.45, "rgba(255,230,180,.18)"); og.addColorStop(1, "rgba(255,230,180,0)");
-  x.fillStyle = og; x.beginPath(); x.arc(ox, oy, orad * 2.2, 0, 7); x.fill();
-  x.fillStyle = p === "day" ? "#fff3b0" : p === "night" ? "#f4f0dc" : "#ffc58a";
-  x.beginPath(); x.arc(ox, oy, orad, 0, 7); x.fill();
 
   // ---- liquid glass panel ----
   const gx = 80, gy = 360, gw = W - 160, gh = 620, gr2 = 56;
@@ -3006,6 +3015,7 @@ function makeCard(custom) {
   x.fillStyle = "rgba(0,0,0,.01)"; x.beginPath(); x.roundRect(gx, gy, gw, gh, gr2); x.fill(); x.restore();
   x.save(); x.beginPath(); x.roundRect(gx, gy, gw, gh, gr2); x.clip();
   x.drawImage(blurred, 0, 0);
+  if (real) { x.fillStyle = p === "night" ? "rgba(8,12,40,.36)" : "rgba(8,14,44,.6)"; x.fillRect(gx, gy, gw, gh); x.globalAlpha = .4; } // keeps white text readable
   // 2. milky tint, brighter at the top like thick glass
   const tint = x.createLinearGradient(0, gy, 0, gy + gh);
   tint.addColorStop(0, "rgba(255,255,255,.26)"); tint.addColorStop(.5, "rgba(255,255,255,.10)"); tint.addColorStop(1, "rgba(255,255,255,.16)");

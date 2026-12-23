@@ -226,14 +226,15 @@ var CityScene = (() => {
   async function draw(els, cfg, period, lm, id, still) {
     const me = ++job; if (els.far.firstElementChild && !still) { await new Promise(r => setTimeout(r, 380)); if (me !== job) return true; } // let the card finish moving first
     const W = Math.round(els.far.offsetWidth), H = els.far.offsetHeight, VW = innerWidth, L = LOOK[period]; if (!W || !H) return false;
-    const key = [cfg.seed, period, W, H].join(), put = k => { show(els.sky, k[0], still); show(els.far, k[1], still); show(els.near, k[2], still); return true; };
-    if (kept.has(key)) return put(kept.get(key));
+    const key = [cfg.seed, period, W, H].join(), put = k => { show(els.sky, k[0], still); show(els.far, k[1], still); show(els.near, k[2], still); api.shown = { seed: cfg.seed, period, W, H, sun, pics: k }; return true; };
     const hy = H * .56, dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2600000 / (W * H))), sun = [(W - VW) / 2 + VW * .88 - 45, H * (period === "day" ? .09 : period === "night" ? .11 : .26) + 45];
+    if (kept.has(key)) return put(kept.get(key));
     const mark = lm ? await landmark(lm, id, L, period).catch(() => null) : null; if (me !== job) return true;
     const o = { W, H, hy, dpr, cfg: { seed: cfg.seed, n: cfg.n, h: cfg.h, spire: cfg.spire, terrain: cfg.terrain }, period, sun, mark };
     const pics = await (helper() ? ask(me, o) : paint(o, me)); if (!pics || me !== job) return true;
     kept.set(key, pics); if (kept.size > 3) kept.delete(kept.keys().next().value);
     return put(kept.get(key));
   }
-  return { draw };
+  const api = { draw, shown: null }; // shown: the finished picture on screen, reused for the share image
+  return api;
 })();
