@@ -2598,7 +2598,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "56";
+const APP_VERSION = "57";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3600,7 +3600,7 @@ const QUIZ = [
   ["stat", "What does a p-value below 0.05 usually lead to?", ["Rejecting the null hypothesis", "Proving the null hypothesis", "A larger sample", "A negative mean"], 0, "It means such data would be unusual if the null hypothesis were true."],
   ["stat", "What does the 90th percentile mean?", ["90% of values are at or below it", "10% of values are below it", "It is 90% of the maximum", "It is the average of 90 values"], 0, "A child at the 90th percentile for height is taller than most."],
   ["logic", "What is the output of 1 AND 0?", ["0", "1", "2", "Undefined"], 0, "AND needs both inputs to be 1."],
-  ["logic", "What is the output of 1 XOR 1?", ["0", "1", "2", "Undefined"], 0, "XOR is 1 only when the inputs differ."],
+  ["logic", "What is the output of 1 NOR 0?", ["0", "1", "2", "Undefined"], 0, "NOR is 1 only when both inputs are 0."],
   ["logic", "What does a multiplexer do?", ["Selects one of several inputs", "Adds two numbers", "Stores one bit", "Inverts a signal"], 0, "The select lines choose which input reaches the output."],
   ["logic", "How many select lines does an 8-to-1 multiplexer need?", ["3", "8", "2", "4"], 0, "2³ = 8."],
   ["logic", "What does NOT (NOT A) equal?", ["A", "NOT A", "0", "1"], 0, "Two inversions cancel."],
@@ -3617,6 +3617,49 @@ const QUIZ = [
 
 // worked solutions, one small step at a time, keyed by question text
 const STEPS = {
+  "What is 3/4 as a percentage?": ["3/4 = 3 ÷ 4", "= 0.75", "0.75 × 100% = 75%", "⇒ 75%"],
+  "What is 0.2 as a fraction in lowest terms?": ["0.2 = 2/10", "gcd(2, 10) = 2", "(2 ÷ 2)/(10 ÷ 2) = 1/5", "⇒ 1/5"],
+  "What is any nonzero number raised to the power 0?": ["aᵐ/aᵐ = 1, a ≠ 0", "aᵐ/aᵐ = aᵐ⁻ᵐ = a⁰", "⇒ a⁰ = 1"],
+  "What is −7 × −6?": ["7 × 6 = 42", "(−) × (−) = (+)", "⇒ 42"],
+  "What is the square root of 144?": ["√144 = n ⇒ n² = 144, n ≥ 0", "12 × 12 = 144", "⇒ 12"],
+  "How many millimeters are in 2.5 meters?": ["1 m = 1,000 mm", "2.5 × 1,000 = 2,500", "⇒ 2,500 mm"],
+  "A map uses a scale of 1 to 50,000. How far is 2 cm on the map in real life?": ["1 cm on the map = 50,000 cm", "2 × 50,000 = 100,000 cm", "100,000 ÷ 100 = 1,000 m", "1,000 m = 1 km", "⇒ 1 km"],
+  "If 4 workers finish a job in 6 days, how long do 8 workers take at the same rate?": ["Whole job = 4 × 6 = 24 worker-days", "24 ÷ 8 = 3", "⇒ 3 days"],
+  "Which expression equals (a + b)²?": ["(a + b)² = (a + b)(a + b)", "= a·a + a·b + b·a + b·b", "ab + ba = 2ab", "⇒ a² + 2ab + b²"],
+  "Which expression equals a² − b²?": ["(a − b)(a + b) = a² + ab − ba − b²", "ab − ba = 0", "⇒ a² − b² = (a − b)(a + b)"],
+  "What is the slope of the line y = −3x + 5?": ["y = mx + b, slope = m", "m = −3, b = 5", "⇒ −3"],
+  "What is the y-intercept of the line y = 2x − 7?": ["On the y-axis, x = 0", "y = 2 × 0 − 7", "⇒ −7"],
+  "For ax² + bx + c = 0, what does b² − 4ac < 0 mean?": ["x = (−b ± √(b² − 4ac))/(2a)", "b² − 4ac < 0 ⇒ √(b² − 4ac) is not real", "⇒ No real roots"],
+  "What is the slope of a line perpendicular to y = 2x?": ["y = 2x ⇒ m₁ = 2", "Perpendicular ⇒ m₁ × m₂ = −1", "m₂ = −1/2", "⇒ −1/2"],
+  "Solve |x| = 5 for real x.": ["x ≥ 0 ⇒ |x| = x ⇒ x = 5", "x < 0 ⇒ |x| = −x ⇒ −x = 5 ⇒ x = −5", "⇒ x = 5 or x = −5"],
+  "Solve −2x > 6.": ["Divide both sides by −2", "−2 < 0 ⇒ > becomes <", "x < 6 ÷ (−2)", "⇒ x < −3"],
+  "A right triangle has legs 3 and 4. How long is the hypotenuse?": ["c² = a² + b²", "c² = 3² + 4² = 9 + 16", "c² = 25", "c > 0 ⇒ c = √25", "⇒ 5"],
+  "What is the probability of rolling an even number on a fair six-sided die?": ["All outcomes = {1, 2, 3, 4, 5, 6}, 6 in total", "Even = {2, 4, 6}, 3 in total", "P = 3/6", "⇒ 1/2"],
+  "A fair coin lands heads 5 times in a row. What is the chance of heads on the next flip?": ["Flips are independent", "P(heads | first 5 heads) = P(heads)", "⇒ 1/2"],
+  "What is the variance of the values 5, 5, 5, 5?": ["Mean = (5 + 5 + 5 + 5)/4 = 5", "Each deviation = 5 − 5 = 0", "Variance = (0² + 0² + 0² + 0²)/4", "⇒ 0"],
+  "Two fair coins are flipped. What is the chance of two heads?": ["P(heads) = 1/2 for each coin", "Independent ⇒ multiply", "1/2 × 1/2 = 1/4", "⇒ 1/4"],
+  "What is the probability that an event with P = 0.3 does not happen?": ["P(A) + P(not A) = 1", "P(not A) = 1 − 0.3", "⇒ 0.7"],
+  "What is the expected value of one roll of a fair six-sided die?": ["E = Σ x · P(x)", "P(x) = 1/6 for each x", "E = (1 + 2 + 3 + 4 + 5 + 6)/6", "= 21/6", "⇒ 3.5"],
+  "What is 13 in decimal, written in binary?": ["13 ÷ 2 = 6, remainder 1", "6 ÷ 2 = 3, remainder 0", "3 ÷ 2 = 1, remainder 1", "1 ÷ 2 = 0, remainder 1", "Read the remainders from last to first", "⇒ 1101"],
+  "What is 1010 + 0111 in binary?": ["Column 1 (right): 0 + 1 = 1", "Column 2: 1 + 1 = 10, write 0, carry 1", "Column 3: 0 + 1 + 1 = 10, write 0, carry 1", "Column 4: 1 + 0 + 1 = 10, write 0, carry 1", "The last carry goes in front", "⇒ 10001"],
+  "In 8-bit two's complement, how is -1 represented?": ["1 = 00000001", "Flip every bit: 11111110", "Add 1: 11111111", "⇒ 11111111"],
+  "What is hexadecimal FF in decimal?": ["F = 15", "FF = 15 × 16¹ + 15 × 16⁰", "= 240 + 15", "⇒ 255"],
+  "What is the maximum number of nodes in a binary tree of height h (root at level 1)?": ["Level k holds at most 2ᵏ⁻¹ nodes", "Total = 1 + 2 + 4 + … + 2ʰ⁻¹", "Geometric sum = (2ʰ − 1)/(2 − 1)", "⇒ 2ʰ − 1"],
+  "The subnet mask 255.255.255.0 is equivalent to which CIDR prefix?": ["255 = 11111111, 8 ones", "0 = 00000000, 0 ones", "8 + 8 + 8 + 0 = 24", "⇒ /24"],
+  "What is the output of a NAND gate when both inputs are 1?": ["1 AND 1 = 1", "NOT 1 = 0", "⇒ 0"],
+  "Binary 1011 shifted left by one bit equals what in decimal?": ["1011 shifted left = 10110", "10110 = 16 + 4 + 2", "⇒ 22"],
+  "What is the largest value an unsigned 8-bit integer can hold?": ["8 bits ⇒ 2⁸ = 256 patterns", "The smallest value is 0", "Largest = 256 − 1", "⇒ 255"],
+  "What is octal 17 in decimal?": ["17 = 1 × 8¹ + 7 × 8⁰", "= 8 + 7", "⇒ 15"],
+  "What is decimal 0.625 in binary?": ["0.625 × 2 = 1.25, write 1", "0.25 × 2 = 0.5, write 0", "0.5 × 2 = 1.0, write 1", "The fraction is now 0, so stop", "⇒ 0.101"],
+  "What range can an 8-bit two's complement integer hold?": ["8 bits ⇒ 2⁸ = 256 patterns", "Sign bit 1 ⇒ 128 negative values, −128 to −1", "Sign bit 0 ⇒ 128 values, 0 to 127", "⇒ −128 to 127"],
+  "By De Morgan's law, NOT (A AND B) equals…": ["A AND B = 1 only if A = 1 and B = 1", "NOT (A AND B) = 1 if A = 0 or B = 0", "A = 0 is NOT A, B = 0 is NOT B", "⇒ (NOT A) OR (NOT B)"],
+  "Which gate alone can build every other gate?": ["NOT A = A NAND A", "A AND B = NOT (A NAND B)", "A OR B = (NOT A) NAND (NOT B)", "NOT, AND, OR can build any function", "⇒ NAND"],
+  "A OR (A AND B) simplifies to…": ["A = 1 ⇒ 1 OR (1 AND B) = 1", "A = 0 ⇒ 0 OR (0 AND B) = 0", "In both cases the result = A", "⇒ A"],
+  "How many rows does a truth table with 4 inputs have?": ["Each input is 0 or 1, 2 choices", "2 × 2 × 2 × 2 = 2⁴", "⇒ 16"],
+  "How many select lines does an 8-to-1 multiplexer need?": ["n select lines choose among 2ⁿ inputs", "2ⁿ = 8", "2³ = 8 ⇒ n = 3", "⇒ 3"],
+  "A CPU runs at 2 GHz. How long is one clock cycle?": ["T = 1/f", "f = 2 GHz = 2 × 10⁹ cycles per second", "T = 1/(2 × 10⁹) = 0.5 × 10⁻⁹ s", "10⁻⁹ s = 1 ns", "⇒ 0.5 ns"],
+  "In C, what is 7 / 2?": ["7 and 2 are both integers ⇒ integer division", "7 ÷ 2 = 3.5", "Drop the fraction", "⇒ 3"],
+  "In most languages, what is 17 % 5?": ["17 ÷ 5 = 3, with something left over", "3 × 5 = 15", "17 − 15 = 2", "⇒ 2"],
   "d/dx (eˣ) = ?": ["f′(x) = lim(h→0) (eˣ⁺ʰ − eˣ)/h", "eˣ⁺ʰ = eˣ · eʰ", "= eˣ · lim(h→0) (eʰ − 1)/h", "(eʰ − 1)/h → 1", "⇒ eˣ"],
   "If f′(x) > 0 on an interval, what is f on that interval?": ["Let a < b be in the interval", "Mean value theorem ⇒ f(b) − f(a) = f′(c)(b − a) for some c", "f′(c) > 0 and b − a > 0", "⇒ f(b) > f(a), ∀ a < b", "⇒ Increasing"],
   "d/dx (x³) = ?": ["(xⁿ)′ = n·xⁿ⁻¹", "n = 3", "⇒ 3x²"],

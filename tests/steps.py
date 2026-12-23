@@ -7,6 +7,7 @@ async def main():
     b,c=await ctx(p); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); E=pg.evaluate
     await pg.goto("http://localhost:8766/index.html"); await pg.wait_for_timeout(700)
     ok("every solution belongs to a question",await E("Object.keys(STEPS).every(k=>QUIZ.some(q=>q[1]===k))"),await E("Object.keys(STEPS).length"))
+    ok("the last step reaches the marked answer",not (r:=await E("QUIZ.filter(q=>q[0]!=='calc'&&STEPS[q[1]]).filter(q=>{const n=t=>t.replace(/[\\s⇒,]/g,''),l=n(STEPS[q[1]].at(-1));return !(l.includes(n(q[2][q[3]]))||n(q[2][q[3]]).includes(l))}).map(q=>q[1]+' | '+q[2][q[3]])")),r)
     ok("bank is well formed",await E("QUIZ.every(q=>q.length===5&&q[2].length===4&&new Set(q[2]).size===4&&q[3]>=0&&q[3]<4&&UI.en.subj[q[0]])&&new Set(QUIZ.map(q=>q[1])).size===QUIZ.length"))
     ok("version matches cache",await E("fetch('sw.js').then(r=>r.text()).then(t=>t.includes('sdb-v'+APP_VERSION+'\"'))"))
     await E("showPage('learn');setSubs(['calc']);setLearn('quiz');learn.gen=null;learn.q=QUIZ.findIndex(q=>q[1].startsWith('∫ 1/(x² − 1)'));learn.picked=null;drawLearn()")
