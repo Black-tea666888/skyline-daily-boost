@@ -60,6 +60,7 @@
   .layer svg { width: 100%; height: 100%; display: block; }
   .l1 { height: 52vh; } .l2 { height: 42vh; } .l3 { height: 32vh; }
   .win { opacity: .95; }
+  .scene3d .layer { height: 100vh; height: 100lvh; } #skyc { bottom: auto; top: 0; height: 100vh; height: 100lvh; } .scene3d #l1, .scene3d #l2 { bottom: auto; top: 0; } .scene3d .ground { display: none; }
   @keyframes flicker { 0%,100% { opacity: .95 } 45% { opacity: .95 } 50% { opacity: .2 } 55% { opacity: .95 } }
   .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 6vh; background: linear-gradient(to top, rgba(0,0,0,.55), transparent); }
 
@@ -887,6 +888,7 @@
   .todaycard { touch-action: pan-y pinch-zoom; }
   .tsrow:has(> .gswitch), .merow { cursor: pointer; min-height: 44px; }
   #cityPick { min-height: 44px; }
+  #appVer { width: fit-content; margin-left: auto; margin-right: auto; padding: 5px 14px; border-radius: 99px; background: rgba(8,12,30,.55); color: rgba(255,255,255,.86) !important; opacity: 1 !important; }
   .ownlen { width: 100%; height: 40px; margin: -4px 0; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
@@ -905,6 +907,7 @@
 
 <div class="scene" aria-hidden="true">
   <div class="sky" id="sky"></div>
+  <div class="layer" id="skyc"></div>
   <svg class="stars" id="stars" width="100%" height="100%"></svg>
   <div class="orb" id="orb"></div>
   <div class="fx" id="shootLayer"></div>
@@ -1269,6 +1272,7 @@
   </div>
 </div>
 
+<script src="scene.js"></script>
 <script>
 // only the language in use is downloaded with the page; the others load when chosen
 (function () {
@@ -1797,10 +1801,10 @@ function localHour(tz) {
 function periodOf(h) { return h < 5 || h >= 20 ? "night" : h < 7.5 ? "dawn" : h < 17 ? "day" : "dusk"; }
 
 const SKIES = {
-  night: { sky: "linear-gradient(180deg,#05081a 0%,#0e1a44 55%,#24305e 100%)", orb: "radial-gradient(circle at 35% 35%,#fffbe8,#d9d4b8 60%,#a9a48a)", glow: "0 0 60px 12px rgba(255,250,220,.25)", stars: 1, theme: "#05081a", bld: ["#0f1838", "#0a1129", "#050918"] },
-  dawn:  { sky: "linear-gradient(180deg,#2b3a6b 0%,#b06a8f 50%,#ffb38a 100%)", orb: "radial-gradient(circle,#fff3c4,#ffc07a)", glow: "0 0 80px 20px rgba(255,190,120,.45)", stars: .25, theme: "#2b3a6b", bld: ["#5a4a72", "#3d3456", "#241f38"] },
-  day:   { sky: "linear-gradient(180deg,#2f80d1 0%,#5fa8e8 55%,#a9d4f5 100%)", orb: "radial-gradient(circle,#fffbe0,#ffe27a)", glow: "0 0 90px 25px rgba(255,240,170,.55)", stars: 0, theme: "#2f80d1", bld: ["#5d86b3", "#3f6690", "#27466a"] },
-  dusk:  { sky: "linear-gradient(180deg,#1f1c4a 0%,#7a3b6e 45%,#f2865e 100%)", orb: "radial-gradient(circle,#ffe0a8,#ff8f5a)", glow: "0 0 80px 22px rgba(255,140,90,.45)", stars: .5, theme: "#1f1c4a", bld: ["#4a2e5c", "#331f45", "#1c1230"] }
+  night: { sky: "linear-gradient(180deg,#05081a 0%,#0e1a44 55%,#24305e 100%)", orb: "radial-gradient(ellipse at 66% 30%,rgba(110,112,120,.34),transparent 24%),radial-gradient(ellipse at 36% 38%,rgba(104,106,116,.42),transparent 30%),radial-gradient(ellipse at 52% 58%,rgba(108,110,118,.3),transparent 26%),radial-gradient(ellipse at 28% 62%,rgba(112,114,122,.26),transparent 18%),radial-gradient(circle at 60% 84%,rgba(255,255,255,.5),transparent 9%),radial-gradient(circle at 44% 40%,#fbf9f1 0 40%,#e6e3d4 66%,#a9a699 100%)", glow: "0 0 60px 12px rgba(255,250,220,.25)", stars: 1, theme: "#05081a", bld: ["#0f1838", "#0a1129", "#050918"] },
+  dawn:  { sky: "linear-gradient(180deg,#2b3a6b 0%,#b06a8f 50%,#ffb38a 100%)", orb: "radial-gradient(circle,#fff 0 30%,#fff0cf 46%,rgba(255,214,150,.55) 60%,rgba(255,200,130,0) 71%)", glow: "none", stars: .25, theme: "#2b3a6b", bld: ["#5a4a72", "#3d3456", "#241f38"] },
+  day:   { sky: "linear-gradient(180deg,#2f80d1 0%,#5fa8e8 55%,#a9d4f5 100%)", orb: "radial-gradient(circle,#fff 0 34%,#fffbe6 46%,rgba(255,246,206,.55) 60%,rgba(255,240,180,0) 71%)", glow: "none", stars: 0, theme: "#2f80d1", bld: ["#5d86b3", "#3f6690", "#27466a"] },
+  dusk:  { sky: "linear-gradient(180deg,#1f1c4a 0%,#7a3b6e 45%,#f2865e 100%)", orb: "radial-gradient(circle,#fffaf0 0 28%,#ffe3ae 46%,rgba(255,180,100,.6) 60%,rgba(255,140,80,0) 71%)", glow: "none", stars: .5, theme: "#1f1c4a", bld: ["#4a2e5c", "#331f45", "#1c1230"] }
 };
 
 /* ================= Scene ================= */
@@ -1849,7 +1853,7 @@ const LANDMARKS = {
   needle: { clear: [1120, 1180], svg: c => `<path d="M1128 400 L1146 205 L1148 112 L1152 112 L1154 205 L1172 400 L1162 400 L1150 230 L1138 400 Z"/><ellipse cx="1150" cy="104" rx="42" ry="10"/><ellipse cx="1150" cy="92" rx="25" ry="9"/><rect x="1148.5" y="44" width="3" height="44"/>` },
   tower: { clear: [1120, 1180], svg: c => `<rect x="1144" y="120" width="12" height="280"/><rect x="1124" y="98" width="52" height="30" rx="12"/><rect x="1132" y="86" width="36" height="14" rx="6"/><rect x="1148.5" y="40" width="3" height="48"/>` },
   capitol: { clear: [1050, 1250], svg: c => `<rect x="1058" y="330" width="184" height="70"/><rect x="1108" y="292" width="84" height="40"/><path d="M1104 294 Q1150 196 1196 294 Z"/><rect x="1144" y="200" width="12" height="22"/><rect x="1148.5" y="176" width="3" height="26"/>` },
-  palms: { clear: [960, 1230], svg: c => palms(c, [[1000, 170, 26], [1075, 225, -18], [1190, 195, 22]]) },
+  palms: { one: c => palms(c, [[1190, 215, 10]]), clear: [960, 1230], svg: c => palms(c, [[1000, 170, 26], [1075, 225, -18], [1190, 195, 22]]) },
   taipei101: { clear: [1110, 1190], svg: c => `<rect x="1118" y="330" width="64" height="70"/><rect x="1132" y="300" width="36" height="32"/>` +
     Array.from({ length: 8 }, (_, k) => { const y = 274 - 26 * k; return `<path d="M1136 ${y + 26} L1164 ${y + 26} L1170 ${y + 2} L1130 ${y + 2} Z"/>`; }).join("") +
     `<rect x="1141" y="70" width="18" height="24"/><rect x="1148.5" y="22" width="3" height="50"/>` },
@@ -1915,10 +1919,14 @@ function paintScene(state) {
   $("sky").style.background = s.sky; document.body.dataset.sky = p;
   $("stars").style.opacity = s.stars;
   const orb = $("orb");
-  orb.style.background = s.orb;
+  orb.style.background = s.orb; orb.style.width = orb.style.height = p === "night" ? "64px" : "96px";
   orb.style.boxShadow = s.glow;
   orb.style.transform = `translateY(${p === "day" ? 9 : p === "night" ? 11 : 26}vh)`;
-  ["l1", "l2", "l3"].forEach((id, i) => { $(id).innerHTML = buildLayer(c.sky, i, s.bld[i], p); });
+  const flat = () => { document.body.classList.remove("scene3d"); ["l1", "l2", "l3"].forEach((id, i) => { $(id).innerHTML = buildLayer(c.sky, i, s.bld[i], p); }); };
+  if (window.CityScene) {
+    const lm = CITY_LANDMARK[state.city]; document.body.classList.add("scene3d");
+    CityScene.draw({ sky: $("skyc"), far: $("l1"), near: $("l2") }, c.sky, p, LANDMARKS[lm], lm, reduceMotion).then(ok => ok || flat(), flat);
+  } else flat();
   document.querySelector('meta[name="theme-color"]').content = s.theme;
   setWeather(state.city, p);
   return p;
@@ -1986,6 +1994,8 @@ function tzOffsetHours(tz) {
   return Math.round((asTz - asMe) / 900000) / 4;
 }
 
+let sceneWait = 0; // redraw the city when the window really changes size
+window.addEventListener("resize", () => { clearTimeout(sceneWait); sceneWait = setTimeout(() => paintScene(current()), 250); });
 /* parallax */
 if (!reduceMotion) {
   window.addEventListener("pointermove", e => {
@@ -2628,7 +2638,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "62";
+const APP_VERSION = "63";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
