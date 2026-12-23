@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td><b>Focus timer</b> with rain, waves, stream and white noise generated in the browser, zen mode, automatic breaks, and a 12-week heatmap. It keeps counting if you reload or close the page.</td>
-    <td><b>Learn</b>: 181 words with spaced review, and a quiz where <b>you choose the subjects</b>: math, computer science, science, geography, history, money and English. 400 written questions plus 73 kinds of generated ones, so it never runs out. <b>Step-by-step solutions</b>, <b>timed mock exams</b>, accuracy per subject and a mistakes notebook.</td>
+    <td><b>Learn</b>: 181 words with spaced review, and a quiz where <b>you choose the subjects</b>: math, computer science, science, health, humanities, business, arts, engineering, sports and languages. 694 written questions plus 73 kinds of generated ones, so it never runs out. <b>Step-by-step solutions</b>, <b>timed mock exams</b>, accuracy per subject and a mistakes notebook.</td>
   </tr>
 </table>
 

@@ -22,7 +22,7 @@ async def main():
     # nothing is chosen for a new visitor
     ok("asks first, nothing preselected",await pg.is_visible("#qPick") and not await pg.is_visible("#qMain") and await pg.locator("#qGroups [aria-pressed=true]").count()==0 and await pg.is_disabled("#qPickGo"))
     await pg.screenshot(path="pick.png")
-    await pg.click("[data-sub=geo]"); await pg.click("[data-sub=hist]"); await pg.click("[data-sub=alg]"); await pg.click("[data-sub=hist]"); await pg.click("#qPickGo")
+    await E("document.querySelectorAll('#qGroups details').forEach(d=>d.open=true)"); await pg.click("[data-sub=geo]"); await pg.click("[data-sub=hist]"); await pg.click("[data-sub=alg]"); await pg.click("[data-sub=hist]"); await pg.click("#qPickGo")
     k=await E("(()=>{const s={};for(let i=0;i<200;i++){nextQuestion();s[curQ()[0]]=(s[curQ()[0]]||0)+1}return s})()"); ok("only chosen subjects, both appear",set(k)=={"geo","alg"} and min(k.values())>50,k)
     await pg.reload(); await pg.clock.run_for(500); ok("choice is remembered",await pg.is_visible("#qText") and await E("['geo','alg'].includes(curQ()[0])"),await pg.text_content("#qSubs"))
     # keys
@@ -46,7 +46,7 @@ async def main():
     await pg.click("[data-ex=again]"); await pg.goto("about:blank"); await pg.clock.fast_forward(3600000); await pg.goto("http://localhost:8766/index.html"); await pg.clock.run_for(2500)
     ok("time up auto-submits",await E("exam.done&&exam.done.secs===600"),await pg.text_content("#exam .tmsg"))
     await pg.click("[data-ex=close]"); ok("back to practice",await pg.is_visible("#qText"))
-    await E("setSubs(['arith','sci','geo','en']);nextQuestion()"); await E("document.querySelector('.exstart').open=true"); await pg.click("[data-exam='20']"); ok("exam spreads evenly over 4 subjects",await E("Object.values(exam.qs.reduce((a,x)=>(a[x.q[0]]=(a[x.q[0]]||0)+1,a),{})).join()")=="5,5,5,5")
+    await E("setSubs(['arith','chem','geo','en']);nextQuestion()"); await E("document.querySelector('.exstart').open=true"); await pg.click("[data-exam='20']"); ok("exam spreads evenly over 4 subjects",await E("Object.values(exam.qs.reduce((a,x)=>(a[x.q[0]]=(a[x.q[0]]||0)+1,a),{})).join()")=="5,5,5,5")
     await pg.click("[data-ex=quit]"); await pg.click("[data-ex=quit]"); ok("quit",await E("exam===null"))
     await E("wrongs=[3,40,150];store.set('sdb.wrong',wrongs);drawLearn()"); await pg.click("#qSubs"); await pg.click("#qPickWrong"); ok("mistakes practice",await E("wrongs.includes(learn.q)")); await E("document.querySelector('.exstart').open=true"); await pg.click("[data-exam='10']"); ok("notebook exam",await E("exam.qs.length===Math.min(10,wrongs.length)")); await E("exam=null;saveExam();drawLearn()")
     await E("store.set('sdb.subj',{ds:[6,20],net:[9,10],calc:[5,8],en:[12,15],num:[7,9]});showPage('me')"); await pg.click("#tabStats"); await pg.locator("#subjs").scroll_into_view_if_needed(); await E("document.querySelector('#subjs').scrollIntoView({block:'center'})"); await pg.clock.run_for(600); await pg.screenshot(path="subj.png")

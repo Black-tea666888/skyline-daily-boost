@@ -32,7 +32,7 @@ def solve(t):
 async def main():
   async with async_playwright() as p:
     b,c=await ctx(p); pg=await c.new_page(); await pg.goto("http://localhost:8766/index.html"); await pg.wait_for_timeout(600)
-    qs=await pg.evaluate("()=>{const o=[],K=['arith','alg','stat','money','sci','geo'];qgList.forEach((g,i)=>{for(let t=0,k=0;t<900&&k<80;t++){const q=g();if(q&&K.includes(q[0])){k++;o.push([i,...q])}}});return o}")
+    qs=await pg.evaluate("()=>{const o=[],K=['arith','alg','stat','money','phys','chem','geo'];qgList.forEach((g,i)=>{for(let t=0,k=0;t<900&&k<80;t++){const q=g();if(q&&K.includes(q[0])){k++;o.push([i,...q])}}});return o}")
     data=await pg.evaluate("[Object.fromEntries(CAPITALS),Object.fromEntries(ELEMENTS)]"); bad=[]
     for g,sub,t,o,i,e,*st in qs:
         a=o[i]

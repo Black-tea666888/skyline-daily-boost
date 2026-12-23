@@ -876,7 +876,7 @@
   .steps { margin-top: 14px; } .steps ol, .panel .steps ol { list-style: none; margin: 0; padding: 0 0 0 18px; display: block; border-left: 2px solid var(--a2); }
   .steps li, .panel .steps li, .panel .exrev .steps li { display: block; margin: 0; padding: 7px 0; background: none; border-radius: 0; font-size: 1.02rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
   .steps li:last-child { font-weight: 600; } .steps li.new { animation: rise .4s cubic-bezier(.2, .9, .3, 1) both; }
-  .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } .qpick h3 { margin: 12px 0 0; font-size: .82rem; font-weight: 600; color: var(--muted); } .qpick .qacts { gap: 7px; margin-top: 6px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
+  .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } #qGroups { margin-top: 10px; } #qGroups .fold:first-child > summary { border-top: 0; } #qGroups summary .qn { margin-left: auto; font-size: .82rem; font-weight: 500; color: var(--muted); } .qpick .qacts { gap: 7px; margin: 0 0 14px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
   .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sGrid { grid-template-columns: minmax(0, 1fr); } #sGrid .srow { min-width: 0; } #sGrid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
   #langSel { margin: 0; } .now span { display: inline-block; white-space: pre; } .now span:not(:empty) + span:not(:empty)::before { content: none; } .now span:not(:empty):has(+ span:not(:empty))::after { content: " · "; } :lang(ja) { word-break: auto-phrase; }
@@ -1561,8 +1561,8 @@ Object.assign(UI.zh, {
   signedOut: "已登出，資料只存在這台裝置", signOutQ: "再按一次登出", syncErr: "同步失敗，稍後會再試", syncErrPerm: "同步失敗：雲端資料庫拒絕存取。請確認 Firebase 的 Firestore 規則已經發佈。", syncErrNet: "同步失敗：目前沒有網路，連上後會自動同步。",
   learnTab: "學習", speak: "發音", qNext: "下一題", wNext: "換一個單字", right: "答對了！", wrong: "正確答案是",
   score: (c, t) => t ? `答對 ${c}／${t}（${Math.round(c / t * 100)}%）` : "每日練習",
-  subj: { arith: "算術", alg: "代數與幾何", stat: "統計與機率", calc: "微積分", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", sci: "自然科學", geo: "世界地理", hist: "歷史", money: "理財與經濟", en: "英文", cs: "電腦科學", zh: "國文" },
-  grp: { math: "數學", comp: "電腦科學", world: "認識世界", lang: "語言", own: "自己加的題目" }, pickT: "想練什麼？可以選好幾個。", pickGo: "開始",
+  subj: { arith: "算術", alg: "代數與幾何", stat: "統計與機率", calc: "微積分", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", sci: "自然科學", ai: "人工智慧", sec: "資訊安全", phys: "物理", chem: "化學", bio: "生物", astro: "天文", earth: "地球與環境", body: "人體與健康", nutri: "營養與飲食", psych: "心理學", civ: "社會與政治", law: "法律", phil: "哲學", relig: "宗教與神話", biz: "商業與行銷", acct: "會計", art: "美術", music: "音樂", lit: "文學", film: "電影與攝影", des: "設計與建築", eng: "工程", sport: "運動", ling: "世界語言", geo: "世界地理", hist: "歷史", money: "理財與經濟", en: "英文", cs: "電腦科學", zh: "國文" },
+  grp: { math: "數學", comp: "電腦科學", nat: "自然科學", health: "健康與心理", soc: "人文與社會", biz: "商業與理財", arts: "藝術與文化", life: "工程與運動", lang: "語言", own: "自己加的題目" }, allOf: "全部", pickT: "想練什麼？可以選好幾個。", pickGo: "開始",
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
   cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
@@ -1653,8 +1653,8 @@ Object.assign(UI.en, {
   signedOut: "Signed out. Data stays on this device only.", signOutQ: "Tap again to sign out", syncErr: "Sync failed. Will retry.", syncErrPerm: "Sync failed: the cloud database refused access. Check that the Firestore rules are published in Firebase.", syncErrNet: "Sync failed: you're offline. It will sync when you're back online.",
   learnTab: "Learn", speak: "Listen", qNext: "Next question", wNext: "New word", right: "Correct!", wrong: "The answer is",
   score: (c, t) => t ? `${c}/${t} correct (${Math.round(c / t * 100)}%)` : "Daily practice",
-  subj: { arith: "Arithmetic", alg: "Algebra & geometry", stat: "Statistics", calc: "Calculus", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", sci: "Science", geo: "World geography", hist: "History", money: "Money & economics", en: "English", cs: "Computer science", zh: "Chinese" },
-  grp: { math: "Math", comp: "Computer science", world: "The world", lang: "Language", own: "Your own questions" }, pickT: "What do you want to practice? Pick as many as you like.", pickGo: "Start",
+  subj: { arith: "Arithmetic", alg: "Algebra & geometry", stat: "Statistics", calc: "Calculus", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", sci: "Science", ai: "AI", sec: "Cybersecurity", phys: "Physics", chem: "Chemistry", bio: "Biology", astro: "Astronomy", earth: "Earth & environment", body: "Body & health", nutri: "Food & nutrition", psych: "Psychology", civ: "Society & politics", law: "Law", phil: "Philosophy", relig: "Religion & myths", biz: "Business & marketing", acct: "Accounting", art: "Art", music: "Music", lit: "Literature", film: "Film & photography", des: "Design & architecture", eng: "Engineering", sport: "Sports", ling: "World languages", geo: "World geography", hist: "History", money: "Money & economics", en: "English", cs: "Computer science", zh: "Chinese" },
+  grp: { math: "Math", comp: "Computer science", nat: "Natural science", health: "Health & mind", soc: "Humanities & society", biz: "Business & money", arts: "Arts & culture", life: "Engineering & sports", lang: "Language", own: "Your own questions" }, allOf: "All", pickT: "What do you want to practice? Pick as many as you like.", pickGo: "Start",
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
   cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
@@ -2628,7 +2628,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "61";
+const APP_VERSION = "62";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -3551,26 +3551,26 @@ const QUIZ = [
   ["stat", "What is the total probability of all possible outcomes?", ["1", "0", "100", "It depends"], 0, "Something must happen, so the probabilities add up to 1."],
   ["stat", "A larger random sample usually makes the standard error…", ["smaller", "larger", "zero", "negative"], 0, "The standard error is the standard deviation divided by √n."],
   ["stat", "What is a false positive?", ["A test says yes when the truth is no", "A test says no when the truth is yes", "A correct yes", "A correct no"], 0, "It is also called a type I error."],
-  ["sci", "What force keeps the planets in orbit around the Sun?", ["Gravity", "Magnetism", "Friction", "Air pressure"], 0, "Gravity pulls each planet toward the Sun."],
-  ["sci", "Which gas do plants take in for photosynthesis?", ["Carbon dioxide", "Oxygen", "Nitrogen", "Hydrogen"], 0, "Plants use carbon dioxide, water and light to make sugar, and release oxygen."],
-  ["sci", "Which gas makes up most of Earth's atmosphere?", ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], 0, "Nitrogen is about 78% and oxygen about 21%."],
-  ["sci", "What is the center of an atom called?", ["Nucleus", "Electron", "Molecule", "Shell"], 0, "The nucleus holds the protons and neutrons."],
-  ["sci", "Which particle has a negative charge?", ["Electron", "Proton", "Neutron", "Nucleus"], 0, "Protons are positive and neutrons have no charge."],
-  ["sci", "What part of the cell holds most of its DNA in animals and plants?", ["Nucleus", "Cell membrane", "Ribosome", "Vacuole"], 0, "Mitochondria also hold a small amount of DNA."],
-  ["sci", "What do mitochondria mainly do?", ["Release energy the cell can use", "Store genes", "Digest waste", "Build cell walls"], 0, "They make most of the cell's ATP."],
-  ["sci", "What is a pH of 7 at room temperature?", ["Neutral", "Acidic", "Basic", "Explosive"], 0, "Below 7 is acidic and above 7 is basic."],
-  ["sci", "Which planet is the largest in our solar system?", ["Jupiter", "Saturn", "Earth", "Neptune"], 0, "Jupiter has more mass than all the other planets combined."],
-  ["sci", "What causes the seasons on Earth?", ["The tilt of Earth's axis", "The distance from the Sun", "The Moon's gravity", "Ocean currents"], 0, "The tilt changes how directly sunlight falls on each half of the Earth."],
-  ["sci", "What travels fastest in empty space?", ["Light", "Sound", "A rocket", "Wind"], 0, "Light moves at about 300,000 km per second. Sound cannot travel through empty space."],
-  ["sci", "What is the process of a liquid turning into a gas called?", ["Evaporation", "Condensation", "Freezing", "Melting"], 0, "Condensation is the reverse."],
-  ["sci", "Which blood cells carry oxygen?", ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"], 0, "They contain hemoglobin, which binds oxygen."],
-  ["sci", "What is the SI unit of force?", ["Newton", "Joule", "Watt", "Pascal"], 0, "1 newton gives 1 kg an acceleration of 1 m/s²."],
-  ["sci", "What does an object do if no net force acts on it?", ["Keeps its velocity", "Slows down", "Speeds up", "Falls"], 0, "This is Newton's first law."],
-  ["sci", "Which waves need a material to travel through?", ["Sound waves", "Light waves", "Radio waves", "X-rays"], 0, "Electromagnetic waves can cross empty space."],
-  ["sci", "What is the chemical formula of table salt?", ["NaCl", "KCl", "H₂O", "CO₂"], 0, "It is made of sodium and chlorine."],
-  ["sci", "What do antibiotics work against?", ["Bacteria", "Viruses", "All germs", "Allergies"], 0, "They do not work on viral infections such as the common cold."],
-  ["sci", "How long does Earth take to go around the Sun?", ["About 365 days", "24 hours", "About 30 days", "10 years"], 0, "One spin on its axis takes about 24 hours."],
-  ["sci", "Which layer of the atmosphere holds most of the ozone?", ["Stratosphere", "Troposphere", "Mesosphere", "Thermosphere"], 0, "The ozone layer absorbs much of the Sun's ultraviolet light."],
+  ["phys", "What force keeps the planets in orbit around the Sun?", ["Gravity", "Magnetism", "Friction", "Air pressure"], 0, "Gravity pulls each planet toward the Sun."],
+  ["bio", "Which gas do plants take in for photosynthesis?", ["Carbon dioxide", "Oxygen", "Nitrogen", "Hydrogen"], 0, "Plants use carbon dioxide, water and light to make sugar, and release oxygen."],
+  ["earth", "Which gas makes up most of Earth's atmosphere?", ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], 0, "Nitrogen is about 78% and oxygen about 21%."],
+  ["chem", "What is the center of an atom called?", ["Nucleus", "Electron", "Molecule", "Shell"], 0, "The nucleus holds the protons and neutrons."],
+  ["chem", "Which particle has a negative charge?", ["Electron", "Proton", "Neutron", "Nucleus"], 0, "Protons are positive and neutrons have no charge."],
+  ["bio", "What part of the cell holds most of its DNA in animals and plants?", ["Nucleus", "Cell membrane", "Ribosome", "Vacuole"], 0, "Mitochondria also hold a small amount of DNA."],
+  ["bio", "What do mitochondria mainly do?", ["Release energy the cell can use", "Store genes", "Digest waste", "Build cell walls"], 0, "They make most of the cell's ATP."],
+  ["chem", "What is a pH of 7 at room temperature?", ["Neutral", "Acidic", "Basic", "Explosive"], 0, "Below 7 is acidic and above 7 is basic."],
+  ["astro", "Which planet is the largest in our solar system?", ["Jupiter", "Saturn", "Earth", "Neptune"], 0, "Jupiter has more mass than all the other planets combined."],
+  ["earth", "What causes the seasons on Earth?", ["The tilt of Earth's axis", "The distance from the Sun", "The Moon's gravity", "Ocean currents"], 0, "The tilt changes how directly sunlight falls on each half of the Earth."],
+  ["phys", "What travels fastest in empty space?", ["Light", "Sound", "A rocket", "Wind"], 0, "Light moves at about 300,000 km per second. Sound cannot travel through empty space."],
+  ["chem", "What is the process of a liquid turning into a gas called?", ["Evaporation", "Condensation", "Freezing", "Melting"], 0, "Condensation is the reverse."],
+  ["body", "Which blood cells carry oxygen?", ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"], 0, "They contain hemoglobin, which binds oxygen."],
+  ["phys", "What is the SI unit of force?", ["Newton", "Joule", "Watt", "Pascal"], 0, "1 newton gives 1 kg an acceleration of 1 m/s²."],
+  ["phys", "What does an object do if no net force acts on it?", ["Keeps its velocity", "Slows down", "Speeds up", "Falls"], 0, "This is Newton's first law."],
+  ["phys", "Which waves need a material to travel through?", ["Sound waves", "Light waves", "Radio waves", "X-rays"], 0, "Electromagnetic waves can cross empty space."],
+  ["chem", "What is the chemical formula of table salt?", ["NaCl", "KCl", "H₂O", "CO₂"], 0, "It is made of sodium and chlorine."],
+  ["body", "What do antibiotics work against?", ["Bacteria", "Viruses", "All germs", "Allergies"], 0, "They do not work on viral infections such as the common cold."],
+  ["astro", "How long does Earth take to go around the Sun?", ["About 365 days", "24 hours", "About 30 days", "10 years"], 0, "One spin on its axis takes about 24 hours."],
+  ["earth", "Which layer of the atmosphere holds most of the ozone?", ["Stratosphere", "Troposphere", "Mesosphere", "Thermosphere"], 0, "The ozone layer absorbs much of the Sun's ultraviolet light."],
   ["geo", "Which is the largest ocean?", ["Pacific", "Atlantic", "Indian", "Arctic"], 0, "It covers about a third of Earth's surface."],
   ["geo", "Which is the largest continent by area?", ["Asia", "Africa", "North America", "Europe"], 0, "Asia is also the continent with the most people."],
   ["geo", "Which is the smallest continent?", ["Australia", "Europe", "Antarctica", "South America"], 0, "It is also the flattest."],
@@ -3713,20 +3713,249 @@ const QUIZ = [
   ["geo", "When it is summer in the northern hemisphere, what season is it in the southern hemisphere?", ["Summer", "Spring", "Winter", "Autumn"], 2, "Earth's axis is tilted, so one half leans toward the Sun while the other leans away."],
   ["geo", "A city is at UTC+9 and another is at UTC−5. How many hours apart are they?", ["4 hours", "14 hours", "12 hours", "9 hours"], 1, "9 − (−5) = 14."],
   ["geo", "It is 10:00 in London (UTC+0). What time is it in Tokyo (UTC+9)?", ["19:00", "01:00", "18:00", "21:00"], 0, "Tokyo is 9 hours ahead."],
-  ["sci", "A 2 kg object accelerates at 3 m/s². What net force acts on it?", ["1.5 N", "5 N", "9 N", "6 N"], 3, "F = ma."],
-  ["sci", "A block has a mass of 60 g and a volume of 20 cm³. What is its density?", ["40 g/cm³", "0.33 g/cm³", "3 g/cm³", "1,200 g/cm³"], 2, "Density is mass divided by volume."],
-  ["sci", "A 12 V battery drives a current through a 4 Ω resistor. What is the current?", ["48 A", "3 A", "0.33 A", "8 A"], 1, "Ohm's law: I = V/R."],
-  ["sci", "What is 25 °C in degrees Fahrenheit?", ["77 °F", "45 °F", "81 °F", "57 °F"], 0, "F = C × 9/5 + 32."],
-  ["sci", "A device uses 1,000 W for 3 hours. How much energy is that?", ["30 kWh", "3,000 kWh", "0.33 kWh", "3 kWh"], 3, "Energy is power multiplied by time."],
-  ["sci", "An object speeds up from 5 m/s to 20 m/s in 3 s. What is its acceleration?", ["15 m/s²", "6.7 m/s²", "5 m/s²", "25 m/s²"], 2, "Acceleration is the change in speed divided by the time."],
-  ["sci", "A 10 kg box is lifted 2 m. With g = 10 m/s², how much potential energy does it gain?", ["50 J", "200 J", "20 J", "120 J"], 1, "E = mgh."],
-  ["sci", "What is the kinetic energy of a 4 kg object moving at 3 m/s?", ["18 J", "12 J", "36 J", "6 J"], 0, "E = ½mv²."],
-  ["sci", "How many atoms are in one molecule of H₂SO₄?", ["8", "6", "3", "7"], 3, "2 hydrogen, 1 sulfur and 4 oxygen."],
-  ["sci", "An atom has 11 protons and 12 neutrons. What is its mass number?", ["1", "12", "23", "11"], 2, "Mass number counts protons and neutrons."],
-  ["sci", "A sample has a half-life of 5 years. What fraction is left after 15 years?", ["1/4", "1/8", "1/6", "1/3"], 1, "Three half-lives pass."],
-  ["sci", "A wave has a frequency of 5 Hz and a wavelength of 2 m. How fast does it travel?", ["10 m/s", "2.5 m/s", "0.4 m/s", "7 m/s"], 0, "v = fλ."],
-  ["sci", "What does a catalyst do in a chemical reaction?", ["Adds mass to the products", "Stops it completely", "Turns into the main product", "Speeds it up without being used up"], 3, "It lowers the energy needed to start the reaction."],
-  ["sci", "Which organ pumps blood around the body?", ["Lung", "Liver", "Heart", "Kidney"], 2, "The right side sends blood to the lungs and the left side sends it to the rest of the body."],
+  ["phys", "A 2 kg object accelerates at 3 m/s². What net force acts on it?", ["1.5 N", "5 N", "9 N", "6 N"], 3, "F = ma."],
+  ["phys", "A block has a mass of 60 g and a volume of 20 cm³. What is its density?", ["40 g/cm³", "0.33 g/cm³", "3 g/cm³", "1,200 g/cm³"], 2, "Density is mass divided by volume."],
+  ["phys", "A 12 V battery drives a current through a 4 Ω resistor. What is the current?", ["48 A", "3 A", "0.33 A", "8 A"], 1, "Ohm's law: I = V/R."],
+  ["phys", "What is 25 °C in degrees Fahrenheit?", ["77 °F", "45 °F", "81 °F", "57 °F"], 0, "F = C × 9/5 + 32."],
+  ["phys", "A device uses 1,000 W for 3 hours. How much energy is that?", ["30 kWh", "3,000 kWh", "0.33 kWh", "3 kWh"], 3, "Energy is power multiplied by time."],
+  ["phys", "An object speeds up from 5 m/s to 20 m/s in 3 s. What is its acceleration?", ["15 m/s²", "6.7 m/s²", "5 m/s²", "25 m/s²"], 2, "Acceleration is the change in speed divided by the time."],
+  ["phys", "A 10 kg box is lifted 2 m. With g = 10 m/s², how much potential energy does it gain?", ["50 J", "200 J", "20 J", "120 J"], 1, "E = mgh."],
+  ["phys", "What is the kinetic energy of a 4 kg object moving at 3 m/s?", ["18 J", "12 J", "36 J", "6 J"], 0, "E = ½mv²."],
+  ["chem", "How many atoms are in one molecule of H₂SO₄?", ["8", "6", "3", "7"], 3, "2 hydrogen, 1 sulfur and 4 oxygen."],
+  ["chem", "An atom has 11 protons and 12 neutrons. What is its mass number?", ["1", "12", "23", "11"], 2, "Mass number counts protons and neutrons."],
+  ["chem", "A sample has a half-life of 5 years. What fraction is left after 15 years?", ["1/4", "1/8", "1/6", "1/3"], 1, "Three half-lives pass."],
+  ["phys", "A wave has a frequency of 5 Hz and a wavelength of 2 m. How fast does it travel?", ["10 m/s", "2.5 m/s", "0.4 m/s", "7 m/s"], 0, "v = fλ."],
+  ["chem", "What does a catalyst do in a chemical reaction?", ["Adds mass to the products", "Stops it completely", "Turns into the main product", "Speeds it up without being used up"], 3, "It lowers the energy needed to start the reaction."],
+  ["body", "Which organ pumps blood around the body?", ["Lung", "Liver", "Heart", "Kidney"], 2, "The right side sends blood to the lungs and the left side sends it to the rest of the body."],
+  ["acct", "What is an audit?", ["An independent check of financial records", "A product test", "A job interview", "A sales meeting"], 0, "It gives outsiders more confidence in the numbers."],
+  ["ai", "What is overfitting?", ["A model is too small to store", "A model memorizes its training data and does badly on new data", "A computer gets too hot", "Data is deleted by mistake"], 1, "Testing on unseen data reveals it."],
+  ["eng", "Why are triangles common in bridges and towers?", ["They are cheaper to paint", "They weigh nothing", "They keep their shape under load", "They look like mountains"], 2, "A square can lean over, but a triangle cannot without changing a side."],
+  ["nutri", "What are chickpeas, tahini, lemon and garlic blended to make?", ["Guacamole", "Pesto", "Salsa", "Hummus"], 3, "Tahini is a paste of sesame seeds."],
+  ["sport", "What is the score of zero called in tennis?", ["Love", "Blank", "Duck", "Nil"], 0, "Points then go 15, 30 and 40."],
+  ["psych", "What is the placebo effect?", ["Learning by copying", "Feeling better because you expect a treatment to work", "Side effects of surgery", "Losing long-term memory"], 1, "Drug trials compare against a placebo for this reason."],
+  ["eng", "What does a civil engineer mainly design?", ["Clothes", "Medicines", "Structures such as roads and bridges", "Computer games"], 2, "Water and rail systems are part of the field too."],
+  ["chem", "What forms when an acid and a base neutralize each other?", ["Pure oxygen", "Only a gas", "A metal", "A salt and water"], 3, "Hydrochloric acid and sodium hydroxide give table salt and water."],
+  ["film", "In photography, what does a wider aperture let in?", ["More light", "More sound", "More color", "More pixels"], 0, "It also makes the background blurrier."],
+  ["phys", "What is the SI unit of power?", ["Ampere", "Watt", "Joule", "Volt"], 1, "One watt is one joule per second."],
+  ["art", "What does perspective do in a drawing?", ["Speeds up drying", "Makes colors brighter", "Creates a sense of depth", "Removes shadows"], 2, "Parallel lines appear to meet at a vanishing point."],
+  ["astro", "Which planet has the most visible ring system?", ["Mars", "Mercury", "Venus", "Saturn"], 3, "The rings are mostly pieces of ice."],
+  ["music", "What does \"allegro\" tell a musician to do?", ["Play fast", "Play slowly", "Play softly", "Stop"], 0, "\"Adagio\" means slow."],
+  ["lit", "Who wrote Frankenstein?", ["Edgar Allan Poe", "Mary Shelley", "Agatha Christie", "Bram Stoker"], 1, "Bram Stoker wrote Dracula."],
+  ["music", "Who composed the Ninth Symphony with \"Ode to Joy\"?", ["Frédéric Chopin", "Johann Sebastian Bach", "Ludwig van Beethoven", "Wolfgang Amadeus Mozart"], 2, "He was almost completely deaf when he finished it."],
+  ["acct", "What is inventory?", ["The office rent", "A list of debts", "A type of loan", "Goods held for sale or production"], 3, "It is a current asset."],
+  ["sec", "What does encryption do?", ["Makes data unreadable without the key", "Speeds up a computer", "Makes files public", "Deletes old files"], 0, "It protects data that is stored or sent."],
+  ["body", "Which organ filters blood to make urine?", ["The spleen", "The kidneys", "The lungs", "The heart"], 1, "Most people have two."],
+  ["phys", "What happens to most materials when they are heated?", ["They become magnetic", "They shrink", "They expand", "They lose mass"], 2, "The particles move faster and take up more space."],
+  ["art", "Which artist made The Great Wave off Kanagawa?", ["Yayoi Kusama", "Utamaro", "Hiroshige", "Hokusai"], 3, "It is a woodblock print."],
+  ["ling", "What does \"bonjour\" mean in French?", ["Hello, good day", "Thank you", "Good night", "See you tomorrow"], 0, "\"Bonne nuit\" means good night."],
+  ["chem", "Which kind of bond shares electrons between atoms?", ["Magnetic", "Covalent", "Nuclear", "Ionic"], 1, "An ionic bond forms when electrons are transferred."],
+  ["film", "What does an editor do in filmmaking?", ["Records the sound on set", "Writes the reviews", "Chooses and joins the shots", "Designs the costumes"], 2, "Editing shapes the rhythm of a film."],
+  ["civ", "Which branch of government usually makes laws?", ["Judicial", "Executive", "Military", "Legislative"], 3, "The executive carries laws out and the judiciary interprets them."],
+  ["sec", "What does HTTPS protect?", ["Data moving between your browser and the site", "The battery", "The screen from dust", "A site from having false content"], 0, "A scam site can also use HTTPS, so check the address too."],
+  ["phys", "What does a lever do?", ["Creates energy", "Trades distance for force", "Stores electricity", "Removes gravity"], 1, "A longer arm needs less force but moves further."],
+  ["psych", "Who founded psychoanalysis?", ["Ivan Pavlov", "B. F. Skinner", "Sigmund Freud", "Abraham Maslow"], 2, "It focuses on unconscious thoughts."],
+  ["nutri", "What does yeast release that makes bread rise?", ["Oxygen", "Salt", "Oil", "Carbon dioxide"], 3, "The bubbles are trapped in the dough."],
+  ["relig", "In Norse mythology, who carries the hammer Mjölnir?", ["Thor", "Loki", "Odin", "Freya"], 0, "Thor is the god of thunder."],
+  ["phil", "Which text is traditionally credited to Laozi?", ["The Republic", "Tao Te Ching", "Leviathan", "The Prince"], 1, "It is a central text of Taoism."],
+  ["art", "Which artist helped create Cubism?", ["Johannes Vermeer", "Frida Kahlo", "Pablo Picasso", "Claude Monet"], 2, "Georges Braque developed it with him."],
+  ["chem", "What is rust mainly made of?", ["Pure carbon", "Silver chloride", "Copper sulfate", "Iron oxide"], 3, "Iron reacts with oxygen and water."],
+  ["psych", "Which study method is best for showing cause and effect?", ["A controlled experiment", "A survey of opinions", "A single interview", "A diary"], 0, "Only the tested factor differs between groups."],
+  ["sport", "Which stroke is usually the fastest in swimming?", ["Backstroke", "Front crawl", "Breaststroke", "Butterfly"], 1, "Swimmers normally choose it in freestyle races."],
+  ["biz", "What is market share?", ["A discount for members", "The size of a shop", "A company's part of total sales in a market", "The price of one share"], 2, "$20 of sales in a $100 market is a 20% share."],
+  ["art", "Who painted the ceiling of the Sistine Chapel?", ["Leonardo da Vinci", "Caravaggio", "Titian", "Michelangelo"], 3, "He worked on it from 1508 to 1512."],
+  ["earth", "What is the water cycle?", ["Water moving between sea, air and land", "Water turning into rock", "Rivers flowing uphill", "Water leaving Earth for space"], 0, "Evaporation, condensation and rain are parts of it."],
+  ["phil", "Which philosopher said \"I think, therefore I am\"?", ["Confucius", "René Descartes", "Karl Marx", "Plato"], 1, "He wrote it while searching for something that could not be doubted."],
+  ["ling", "What is the Korean alphabet called?", ["Kanji", "Pinyin", "Hangul", "Hiragana"], 2, "It was created in the 15th century under King Sejong."],
+  ["nutri", "Which vitamin can skin make in sunlight?", ["Vitamin B12", "Vitamin C", "Vitamin K", "Vitamin D"], 3, "It helps the body absorb calcium."],
+  ["des", "What does an architect's floor plan show?", ["A building seen from above, level by level", "Only the roof", "The cost of materials", "The view from the street"], 0, "A drawing of an outside face is called an elevation."],
+  ["chem", "What is a mixture of metals called?", ["An isotope", "An alloy", "An ion", "A salt"], 1, "Bronze is an alloy of copper and tin."],
+  ["ai", "What is bias in an AI system?", ["A fast response", "A secret code", "Results that are unfairly tilted toward or against some groups", "A missing cable"], 2, "It often comes from the data."],
+  ["astro", "What is the Sun?", ["A comet", "A planet", "A moon", "A star"], 3, "It produces energy by nuclear fusion."],
+  ["civ", "What is urbanization?", ["A growing share of people living in cities", "People moving to other planets", "Cities losing all their roads", "Farms becoming forests"], 0, "Work and services draw people to cities."],
+  ["eng", "What does a gear train change?", ["Heat and sound", "Speed and turning force", "Voltage and light", "Color and weight"], 1, "More speed comes with less turning force."],
+  ["acct", "What is depreciation?", ["A sudden rise in sales", "A tax refund", "Spreading an asset's cost over its useful life", "Money owed by customers"], 2, "A delivery van loses value as it is used."],
+  ["relig", "Which festival is known as the Hindu festival of lights?", ["Easter", "Vesak", "Hanukkah", "Diwali"], 3, "Lamps are lit in many homes."],
+  ["body", "What does a vaccine train?", ["The immune system", "The eyes", "The muscles", "The digestive system"], 0, "It lets the body recognize a germ before a real infection."],
+  ["sec", "What does two-factor authentication add?", ["A faster login", "A second proof of who you are", "A second password hint", "A bigger screen"], 1, "It might be a code from your phone."],
+  ["astro", "What does a light-year measure?", ["Brightness", "Speed", "Distance", "Time"], 2, "It is how far light travels in one year."],
+  ["des", "Which design school began in Weimar, Germany, in 1919?", ["De Stijl", "Arts and Crafts", "Memphis", "Bauhaus"], 3, "It joined art, craft and industry."],
+  ["law", "What is a contract?", ["An agreement the law can enforce", "A court building", "A type of tax", "A police report"], 0, "It usually needs an offer and an acceptance."],
+  ["nutri", "Which grain is used to make traditional sushi?", ["Barley", "Rice", "Corn", "Oats"], 1, "The rice is seasoned with vinegar."],
+  ["astro", "Which planet is known as the Red Planet?", ["Neptune", "Mercury", "Mars", "Jupiter"], 2, "Iron oxide in its soil gives it the color."],
+  ["biz", "What does SWOT stand for?", ["Sales, wages, output, taxes", "Supply, work, orders, trade", "Systems, websites, offices, teams", "Strengths, weaknesses, opportunities, threats"], 3, "Strengths and weaknesses are internal, the other two external."],
+  ["civ", "What does a census do?", ["Counts and describes a population", "Chooses a president", "Trains soldiers", "Sets the price of food"], 0, "Governments use it to plan services."],
+  ["bio", "What is the basic unit of life?", ["The tissue", "The cell", "The atom", "The organ"], 1, "Every living thing is made of one or more cells."],
+  ["ai", "What does a language model predict?", ["The user's age", "Stock prices", "What text is likely to come next", "Tomorrow's weather"], 2, "Long answers are built one small piece at a time."],
+  ["law", "What does a trademark protect?", ["A recipe idea", "A scientific law", "A medical record", "A brand name or logo"], 3, "It helps buyers know who made a product."],
+  ["nutri", "What does it mean to simmer food?", ["Cook it just below boiling", "Freeze it quickly", "Fry it in deep oil", "Eat it raw"], 0, "Small bubbles rise gently."],
+  ["lit", "Who wrote the novel 1984?", ["H. G. Wells", "George Orwell", "Ray Bradbury", "Aldous Huxley"], 1, "He also wrote Animal Farm."],
+  ["sport", "How long is a marathon?", ["45.5 km", "21.0975 km", "42.195 km", "40 km"], 2, "A half marathon is 21.0975 km."],
+  ["civ", "What did the Universal Declaration of Human Rights set out in 1948?", ["Limits on fishing", "Borders of new countries", "Rules for world trade", "Rights that belong to every person"], 3, "The UN General Assembly adopted it."],
+  ["bio", "Which animals feed their young with milk?", ["Mammals", "Reptiles", "Birds", "Fish"], 0, "Whales and bats are mammals too."],
+  ["des", "Why does strong contrast between text and background matter?", ["It saves paper", "It makes text easier to read", "It hides mistakes", "It makes files smaller"], 1, "It helps people with low vision most of all."],
+  ["biz", "What does B2B mean?", ["Back to basics", "Buy two, get two", "Business to business", "Bank to bank"], 2, "Selling to shoppers is called B2C."],
+  ["psych", "What is the bystander effect?", ["Crowds always make better choices", "Memories fade with age", "People run faster in groups", "People are less likely to help when others are present"], 3, "Asking one specific person for help reduces it."],
+  ["ling", "Which language has the most native speakers?", ["Mandarin Chinese", "Hindi", "English", "Spanish"], 0, "English has more speakers when second-language speakers are included."],
+  ["eng", "What does a thermostat do?", ["Measures wind", "Keeps a temperature near a set point", "Generates power", "Filters water"], 1, "It is a simple feedback control system."],
+  ["sport", "In chess, which piece can only move diagonally?", ["Rook", "Knight", "Bishop", "King"], 2, "Each bishop stays on one color."],
+  ["phil", "What is an ad hominem argument?", ["Asking a question", "Using statistics", "Quoting an expert", "Attacking the person instead of the argument"], 3, "It is a logical fallacy."],
+  ["ai", "Which test did Alan Turing propose for machine intelligence?", ["Whether a person can tell it from a human in conversation", "Whether it can lift a weight", "Whether it can win at chess", "Whether it can draw a circle"], 0, "He described it in a paper in 1950."],
+  ["relig", "Which religion was founded on the teachings of Siddhartha Gautama?", ["Hinduism", "Buddhism", "Shinto", "Judaism"], 1, "He became known as the Buddha."],
+  ["film", "What are subtitles for?", ["Listing the actors", "Adding color", "Showing spoken words as text", "Setting the volume"], 2, "They help deaf viewers and people who speak other languages."],
+  ["film", "What is a screenplay?", ["A type of camera", "The music of a film", "The cinema screen", "The written text of a film"], 3, "It contains dialogue and scene descriptions."],
+  ["earth", "What is melted rock called once it reaches the surface?", ["Lava", "Magma", "Granite", "Ash"], 0, "It is called magma while it is underground."],
+  ["psych", "What does short-term memory do?", ["Controls breathing", "Holds a small amount of information briefly", "Creates dreams", "Stores everything forever"], 1, "Repeating or using information helps move it to long-term memory."],
+  ["civ", "What does sociology study?", ["How cells divide", "How metals melt", "How people live together in groups", "How planets move"], 2, "It looks at families, cities, classes and cultures."],
+  ["chem", "What is an ion?", ["A very large molecule", "An atom without protons", "A particle of light", "An atom or group of atoms with an electric charge"], 3, "It forms when electrons are gained or lost."],
+  ["relig", "Which religion began in Japan and honors spirits called kami?", ["Shinto", "Sikhism", "Jainism", "Taoism"], 0, "Its shrines are often marked by torii gates."],
+  ["eng", "What does a transistor do in electronics?", ["Produces light only", "Switches or amplifies a signal", "Stores water", "Measures distance"], 1, "A modern chip contains billions of them."],
+  ["law", "What is a plaintiff?", ["The person who judges a case", "A witness to a crime", "The person who brings a civil case", "A prison guard"], 2, "The person being sued is the defendant."],
+  ["ai", "What is an AI hallucination?", ["A picture that moves", "A computer virus", "A slow internet link", "A confident answer that is false"], 3, "Important answers should be checked with a source."],
+  ["civ", "What is a democracy?", ["A system where people choose their leaders or laws", "A country with no laws", "Rule by the army", "Rule by one family forever"], 0, "It can be direct or through elected representatives."],
+  ["law", "What is a precedent?", ["The first page of a law", "An earlier decision used as a guide", "A secret vote", "A payment before trial"], 1, "Courts in common-law countries rely on it heavily."],
+  ["des", "Which building style uses pointed arches and flying buttresses?", ["Modernist", "Art Deco", "Gothic", "Brutalist"], 2, "Notre-Dame de Paris is an example."],
+  ["lit", "Who wrote The Tale of Genji?", ["Sei Shōnagon", "Natsume Sōseki", "Haruki Murakami", "Murasaki Shikibu"], 3, "She wrote it in Japan about a thousand years ago."],
+  ["chem", "What does the atomic number of an element count?", ["Protons", "Molecules", "Electron shells", "Neutrons"], 0, "Every atom of an element has the same number of protons."],
+  ["earth", "What is composting?", ["Melting metal cans", "Turning food and plant waste into soil material", "Burning plastic", "Filtering sea water"], 1, "Microbes break the waste down."],
+  ["art", "Which Mexican artist is famous for her self-portraits?", ["Tamara de Lempicka", "Georgia O'Keeffe", "Frida Kahlo", "Mary Cassatt"], 2, "Many show her pain and her heritage."],
+  ["astro", "Which planet is closest to the Sun?", ["Venus", "Mars", "Earth", "Mercury"], 3, "Venus is second and Earth is third."],
+  ["des", "What does universal design aim for?", ["Products that as many people as possible can use", "The lowest price", "One product for the whole universe", "The newest technology"], 0, "A ramp helps wheelchairs, strollers and suitcases."],
+  ["des", "In which city is the Taj Mahal?", ["New Delhi", "Agra", "Mumbai", "Jaipur"], 1, "It was built as a tomb for Mumtaz Mahal."],
+  ["bio", "What is the study of heredity called?", ["Ecology", "Botany", "Genetics", "Geology"], 2, "It studies how traits pass from parents to offspring."],
+  ["body", "What does insulin help control?", ["Bone length", "Hair color", "Hearing", "Blood sugar"], 3, "It is made in the pancreas."],
+  ["acct", "Revenue is $900 and expenses are $650. What is the profit?", ["$250", "$150", "$1,550", "$350"], 0, "900 − 650 = 250."],
+  ["nutri", "A lack of which vitamin causes scurvy?", ["Vitamin D", "Vitamin C", "Vitamin A", "Vitamin E"], 1, "Sailors once prevented it with citrus fruit."],
+  ["ai", "What is supervised learning?", ["Learning with no data", "Learning only from rewards", "Learning from examples with correct answers", "A person typing each output"], 2, "Sorting email into spam and not spam is an example."],
+  ["biz", "What are the 4 Ps of marketing?", ["Paper, print, post, public", "People, profit, plan, pay", "Power, pace, path, point", "Product, price, place, promotion"], 3, "They describe the main choices in selling something."],
+  ["biz", "What is a startup's break-even point?", ["When revenue equals costs", "When it opens its first office", "When it closes", "When it hires ten people"], 0, "Beyond it, the business makes a profit."],
+  ["music", "What does \"forte\" mean in music?", ["Slow", "Loud", "Soft", "Fast"], 1, "\"Piano\" means soft."],
+  ["music", "In 4/4 time, how many quarter-note beats are in one bar?", ["3", "8", "4", "2"], 2, "The top number gives the beats in a bar."],
+  ["ling", "Which writing system is used for Russian?", ["Latin", "Devanagari", "Arabic", "Cyrillic"], 3, "Bulgarian and Serbian use it too."],
+  ["law", "What does it mean to appeal a decision?", ["To ask a higher court to review it", "To sign it twice", "To ignore it", "To pay it early"], 0, "The higher court may keep or change the result."],
+  ["bio", "What do bees move between flowers?", ["Soil", "Pollen", "Roots", "Leaves"], 1, "Moving pollen lets many plants make seeds."],
+  ["acct", "Assets are $5,000 and liabilities are $3,200. What is the equity?", ["$8,200", "$2,200", "$1,800", "$3,200"], 2, "5,000 − 3,200 = 1,800."],
+  ["phil", "Which branch of philosophy studies knowledge?", ["Aesthetics", "Ethics", "Politics", "Epistemology"], 3, "It asks what we can know and how."],
+  ["art", "Who painted the Mona Lisa?", ["Leonardo da Vinci", "Raphael", "Michelangelo", "Rembrandt"], 0, "It hangs in the Louvre in Paris."],
+  ["relig", "What does Christmas celebrate in Christianity?", ["The writing of the Bible", "The birth of Jesus", "The resurrection of Jesus", "The arrival of Moses"], 1, "Easter celebrates the resurrection."],
+  ["body", "What joins muscle to bone?", ["Nerves", "Ligaments", "Tendons", "Veins"], 2, "Ligaments join bone to bone."],
+  ["music", "How many strings does a standard violin have?", ["8", "5", "6", "4"], 3, "A standard guitar has 6."],
+  ["earth", "What does a seismograph record?", ["Ground shaking", "Rainfall", "Wind speed", "Air pressure"], 0, "It is used to study earthquakes."],
+  ["relig", "What is the place of worship in Judaism called?", ["Pagoda", "Synagogue", "Mosque", "Gurdwara"], 1, "A mosque is used in Islam and a gurdwara in Sikhism."],
+  ["psych", "What does psychology study?", ["Stars and planets", "Plants", "Mind and behavior", "Rocks and minerals"], 2, "It uses experiments, surveys and observation."],
+  ["chem", "What is the most common gas dissolved in fizzy drinks?", ["Helium", "Hydrogen", "Oxygen", "Carbon dioxide"], 3, "It is forced in under pressure and escapes as bubbles."],
+  ["des", "Which architect designed the Sagrada Família in Barcelona?", ["Antoni Gaudí", "Zaha Hadid", "Frank Lloyd Wright", "Le Corbusier"], 0, "Building began in 1882."],
+  ["film", "What is stop-motion animation?", ["Drawing on a computer only", "Photographing objects moved slightly between frames", "Filming people running", "Playing a film backward"], 1, "Clay figures are often used."],
+  ["law", "What does \"jurisdiction\" mean?", ["A written promise", "A lawyer's fee", "The authority to decide a case", "A type of punishment"], 2, "It can depend on place and subject."],
+  ["ling", "In which direction is Arabic written?", ["Left to right", "Bottom to top", "Top to bottom", "Right to left"], 3, "Hebrew is also written right to left."],
+  ["phil", "What does utilitarianism try to maximize?", ["Overall well-being", "Personal wealth", "Tradition", "Military power"], 0, "Jeremy Bentham and John Stuart Mill developed it."],
+  ["ling", "What is the official language of Brazil?", ["French", "Portuguese", "English", "Spanish"], 1, "Brazil has the most Portuguese speakers of any country."],
+  ["sec", "What is the safest thing to do with an unexpected link in a message?", ["Open it quickly", "Reply with your password", "Do not open it and check with the sender another way", "Forward it to friends"], 2, "Use a number or address you already know."],
+  ["psych", "What is confirmation bias?", ["Fear of crowds", "Always choosing the first option", "Forgetting names", "Favoring information that fits what you already believe"], 3, "Looking for evidence against your idea helps reduce it."],
+  ["acct", "What is the basic accounting equation?", ["Assets = liabilities + equity", "Cash = sales × price", "Assets = revenue − tax", "Profit = assets + debt"], 0, "It must always balance."],
+  ["sport", "How many players does a basketball team have on the court?", ["6", "5", "7", "11"], 1, "The rest wait on the bench."],
+  ["acct", "What are accounts receivable?", ["Cash in the bank", "Money the company owes suppliers", "Money customers owe the company", "Unsold goods"], 2, "Money owed to suppliers is accounts payable."],
+  ["sec", "What makes a password strong?", ["Being a single common word", "Being your birthday", "Being the same everywhere", "Being long and used for only one account"], 3, "A password manager can remember them for you."],
+  ["lit", "Who wrote Romeo and Juliet?", ["William Shakespeare", "Jane Austen", "Oscar Wilde", "Charles Dickens"], 0, "He also wrote Hamlet and Macbeth."],
+  ["earth", "What are the three main types of rock?", ["Hard, soft and liquid", "Igneous, sedimentary and metamorphic", "Granite, marble and coal", "Sand, clay and salt"], 1, "They are grouped by how they form."],
+  ["ai", "What is a neural network loosely inspired by?", ["Railway maps", "Family trees", "The brain", "A spider web"], 2, "Its simple units are connected by adjustable weights."],
+  ["phil", "Who was the teacher of Plato?", ["Aristotle", "Epicurus", "Homer", "Socrates"], 3, "Plato later taught Aristotle."],
+  ["des", "What is white space in a layout?", ["Empty area that gives content room", "A type of paper", "Text in white", "A printing mistake"], 0, "It helps people see what matters."],
+  ["law", "Which kind of law deals with crimes such as theft?", ["Family law", "Criminal law", "Patent law", "Contract law"], 1, "Disputes between people are usually civil matters."],
+  ["earth", "Which gas released by burning fossil fuels traps heat in the atmosphere?", ["Neon", "Nitrogen", "Carbon dioxide", "Argon"], 2, "It is a greenhouse gas."],
+  ["lit", "Who wrote Pride and Prejudice?", ["Virginia Woolf", "Emily Brontë", "Mary Shelley", "Jane Austen"], 3, "It was published in 1813."],
+  ["relig", "In Greek mythology, who was king of the gods?", ["Zeus", "Poseidon", "Apollo", "Hades"], 0, "The Romans called him Jupiter."],
+  ["art", "What are the primary colors in traditional paint mixing?", ["Green, orange and purple", "Red, yellow and blue", "Black, white and gray", "Pink, brown and gold"], 1, "Screens use red, green and blue light instead."],
+  ["nutri", "Which spice comes from the bark of a tree?", ["Ginger", "Saffron", "Cinnamon", "Black pepper"], 2, "Saffron comes from a flower and ginger is an underground stem."],
+  ["astro", "About how long does the Moon take to orbit Earth?", ["7 days", "24 hours", "365 days", "27 days"], 3, "Full moons are about 29.5 days apart, because Earth moves too."],
+  ["biz", "What does CEO stand for?", ["Chief executive officer", "Certified export owner", "Company expense order", "Central economic office"], 0, "The CEO leads the company."],
+  ["sport", "How often are the Summer Olympic Games normally held?", ["Every 2 years", "Every 4 years", "Every 3 years", "Every 5 years"], 1, "The Winter Games are also held every 4 years."],
+  ["astro", "What is the name of our galaxy?", ["The Whirlpool Galaxy", "The Sombrero Galaxy", "The Milky Way", "Andromeda"], 2, "It holds more than 100 billion stars."],
+  ["bio", "What are animals without a backbone called?", ["Amphibians", "Reptiles", "Mammals", "Invertebrates"], 3, "Insects, worms and jellyfish are examples."],
+  ["ling", "What does \"arigatō\" mean in Japanese?", ["Thank you", "Good morning", "Delicious", "Excuse me"], 0, "\"Ohayō\" means good morning."],
+  ["art", "What is origami?", ["Arranging flowers", "The art of folding paper", "The art of cutting stone", "Painting on silk"], 1, "Flower arranging in Japan is called ikebana."],
+  ["eng", "What does CAD stand for?", ["Cost and delivery", "Central air device", "Computer-aided design", "Circuit alarm detector"], 2, "Engineers use it to draw and test parts."],
+  ["phys", "What force pulls a dropped ball toward the ground?", ["Friction", "Air resistance", "Magnetism", "Gravity"], 3, "Gravity acts between all objects that have mass."],
+  ["acct", "What does an income statement show?", ["Revenue and expenses over a period", "A list of buildings", "Staff birthdays", "Cash in one wallet"], 0, "The result is net profit or loss."],
+  ["film", "What is a close-up?", ["The last scene", "A shot that fills the frame with a small area such as a face", "A shot without light", "A shot from an aircraft"], 1, "It shows detail and emotion."],
+  ["eng", "What does an electric motor do?", ["Stores water", "Turns motion into sound", "Turns electrical energy into motion", "Cools the air"], 2, "A generator does the reverse."],
+  ["law", "What does \"innocent until proven guilty\" mean?", ["No one can be arrested", "Every accused person is guilty", "Only judges can accuse", "The accused does not have to be treated as guilty before proof"], 3, "The side that accuses must prove its case."],
+  ["sport", "What is it called when a bowler knocks down all ten pins with the first ball?", ["A strike", "A turkey", "A spare", "A split"], 0, "A spare takes two balls."],
+  ["law", "What does a patent protect?", ["A house", "An invention", "A song", "A person's name"], 1, "It lasts for a limited time."],
+  ["earth", "What is the main cause of ocean tides?", ["River water", "Earthquakes", "The Moon's gravity", "Ocean fish"], 2, "The Sun also has a smaller effect."],
+  ["eng", "What is the job of a fuse?", ["To store energy", "To make a circuit faster", "To raise the voltage", "To cut the current when it is too high"], 3, "It protects wires from overheating."],
+  ["body", "How many bones does a typical adult human have?", ["206", "306", "406", "106"], 0, "Babies are born with more, and some join as they grow."],
+  ["sport", "In which city were the first modern Olympic Games held in 1896?", ["Paris", "Athens", "Rome", "London"], 1, "The ancient games were held in Olympia."],
+  ["civ", "What is a constitution?", ["A yearly budget", "A peace treaty", "The basic rules of how a country is governed", "A list of all citizens"], 2, "Other laws should agree with it."],
+  ["film", "What does a film director do?", ["Prints the posters", "Builds the cinema", "Sells the tickets", "Guides how the film is made and acted"], 3, "The producer handles money and organization."],
+  ["phil", "All humans are mortal. Socrates is human. What follows?", ["Socrates is mortal", "Socrates is not human", "Socrates is a teacher", "All mortals are human"], 0, "This form of argument is called a syllogism."],
+  ["acct", "In double-entry bookkeeping, how is each transaction recorded?", ["Twice on the same side", "As equal debits and credits", "Only once a year", "Only as a debit"], 1, "This helps reveal mistakes."],
+  ["biz", "What is a supply chain?", ["A type of loan", "A list of staff", "All the steps from raw material to customer", "A chain used in factories"], 2, "A delay in one step can affect all the others."],
+  ["civ", "Which city hosts the headquarters of the United Nations?", ["Geneva", "Paris", "Tokyo", "New York"], 3, "Geneva also has a major UN office."],
+  ["astro", "What causes a solar eclipse?", ["The Moon passes between the Sun and Earth", "Earth passes between the Sun and the Moon", "Mars blocks the Sun", "The Sun stops shining"], 0, "A lunar eclipse happens when Earth is in the middle."],
+  ["earth", "Which of these is a renewable energy source?", ["Natural gas", "Wind", "Coal", "Oil"], 1, "Wind is not used up when it turns a turbine."],
+  ["psych", "What is at the base of Maslow's hierarchy of needs?", ["Self-actualization", "Respect from others", "Physical needs such as food and sleep", "Fame"], 2, "Self-actualization is placed near the top."],
+  ["earth", "What is biodiversity?", ["The speed of plant growth", "The number of people in a city", "The amount of rain in a year", "The variety of living things in an area"], 3, "Varied ecosystems often recover better from change."],
+  ["eng", "Which material is concrete often strengthened with?", ["Steel", "Wood", "Rubber", "Glass"], 0, "Concrete resists pressing well and steel resists pulling well."],
+  ["nutri", "Which mineral is important for strong bones?", ["Copper", "Calcium", "Zinc", "Iodine"], 1, "Milk, tofu and leafy greens can supply it."],
+  ["music", "Which composer wrote The Four Seasons?", ["Franz Schubert", "Claude Debussy", "Antonio Vivaldi", "Joseph Haydn"], 2, "It is a set of four violin concertos."],
+  ["music", "Which family does the flute belong to?", ["Percussion", "Strings", "Brass", "Woodwind"], 3, "It is a woodwind even when it is made of metal."],
+  ["sec", "What is social engineering in security?", ["Manipulating people to get access", "Writing encryption code", "Building offices", "Designing social media"], 0, "A fake call from \"support\" is a common example."],
+  ["ai", "What is training data?", ["A user's password", "Examples a model learns from", "A type of processor", "The final answer sheet"], 1, "Poor or unfair data leads to poor results."],
+  ["lit", "Which epic by Homer tells of a long journey home?", ["Beowulf", "The Iliad", "The Odyssey", "The Aeneid"], 2, "The Iliad is set during the Trojan War."],
+  ["sec", "What is a zero-day vulnerability?", ["A flaw fixed last year", "A password with no digits", "A computer with no apps", "A flaw that attackers can use before a fix exists"], 3, "Defenders have had zero days to prepare."],
+  ["nutri", "Which nutrient is the body's main building material for muscle?", ["Protein", "Vitamin C", "Fiber", "Salt"], 0, "Beans, eggs, fish and meat are common sources."],
+  ["phil", "Which branch of philosophy studies right and wrong?", ["Aesthetics", "Ethics", "Metaphysics", "Logic"], 1, "Aesthetics studies beauty and art."],
+  ["lit", "How many lines does a traditional sonnet have?", ["12", "20", "14", "10"], 2, "Shakespeare wrote more than 150 of them."],
+  ["film", "Which brothers held an early public film screening in Paris in 1895?", ["The Wright brothers", "The Grimm brothers", "The Montgolfier brothers", "The Lumière brothers"], 3, "Their device was called the Cinématographe."],
+  ["sec", "Why should you install software updates?", ["They fix known security holes", "They empty the battery", "They delete all passwords", "They slow down attackers' internet"], 0, "Attackers often use holes that already have a fix."],
+  ["biz", "What does a company's target market mean?", ["Its total debt", "The group of customers it wants to reach", "Its office address", "Its oldest product"], 1, "Products and ads are shaped around this group."],
+  ["lit", "What is a metaphor?", ["A comparison that must use \"like\"", "Repeating a sound", "Describing one thing as if it were another", "A type of ending"], 2, "A comparison with \"like\" or \"as\" is a simile."],
+  ["phil", "Whose teachings are collected in the Analects?", ["Sun Tzu", "Laozi", "Buddha", "Confucius"], 3, "They stress respect, learning and good relationships."],
+  ["sport", "How many players does a soccer team have on the field?", ["11", "9", "10", "12"], 0, "This includes the goalkeeper."],
+  ["phys", "What bends when light passes from air into water?", ["The shape of the air", "The path of the light", "The color of the water", "The surface of the water"], 1, "This change of direction is called refraction."],
+  ["sec", "What does ransomware do?", ["Cleans a disk", "Blocks ads", "Locks files and demands payment", "Updates apps"], 2, "Offline backups let you recover without paying."],
+  ["civ", "How many permanent members does the UN Security Council have?", ["10", "3", "15", "5"], 3, "China, France, Russia, the United Kingdom and the United States."],
+  ["ling", "What does \"gracias\" mean in Spanish?", ["Thank you", "Sorry", "Goodbye", "Please"], 0, "\"Por favor\" means please."],
+  ["phil", "Which school taught calm acceptance of what we cannot control?", ["Nihilism", "Stoicism", "Hedonism", "Empiricism"], 1, "Epictetus, Seneca and Marcus Aurelius were Stoics."],
+  ["law", "What does copyright protect?", ["Facts and dates", "Names of cities", "Original creative works", "Weather data"], 2, "Facts themselves are not protected, only how they are expressed."],
+  ["lit", "What is the main character of a story called?", ["Author", "Narrator", "Antagonist", "Protagonist"], 3, "The antagonist works against the main character."],
+  ["ling", "What does \"danke\" mean in German?", ["Thank you", "Water", "Yes", "Hello"], 0, "\"Bitte\" can mean please or you're welcome."],
+  ["music", "Which family does the trumpet belong to?", ["Strings", "Brass", "Percussion", "Woodwind"], 1, "The player's lips vibrate to make the sound."],
+  ["biz", "What does an entrepreneur do?", ["Judges legal cases", "Repairs machines", "Starts and runs a new business", "Checks tax forms for the state"], 2, "They usually take on financial risk."],
+  ["music", "How many keys does a standard piano have?", ["100", "76", "66", "88"], 3, "52 are white and 36 are black."],
+  ["relig", "During which month do Muslims fast from dawn to sunset?", ["Ramadan", "Muharram", "Safar", "Rajab"], 0, "It is the ninth month of the Islamic calendar."],
+  ["bio", "What green pigment do plants use to capture light?", ["Melanin", "Chlorophyll", "Keratin", "Hemoglobin"], 1, "It absorbs red and blue light well and reflects green."],
+  ["eng", "What is a prototype?", ["A repair manual", "The final product in a shop", "An early model for testing an idea", "A safety law"], 2, "Testing it reveals problems early."],
+  ["nutri", "What is the main ingredient of tofu?", ["Wheat", "Potatoes", "Rice", "Soybeans"], 3, "Soy milk is thickened and pressed."],
+  ["film", "What is a documentary?", ["A film about real people or events", "A film made of drawings", "A film for children only", "A film with no sound"], 0, "It can still have a point of view."],
+  ["ai", "What is a test set used for?", ["Teaching the model more", "Checking a model on data it has not seen", "Making a model smaller", "Storing passwords"], 1, "Using it in training would make the result misleading."],
+  ["des", "What is the difference between serif and sans-serif type?", ["Sans-serif is only for print", "Serif letters are always bold", "Serif letters have small finishing strokes", "Serif letters have no curves"], 2, "\"Sans\" means \"without\"."],
+  ["lit", "Who wrote Don Quixote?", ["Pablo Neruda", "Dante Alighieri", "Gabriel García Márquez", "Miguel de Cervantes"], 3, "It was published in two parts, in 1605 and 1615."],
+  ["relig", "Which ancient Egyptian god was linked with mummification?", ["Anubis", "Thoth", "Ra", "Horus"], 0, "He is often shown with the head of a jackal."],
+  ["sport", "Why do people warm up before exercise?", ["To burn all their energy", "To prepare muscles and raise the heart rate", "To avoid drinking water", "To cool the body"], 1, "A few minutes of light movement is common."],
+  ["phys", "Which color of visible light has the longest wavelength?", ["Blue", "Green", "Red", "Violet"], 2, "Violet has the shortest visible wavelength."],
+  ["art", "Which movement is Claude Monet linked with?", ["Surrealism", "Cubism", "Pop art", "Impressionism"], 3, "The name comes from his painting Impression, Sunrise."],
+  ["ai", "What is machine learning?", ["Programs that improve from data", "Computers without software", "Robots that build themselves", "Typing without a keyboard"], 0, "The rules are learned instead of written by hand."],
+  ["acct", "What does a balance sheet show?", ["Its sales over ten years", "What a company owns and owes at one moment", "Every email it sent", "The names of its customers"], 1, "An income statement covers a period instead."],
+  ["chem", "What is the chemical formula of water?", ["NaCl", "CO₂", "H₂O", "O₂"], 2, "Each molecule has two hydrogen atoms and one oxygen atom."],
+  ["earth", "What is the outermost solid layer of Earth called?", ["The inner core", "The outer core", "The mantle", "The crust"], 3, "The mantle lies below it."],
+  ["sec", "What is phishing?", ["Tricking people into giving away information", "Backing up files", "Speeding up a network", "Testing a battery"], 0, "Check the sender and the address before you sign in."],
+  ["des", "What does UX stand for?", ["Unit export", "User experience", "Universal exchange", "Urban extension"], 1, "It covers how a product feels to use."],
+  ["psych", "In psychology, what is reinforcement?", ["Something that ends every habit", "A sleep stage", "Something that makes a behavior more likely", "A type of memory loss"], 2, "A reward after an action is one example."],
+  ["phys", "What is the SI unit of energy?", ["Pascal", "Newton", "Watt", "Joule"], 3, "One joule is the work done by one newton over one meter."],
+  ["body", "What is the largest organ of the human body?", ["The skin", "The brain", "The stomach", "The heart"], 0, "It protects the body and helps control temperature."],
+  ["body", "Which part of the eye controls how much light enters?", ["The optic nerve", "The iris", "The retina", "The eyelash"], 1, "It changes the size of the pupil."],
+  ["art", "Who painted The Starry Night?", ["Claude Monet", "Pablo Picasso", "Vincent van Gogh", "Edvard Munch"], 2, "He painted it in 1889."],
+  ["body", "Where does most absorption of nutrients take place?", ["The mouth", "The esophagus", "The large intestine", "The small intestine"], 3, "Its folded lining gives it a large surface."],
+  ["civ", "What is the purpose of the separation of powers?", ["To stop one group from holding all the power", "To make taxes higher", "To speed up every decision", "To remove courts"], 0, "Each branch can check the others."],
+  ["film", "How many frames per second is the traditional cinema standard?", ["48", "24", "90", "12"], 1, "It has been common since sound films arrived."],
+  ["relig", "What is the holy book of Islam?", ["The Vedas", "The Tripitaka", "The Quran", "The Torah"], 2, "Muslims believe it was revealed to Muhammad."],
+  ["biz", "What is a monopoly?", ["Goods are free", "Many sellers compete", "Buyers set the law", "One seller controls a market"], 3, "Buyers then have few alternatives."],
+  ["psych", "Who trained dogs to salivate at a signal, showing classical conditioning?", ["Ivan Pavlov", "Jean Piaget", "Carl Jung", "Sigmund Freud"], 0, "The dogs learned to link the signal with food."],
+  ["ling", "What are languages called that come from Latin, such as Italian and French?", ["Semitic languages", "Romance languages", "Germanic languages", "Slavic languages"], 1, "Spanish, Portuguese and Romanian belong to the group too."],
+  ["bio", "What does DNA store?", ["Oxygen", "Digested food", "Genetic information", "Sunlight"], 2, "It carries the instructions for building proteins."],
+  ["body", "What do the lungs take from the air into the blood?", ["Nitrogen", "Argon", "Helium", "Oxygen"], 3, "They also release carbon dioxide."],
+  ["music", "What is a chord?", ["Several notes sounded together", "One long note", "A silent bar", "The speed of a song"], 0, "A major chord can be built from three notes."],
 ];
 
 // worked solutions, one small step at a time, keyed by question text
@@ -4131,13 +4360,13 @@ const qgList = [
   () => { const a = 20 * (1 + qgR(20)), r = 5 * (1 + qgR(12)), b = a + a * r / 100;
     return qgMake("money", `A price rises from ${a} to ${b}. What is the percent increase?`, `${r}%`, [`${b - a}%`, `${r + 5}%`, `${Math.round((b - a) / b * 100)}%`, `${100 + r}%`, `${r + 10}%`], "Compare the change with the starting price.", [`Change = ${b} − ${a} = ${b - a}`, `${b - a}/${a} = ${r / 100}`, `⇒ ${r}%`]); },
   () => { const [n, y] = ELEMENTS[qgR(ELEMENTS.length)], o = shuffled(ELEMENTS.filter(e => e[0] !== n)).slice(0, 3);
-    return qgR(2) ? qgMake("sci", `What is the chemical symbol for ${n.toLowerCase()}?`, y, o.map(e => e[1]), `${n} is written ${y}.`) : qgMake("sci", `Which element has the symbol ${y}?`, n, o.map(e => e[0]), `${y} stands for ${n.toLowerCase()}.`); },
+    return qgR(2) ? qgMake("chem", `What is the chemical symbol for ${n.toLowerCase()}?`, y, o.map(e => e[1]), `${n} is written ${y}.`) : qgMake("chem", `Which element has the symbol ${y}?`, n, o.map(e => e[0]), `${y} stands for ${n.toLowerCase()}.`); },
   () => { const m = 2 + qgR(19), a = 2 + qgR(9), v = m * a;
-    return qgMake("sci", `What net force gives a ${m} kg object an acceleration of ${a} m/s²?`, `${v} N`, [`${m + a} N`, `${v + m} N`, `${v * 10} N`, `${Math.abs(m - a)} N`], "Newton's second law is F = ma.", ["F = ma", `⇒ ${m} × ${a} = ${v} N`]); },
+    return qgMake("phys", `What net force gives a ${m} kg object an acceleration of ${a} m/s²?`, `${v} N`, [`${m + a} N`, `${v + m} N`, `${v * 10} N`, `${Math.abs(m - a)} N`], "Newton's second law is F = ma.", ["F = ma", `⇒ ${m} × ${a} = ${v} N`]); },
   () => { const r = 2 + qgR(19), i = 2 + qgR(5), v = r * i;
-    return qgMake("sci", `A current of ${i} A flows through a ${r} Ω resistor. What is the voltage across it?`, `${v} V`, [`${r + i} V`, `${v + r} V`, `${v * i} V`, `${v + i} V`], "Ohm's law is V = IR.", ["V = IR", `⇒ ${i} × ${r} = ${v} V`]); },
+    return qgMake("phys", `A current of ${i} A flows through a ${r} Ω resistor. What is the voltage across it?`, `${v} V`, [`${r + i} V`, `${v + r} V`, `${v * i} V`, `${v + i} V`], "Ohm's law is V = IR.", ["V = IR", `⇒ ${i} × ${r} = ${v} V`]); },
   () => { const d = 2 + qgR(9), V = 5 * (1 + qgR(10)), m = d * V;
-    return qgMake("sci", `An object has a mass of ${m} g and a volume of ${V} cm³. What is its density?`, `${d} g/cm³`, [`${m * V} g/cm³`, `${d + 1} g/cm³`, `${m - V} g/cm³`, `${d + 2} g/cm³`], "Density = mass ÷ volume.", ["Density = mass ÷ volume", `⇒ ${m} ÷ ${V} = ${d} g/cm³`]); },
+    return qgMake("phys", `An object has a mass of ${m} g and a volume of ${V} cm³. What is its density?`, `${d} g/cm³`, [`${m * V} g/cm³`, `${d + 1} g/cm³`, `${m - V} g/cm³`, `${d + 2} g/cm³`], "Density = mass ÷ volume.", ["Density = mass ÷ volume", `⇒ ${m} ÷ ${V} = ${d} g/cm³`]); },
   () => { const [n, c] = CAPITALS[qgR(CAPITALS.length)], o = shuffled(CAPITALS.filter(e => e[0] !== n)).slice(0, 3);
     return qgR(2) ? qgMake("geo", `What is the capital of ${n}?`, c, o.map(e => e[1]), `${c} is the capital of ${n}.`) : qgMake("geo", `${c} is the capital of which country?`, n, o.map(e => e[0]), `${c} is the capital of ${n}.`); },
   () => { const w = [0, 1, 2, 3].map(() => WORDS[qgR(WORDS.length)]);
@@ -4160,14 +4389,18 @@ function genFor(k) {
 const TECH = ["cs", "num", "logic", "arch", "ds", "net", "db", "prog"];
 const learn = { word: 0, q: 0, gen: null, picked: null, recent: [] };
 // subjects are each person's own choice. Nothing is picked in advance
-const GROUPS = [["math", ["arith", "alg", "stat", "calc"]], ["comp", ["num", "logic", "arch", "ds", "net", "db", "prog"]], ["world", ["sci", "geo", "hist", "money"]], ["lang", ["en"]]];
+const GROUPS = [["math", ["arith", "alg", "stat", "calc"]], ["comp", ["num", "logic", "arch", "ds", "net", "db", "prog", "ai", "sec"]], ["nat", ["phys", "chem", "bio", "astro", "earth"]], ["health", ["body", "nutri", "psych"]],
+  ["soc", ["geo", "hist", "civ", "law", "phil", "relig"]], ["biz", ["money", "biz", "acct"]], ["arts", ["art", "music", "lit", "film", "des"]], ["life", ["eng", "sport"]], ["lang", ["en", "ling"]]];
+const SCI = ["phys", "chem", "bio", "astro", "earth"]; // "science" was one subject before v62
+const splitSci = a => [...new Set(a.flatMap(k => k === "sci" && !QUIZ.some(q => q[0] === "sci") ? SCI : [k]))];
 learn.subs = store.get("sdb.qsubs", null);
 if (!Array.isArray(learn.subs)) { // carry over a single subject someone had already chosen
   const old = store.get("sdb.qfilter", ""), map = { endcalc: ["calc"], endeng: ["en"], cs: TECH.slice(1), endcs: TECH.slice(1) };
   learn.subs = map[old] || (GROUPS.some(g => g[1].includes(old)) ? [old] : []);
 }
+learn.subs = splitSci(learn.subs);
 learn.picking = !learn.subs.length; learn.wrongOnly = false;
-const setSubs = a => { learn.subs = a; learn.wrongOnly = false; learn.picking = !a.length; store.set("sdb.qsubs", a); };
+const setSubs = a => { a = splitSci(a); learn.subs = a; learn.wrongOnly = false; learn.picking = !a.length; store.set("sdb.qsubs", a); };
 // options appear in a different order each day, so the answer's position can't be memorized
 function optOrder(q) {
   const o = q[2].map((_, i) => i); if (learn.gen) return o;
@@ -4232,9 +4465,11 @@ function drawLearn() {
   $("qSubs").setAttribute("aria-label", `${ui.subjPick}: ${names.join(", ")}`);
   $("qPick").hidden = !learn.picking; $("qMain").hidden = learn.picking;
   if (learn.picking) {
-    const extra = ["cs", "zh"].filter(k => QUIZ.some(q => q[0] === k)); // only when someone added their own
+    const extra = ["cs", "zh", "sci"].filter(k => QUIZ.some(q => q[0] === k)); // only when someone added their own
     $("qPickT").textContent = ui.pickT; $("qPickGo").textContent = ui.pickGo; $("qPickGo").disabled = !learn.subs.length;
-    $("qGroups").innerHTML = [...GROUPS, ["own", extra]].filter(g => g[1].length).map(g => `<div role="group" aria-label="${ui.grp[g[0]]}"><h3>${ui.grp[g[0]]}</h3><div class="qacts">${g[1].map(k => `<button class="chip" type="button" data-sub="${k}" aria-pressed="${learn.subs.includes(k)}">${ui.subj[k]}</button>`).join("")}</div></div>`).join("");
+    const open = [...$("qGroups").querySelectorAll("details[open]")].map(d => d.dataset.g);
+    $("qGroups").innerHTML = [...GROUPS, ["own", extra]].filter(g => g[1].length).map(([g, ks]) => `<details class="fold" data-g="${g}"${open.includes(g) ? " open" : ""}><summary><span>${ui.grp[g]}</span><span class="qn"></span></summary><div class="qacts" role="group" aria-label="${ui.grp[g]}">${ks.length > 1 ? `<button class="chip" type="button" data-all="${g}">${ui.allOf}</button>` : ""}${ks.map(k => `<button class="chip" type="button" data-sub="${k}">${ui.subj[k]}</button>`).join("")}</div></details>`).join("");
+    markSubs();
     $("qPickWrong").hidden = !wrongs.length; $("qPickWrong").textContent = ui.wrongBook(wrongs.length);
   }
   const sc = store.get("sdb.quiz", { total: 0, correct: 0 });
@@ -4390,11 +4625,21 @@ function nextQuestion() {
 $("qStepBtn").onclick = () => { learn.step++; drawLearn(); };
 $("qNext").onclick = nextQuestion;
 $("qSubs").onclick = () => { learn.picking = true; learn.wrongOnly = false; drawLearn(); };
+// show what is chosen without redrawing, so open rows stay open
+function markSubs() {
+  $("qGroups").querySelectorAll("details").forEach(d => {
+    const bs = [...d.querySelectorAll("[data-sub]")], n = bs.filter(b => learn.subs.includes(b.dataset.sub)).length, all = d.querySelector("[data-all]");
+    bs.forEach(b => b.setAttribute("aria-pressed", learn.subs.includes(b.dataset.sub)));
+    if (all) all.setAttribute("aria-pressed", n === bs.length);
+    d.querySelector(".qn").textContent = n ? `${n} / ${bs.length}` : "";
+  });
+  $("qPickGo").disabled = !learn.subs.length;
+}
 $("qGroups").onclick = e => {
-  const b = e.target.closest("[data-sub]"); if (!b) return;
-  const k = b.dataset.sub, on = learn.subs.includes(k);
-  learn.subs = on ? learn.subs.filter(x => x !== k) : [...learn.subs, k]; store.set("sdb.qsubs", learn.subs);
-  b.setAttribute("aria-pressed", !on); $("qPickGo").disabled = !learn.subs.length;
+  const b = e.target.closest("[data-sub],[data-all]"); if (!b) return;
+  const ks = b.dataset.all ? [...b.parentNode.querySelectorAll("[data-sub]")].map(x => x.dataset.sub) : [b.dataset.sub], on = ks.every(k => learn.subs.includes(k));
+  learn.subs = on ? learn.subs.filter(x => !ks.includes(x)) : [...new Set([...learn.subs, ...ks])]; store.set("sdb.qsubs", learn.subs);
+  markSubs();
 };
 $("qPickGo").onclick = () => { setSubs(learn.subs); nextQuestion(); };
 $("qPickWrong").onclick = () => { learn.wrongOnly = true; learn.picking = false; nextQuestion(); };
