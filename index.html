@@ -534,10 +534,10 @@
   .hint { display: none; }
   @media (hover: hover) and (pointer: fine) { body[data-page="today"] .hint { display: block; } }
   /* ---------- Page transitions ---------- */
-  @keyframes pageInR { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
-  @keyframes pageInL { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
-  .page-in-r { animation: pageInR .32s cubic-bezier(.22, 1, .36, 1) both; }
-  .page-in-l { animation: pageInL .32s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes pageInR { from { opacity: 0; transform: translate3d(46px, 0, -90px) rotateY(-13deg); } to { opacity: 1; transform: none; } }
+  @keyframes pageInL { from { opacity: 0; transform: translate3d(-46px, 0, -90px) rotateY(13deg); } to { opacity: 1; transform: none; } }
+  .page-in-r { animation: pageInR .46s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .page-in-l { animation: pageInL .46s cubic-bezier(.22, 1, .36, 1) backwards; }
   .page-in-r + .page-in-r, .page-in-l + .page-in-l { animation-delay: .05s; }
   @keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .pane-in { animation: paneIn .3s cubic-bezier(.22, 1, .36, 1) both; }
@@ -889,6 +889,18 @@
   .tsrow:has(> .gswitch), .merow { cursor: pointer; min-height: 44px; }
   #cityPick { min-height: 44px; }
   #appVer { width: fit-content; margin-left: auto; margin-right: auto; padding: 5px 14px; border-radius: 99px; background: rgba(8,12,30,.55); color: rgba(255,255,255,.86) !important; opacity: 1 !important; }
+  #city3d { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; display: block; opacity: 0; transition: opacity .9s ease; }
+  .live3d #city3d { opacity: 1; } .live3d .layer, .live3d #stars, .live3d #orb, .live3d #shootLayer { display: none; }
+  /* glass with depth: panels lean toward the pointer and their content floats a little above them */
+  .wrap { perspective: 1300px; perspective-origin: 50% 420px; }
+  .wrap { --lean: 2.6deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .todaycard, #meCard, #toolsPanel { transform: rotateY(calc(var(--lx, 0) * var(--lean))) rotateX(calc(var(--ly, 0) * var(--lean) * -.7)); transition: transform .25s ease-out; }
+    .todaycard h1, .todaycard #quote { translate: calc(var(--lx, 0) * 7px) calc(var(--ly, 0) * 5px); transition: translate .25s ease-out; }
+  }
+  .btn, body.light .btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(10,20,70,.2), 0 4px 0 -1px color-mix(in srgb, var(--a1) 55%, #0a1030), 0 14px 30px -10px var(--a2); }
+  .btn:active, body.light .btn:active { transform: translateY(3px) scale(.985); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(10,20,70,.2), 0 1px 0 -1px color-mix(in srgb, var(--a1) 55%, #0a1030), 0 6px 16px -8px var(--a2); }
+  .zen { background: radial-gradient(ellipse 80% 46% at 50% 46%, rgba(6,10,30,.5), transparent 78%); cursor: grab; touch-action: none; } .zen.grab { cursor: grabbing; }
   .ownlen { width: 100%; height: 40px; margin: -4px 0; }
   /* arrival: content comes into focus */
   @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
@@ -1273,6 +1285,7 @@
 </div>
 
 <script src="scene.js"></script>
+<script src="city3d.js"></script>
 <script>
 // only the language in use is downloaded with the page; the others load when chosen
 (function () {
@@ -1515,7 +1528,7 @@ Object.assign(UI.zh, {
   heatT: "過去 12 週", heatTip: "點一格看當天的專注時間。", bFail: "排行榜暫時連不上，請稍後再試。",
   tDone: "完成一輪專注！休息一下。", rounds: n => `今天完成 ${n} 輪`,
   goalPh: i => "＋ 新增今天的目標", allDone: "今天的目標全部完成 ",
-  set: "設定", sTitle: "設定", theme: "主題", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
+  set: "設定", sTitle: "設定", theme: "主題", live: "背景", liveOn: "動態 3D", liveOff: "靜止省電", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
   font: "字體大小", fS: "小", fM: "中", fL: "大", fXL: "特大", unit: "溫度單位", clock: "時間格式", auto: "自動", h12: "12 小時", h24: "24 小時",
   home: "我的所在地（用來算距離）", homeAuto: "自動（依時區）", homeNone: "不顯示距離", langK: "語言",
   zen: "全螢幕", zExit: "離開", zSound: "聲音",
@@ -1607,7 +1620,7 @@ Object.assign(UI.en, {
   heatT: "Last 12 weeks", heatTip: "Tap a square to see that day's focus time.", bFail: "Can't reach the leaderboard right now. Try again later.",
   tDone: "Focus round done! Take a break.", rounds: n => `${n} round${n === 1 ? "" : "s"} today`,
   goalPh: i => "＋ Add a goal for today", allDone: "All of today's goals done ",
-  set: "Settings", sTitle: "Settings", theme: "Theme", tAuto: "System", tDark: "Dark", tLight: "Light",
+  set: "Settings", sTitle: "Settings", theme: "Theme", live: "Background", liveOn: "Live 3D", liveOff: "Still, saves battery", tAuto: "System", tDark: "Dark", tLight: "Light",
   font: "Text size", fS: "S", fM: "M", fL: "L", fXL: "XL", unit: "Temperature", clock: "Clock", auto: "Auto", h12: "12-hour", h24: "24-hour",
   home: "My location (for distances)", homeAuto: "Auto (by time zone)", homeNone: "Don't show distance", langK: "Language",
   zen: "Full screen", zExit: "Exit", zSound: "Sound",
@@ -1912,6 +1925,16 @@ function buildLayer(cfg, depth, color, period) {
   </svg>`;
 }
 
+// cities drawn with the sea, a river or a lake in front
+const WATER = new Set("New York,San Francisco,Chicago,Seattle,Miami,Boston,Honolulu,Tokyo,Osaka,Hong Kong,Shanghai,Singapore,Mumbai,Dubai,Doha,Istanbul,Toronto,Vancouver,Cape Town,Sydney,Auckland,Melbourne,Rio de Janeiro,Lagos,Casablanca,Stockholm,Amsterdam,London".split(","));
+let liveTried = false;
+/* the live 3D city, if this browser can run it and it is switched on; otherwise the still picture */
+function liveScene() {
+  if (!window.City3D) return false;
+  if (prefs.live === "off") { if (window.liveOK) City3D.stop(); liveTried = window.liveOK = false; return false; }
+  if (!liveTried) { liveTried = true; City3D.calm(reduceMotion); if (City3D.init(document.querySelector(".scene"), () => { document.body.classList.remove("live3d"); paintScene(current()); })) window.liveOK = true; }
+  return !!window.liveOK && City3D.ready();
+}
 function paintScene(state) {
   const c = cities[state.city];
   const p = periodOf(localHour(c.tz));
@@ -1923,7 +1946,8 @@ function paintScene(state) {
   orb.style.boxShadow = s.glow;
   orb.style.transform = `translateY(${p === "day" ? 9 : p === "night" ? 11 : 26}vh)`;
   const flat = () => { document.body.classList.remove("scene3d"); ["l1", "l2", "l3"].forEach((id, i) => { $(id).innerHTML = buildLayer(c.sky, i, s.bld[i], p); }); };
-  if (window.CityScene) {
+  if (liveScene()) { City3D.show({ cfg: c.sky, period: p, lm: CITY_LANDMARK[state.city], landmark: LANDMARKS[CITY_LANDMARK[state.city]], water: WATER.has(c.en.name) }); }
+  else if (window.CityScene) {
     const lm = CITY_LANDMARK[state.city]; document.body.classList.add("scene3d");
     CityScene.draw({ sky: $("skyc"), far: $("l1"), near: $("l2") }, c.sky, p, LANDMARKS[lm], lm, reduceMotion).then(ok => ok || flat(), flat);
   } else flat();
@@ -1995,16 +2019,33 @@ function tzOffsetHours(tz) {
 }
 
 let sceneWait = 0; // redraw the city when the window really changes size
-window.addEventListener("resize", () => { clearTimeout(sceneWait); sceneWait = setTimeout(() => paintScene(current()), 250); });
-/* parallax */
+window.addEventListener("resize", () => { clearTimeout(sceneWait); sceneWait = setTimeout(() => { if (window.City3D) City3D.resize(); paintScene(current()); }, 250); });
+/* the view and the glass answer the pointer, the tilt of the phone and scrolling */
+const wrapEl = document.querySelector(".wrap");
+function lean(x, y, card) {
+  if (window.City3D) City3D.look(x, y);
+  if (card) { wrapEl.style.setProperty("--lx", x.toFixed(3)); wrapEl.style.setProperty("--ly", y.toFixed(3)); }
+}
 if (!reduceMotion) {
   window.addEventListener("pointermove", e => {
-    const dx = (e.clientX / innerWidth - .5);
-    $("l1").style.transform = `translateX(${dx * -8}px)`;
-    $("l2").style.transform = `translateX(${dx * -16}px)`;
-    $("l3").style.transform = `translateX(${dx * -26}px)`;
-  });
+    if (e.pointerType === "touch") return;
+    const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; lean(x, y, true);
+    if (!document.body.classList.contains("live3d")) { $("l1").style.transform = `translateX(${x * -4}px)`; $("l2").style.transform = `translateX(${x * -8}px)`; }
+    const c = e.target.closest && e.target.closest(".card,.panel"); if (c) { const b = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - b.left + "px"); c.style.setProperty("--my", e.clientY - b.top + "px"); }
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => lean(0, 0, true));
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") { // phones that share tilt without asking
+    let base = null, lastTilt = 0;
+    window.addEventListener("deviceorientation", e => {
+      if (e.gamma === null || document.hidden || Date.now() - lastTilt < 50) return; lastTilt = Date.now();
+      if (!base) base = [e.gamma, e.beta]; base[0] += (e.gamma - base[0]) * .01; base[1] += (e.beta - base[1]) * .01; // however the phone is held becomes the middle
+      const x = Math.max(-1, Math.min(1, (e.gamma - base[0]) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base[1]) / 22)); if (Math.abs(x) + Math.abs(y) > .06) lean(x, y, true);
+    });
+  }
+  window.addEventListener("scroll", () => window.City3D && City3D.scroll(window.scrollY), { passive: true });
 }
+["pointerdown", "keydown"].forEach(k => window.addEventListener(k, () => window.City3D && City3D.wake(), { passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && window.City3D) City3D.wake(); });
 
 /* ================= Render ================= */
 function current() { return history[hIndex]; }
@@ -2242,7 +2283,7 @@ if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) document.quer
 /* swipe the Today card: sideways only, so scrolling and sliders never change the city */
 let swipe = null;
 const todayCard = document.querySelector(".todaycard");
-const slideCard = (x, ms, ease) => { todayCard.style.transition = ms ? `translate ${ms}ms ${ease}, opacity ${ms}ms ${ease}` : "none"; todayCard.style.translate = x ? x + "px 0" : ""; todayCard.style.opacity = x ? Math.max(.25, 1 - Math.abs(x) / 420) : ""; };
+const slideCard = (x, ms, ease) => { todayCard.style.transition = ms ? `translate ${ms}ms ${ease}, opacity ${ms}ms ${ease}, rotate ${ms}ms ${ease}` : "none"; todayCard.style.translate = x ? x + "px 0" : ""; todayCard.style.rotate = x ? `y ${(x * .075).toFixed(2)}deg` : ""; todayCard.style.opacity = x ? Math.max(.25, 1 - Math.abs(x) / 420) : ""; };
 todayCard.addEventListener("touchstart", e => {
   swipe = e.touches.length === 1 && !e.target.closest("input,select") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dx: 0 } : null;
 }, { passive: true });
@@ -2638,7 +2679,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "64";
+const APP_VERSION = "65";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2660,7 +2701,7 @@ window.addEventListener("popstate", e => {
   if (p !== page) showPage(p, true, true);
 });
 function showPage(p, scroll = true, fromBack = false) {
-  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page; let enter = null;
+  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page; let enter = null; if (window.City3D && $("zen").hidden) City3D.view(p);
   page = p; store.set("sdb.page", p); document.body.dataset.page = p;
   if (changed && scroll) {
     const els = p === "today" ? [document.querySelector(".todaycard")] : p === "me" ? [$("meCard"), $("toolsPanel")] : [$("toolsPanel")];
@@ -2953,7 +2994,7 @@ function makeCard(custom) {
   const st = current(), c = cities[st.city], p = periodOf(localHour(c.tz)), sk = SKIES[p];
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
-  const r = rng(c.sky.seed), sc = window.CityScene && CityScene.shown, real = sc && sc.seed === c.sky.seed && sc.period === p;
+  const r = rng(c.sky.seed), sc = window.CityScene && CityScene.shown, live = window.City3D && City3D.on && City3D.snap(W, H, .5), real = !live && sc && sc.seed === c.sky.seed && sc.period === p;
   const starsOn = () => { x.fillStyle = "#fff"; for (let i = 0; i < 90; i++) { x.globalAlpha = (.3 + r() * .7) * sk.stars; x.beginPath(); x.arc(r() * W, r() * H * .55, r() * 2 + .5, 0, 7); x.fill(); } x.globalAlpha = 1; };
   const orbAt = (ox, oy, orad) => {
     const og = x.createRadialGradient(ox, oy, orad * .2, ox, oy, orad * 2.2);
@@ -2963,7 +3004,9 @@ function makeCard(custom) {
     const od = x.createRadialGradient(ox - orad * .2, oy - orad * .2, 0, ox, oy, orad); od.addColorStop(0, "#fff"); od.addColorStop(.6, p === "night" ? "#efecdf" : "#fff8e2"); od.addColorStop(1, p === "day" ? "#fff3b0" : p === "night" ? "#c9c6b8" : "#ffd29a");
     x.fillStyle = od; x.beginPath(); x.arc(ox, oy, orad, 0, 7); x.fill();
   };
-  if (real) { // the same 3D city that is on the screen, framed so the landmark rises above the panel
+  if (live) {
+    x.drawImage(live, 0, 0); const low = x.createLinearGradient(0, H * .8, 0, H); low.addColorStop(0, "rgba(4,7,20,0)"); low.addColorStop(1, "rgba(4,7,20,.6)"); x.fillStyle = low; x.fillRect(0, H * .8, W, H * .2);
+  } else if (real) { // the same 3D city that is on the screen, framed so the landmark rises above the panel
     const k = Math.max(W / sc.W, H / sc.H) * 1.02, w = sc.W * k, h = sc.H * k, dx = (W - w) / 2, dy = Math.min(0, Math.max(H - h, H * .47 - h * .56)), put = i => x.drawImage(sc.pics[i], dx, dy, w, h);
     x.imageSmoothingQuality = "high"; put(0); starsOn();
     orbAt(Math.min(W - 110, Math.max(110, dx + sc.sun[0] * k)), Math.max(110, dy + sc.sun[1] * k), p === "night" ? 62 : 74);
@@ -3015,7 +3058,7 @@ function makeCard(custom) {
   x.fillStyle = "rgba(0,0,0,.01)"; x.beginPath(); x.roundRect(gx, gy, gw, gh, gr2); x.fill(); x.restore();
   x.save(); x.beginPath(); x.roundRect(gx, gy, gw, gh, gr2); x.clip();
   x.drawImage(blurred, 0, 0);
-  if (real) { x.fillStyle = p === "night" ? "rgba(8,12,40,.36)" : "rgba(8,14,44,.6)"; x.fillRect(gx, gy, gw, gh); x.globalAlpha = .4; } // keeps white text readable
+  if (real || live) { x.fillStyle = p === "night" ? "rgba(8,12,40,.36)" : "rgba(8,14,44,.6)"; x.fillRect(gx, gy, gw, gh); x.globalAlpha = .4; } // keeps white text readable
   // 2. milky tint, brighter at the top like thick glass
   const tint = x.createLinearGradient(0, gy, 0, gy + gh);
   tint.addColorStop(0, "rgba(255,255,255,.26)"); tint.addColorStop(.5, "rgba(255,255,255,.10)"); tint.addColorStop(1, "rgba(255,255,255,.16)");
@@ -5030,7 +5073,7 @@ setInterval(() => { if (!$("world").hidden) drawWorld(); }, 30000);
 /* ================= Settings: theme, text size, units, clock, home ================= */
 // v44: the dark glass look is the default; choosing a theme in Settings still wins
 if (!store.get("sdb.look44", false)) { const o = store.get("sdb.prefs", null); if (o && o.theme === "auto") { o.theme = "dark"; store.set("sdb.prefs", o); } store.set("sdb.look44", true); }
-let prefs = { theme: "dark", font: "m", unit: "auto", clock: "auto", home: "auto", ...store.get("sdb.prefs", {}) };
+let prefs = { theme: "dark", font: "m", unit: "auto", clock: "auto", home: "auto", live: "on", ...store.get("sdb.prefs", {}) };
 const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : { matches: false };
 function hc() {
   if (prefs.clock === "12") return "h12";
@@ -5056,7 +5099,7 @@ function applyPrefs() {
   document.documentElement.style.fontSize = { s: "14px", m: "16px", l: "18px", xl: "20px" }[prefs.font] || "16px";
 }
 if (sysLight.addEventListener) sysLight.addEventListener("change", applyPrefs);
-function setPref(k, v) { prefs[k] = v; store.set("sdb.prefs", prefs); applyPrefs(); render(false); drawSettings(); }
+function setPref(k, v) { prefs[k] = v; store.set("sdb.prefs", prefs); applyPrefs(); if (k === "live") paintScene(current()); render(false); drawSettings(); }
 
 function drawSettings() {
   if ($("settings").hidden) return;
@@ -5066,6 +5109,7 @@ function drawSettings() {
   $("sGrid").innerHTML = `
     <div class="srow"><span class="lbl">${ui.langK}</span><select class="pick" id="langSel" aria-label="${ui.langK}">${LANGS.map(l => `<option value="${l}" lang="${l}"${lang === l ? " selected" : ""}>${LANG_NAMES[l]}</option>`).join("")}</select></div>
     <div class="srow"><span class="lbl">${ui.theme}</span>${seg("theme", [["auto", ui.tAuto], ["dark", ui.tDark], ["light", ui.tLight]])}</div>
+    <div class="srow"><span class="lbl">${ui.live}</span>${seg("live", [["on", ui.liveOn], ["off", ui.liveOff]])}</div>
     <div class="srow"><span class="lbl">${ui.font}</span>${seg("font", [["s", ui.fS], ["m", ui.fM], ["l", ui.fL], ["xl", ui.fXL]])}</div>
     <div class="srow"><span class="lbl">${ui.unit}</span>${seg("unit", [["auto", ui.auto], ["c", "°C"], ["f", "°F"]])}</div>
     <div class="srow"><span class="lbl">${ui.clock}</span>${seg("clock", [["auto", ui.auto], ["12", ui.h12], ["24", ui.h24]])}</div>
@@ -5101,13 +5145,18 @@ function drawZen() {
   $("zExit").textContent = ui.zExit;
 }
 function enterZen() {
-  $("zen").hidden = false; document.body.classList.add("zen"); drawZen();
+  $("zen").hidden = false; document.body.classList.add("zen"); drawZen(); if (window.City3D) City3D.view("zen");
   try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
 }
 function exitZen() {
-  $("zen").hidden = true; document.body.classList.remove("zen");
+  $("zen").hidden = true; document.body.classList.remove("zen"); if (window.City3D) City3D.view(page);
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
 }
+/* full screen: drag to look around the city */
+{ let g = null; const z = $("zen");
+  z.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; g = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0 }; z.classList.add("grab"); try { z.setPointerCapture(e.pointerId); } catch (x) {} });
+  z.addEventListener("pointermove", e => { if (!g || !window.City3D) return; const t = performance.now(), dx = e.clientX - g.x, dy = e.clientY - g.y; g.v = dx / Math.max(8, t - g.t) * 1000; City3D.drag(dx, dy, 0); g.x = e.clientX; g.y = e.clientY; g.t = t; });
+  ["pointerup", "pointercancel"].forEach(k => z.addEventListener(k, () => { if (g && window.City3D && performance.now() - g.t < 80 && !reduceMotion) City3D.drag(0, 0, g.v); g = null; z.classList.remove("grab"); })); }
 $("zenBtn").onclick = enterZen;
 $("zExit").onclick = exitZen;
 $("zStart").onclick = () => { startPause(); drawZen(); };

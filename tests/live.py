@@ -1,0 +1,33 @@
+from base import *
+# the live 3D city: starts, changes city and view, drag, rests when idle, can be switched off, falls back if the graphics chip fails
+bad=[]
+def ok(n,v,i=""):
+    print("PASS" if v else "FAIL",n,i); v or bad.append(n)
+CON="""async()=>{const load=async u=>{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return x};
+ const x=await load(makeCard({eyebrow:'',title:'',lines:[]})),L=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};let w=99,t=new Set();for(let a=150;a<880;a+=40)for(let b=430;b<900;b+=30){const d=x.getImageData(a,b,1,1).data;w=Math.min(w,1.05/(.2126*L(d[0])+.7152*L(d[1])+.0722*L(d[2])+.05))}for(let a=0;a<1080;a+=20)t.add([...x.getImageData(a,1100,1,1).data].join());return [+w.toFixed(2),t.size]}"""
+async def main():
+  async with async_playwright() as p:
+    b,c=await ctx(p,live=True); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m:errs.append(m.text) if "unavailable: " in m.text and "3D" in m.text else None); E=pg.evaluate; I=lambda:E("City3D.info"); W=pg.wait_for_timeout
+    await pg.goto("http://localhost:8766/index.html"); await W(6500); await E("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); i=await I()
+    ok("starts",await E("City3D.on&&document.body.classList.contains('live3d')") and i["frames"]>5 and i["grow"]==1 and i["tris"]>9000,i)
+    await W(1000); j=await I(); ok("keeps moving",j["frames"]>i["frames"]+3,j["frames"]-i["frames"])
+    seen=set()
+    for n in ["Paris","Sydney","San Francisco","Denver","Miami","Dubai","London","Washington"]:
+        r=await E("n=>{const i=cities.findIndex(c=>c.en.name===n);if(i<0)return null;current().city=i;paintScene(current());return cities[i].sky.seed}",n)
+        if r is None: continue
+        await W(4200); k=await I(); seen.add((k["showing"].split(',')[0],k["tris"])); ok("city "+n,k["showing"].startswith(str(r)+",") and k["grow"]==1 and k["cars"]>90,k["tris"])
+    ok("cities differ",len(seen)>=6)
+    for n in ["Paris","Dubai","Sydney"]: await E("n=>{current().city=cities.findIndex(c=>c.en.name===n);paintScene(current())}",n)
+    await W(3500); ok("quick changes end on the last city",(await I())["showing"].startswith(str(await E("cities.find(c=>c.en.name==='Sydney').sky.seed"))+",") and (await I())["shore"]==352 and (await I())["grow"]==1)
+    await pg.click("#bnav [data-page=me]"); await W(2600); ok("each page has its own view",(await I())["cam"][1]>190)
+    await E("enterZen()"); await W(1500); await pg.mouse.move(300,650); await pg.mouse.down(); await pg.mouse.move(200,660,steps=6); y=(await I())["yaw"]; await pg.mouse.up(); ok("drag looks around",y>.12,y)
+    await E("exitZen()"); await W(2500); ok("view returns",abs((await I())["yaw"])<.02 and (await I())["page"]=="me")
+    for per in ["day","dusk","night","dawn"]:
+        await E("p=>{periodOf=()=>p;paintScene(current())}",per); await W(2200); r=await E(CON); ok("share image "+per,r[0]>=4.5 and r[1]>12,r)
+    await W(64500); i=await I(); await W(2500); j=await I(); ok("rests when nobody is there",j["frames"]==i["frames"],[i["frames"],j["frames"]]); await pg.mouse.click(5,5); await W(900); ok("wakes on touch",(await I())["frames"]>j["frames"])
+    await E("setPref('live','off')"); await W(3000); ok("can be switched off",await E("!City3D.on&&!document.body.classList.contains('live3d')&&!$('city3d')&&$('l1').children.length>0"))
+    await E("setPref('live','on')"); await W(3500); ok("and on again",await E("City3D.on&&document.querySelectorAll('#city3d').length===1"))
+    await E("document.querySelector('#city3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()"); await W(3500); ok("falls back to the still city",await E("!document.body.classList.contains('live3d')&&$('l1').querySelector('canvas')!==null"))
+    ok("no errors",not errs,errs[:3]); await b.close()
+    b,c=await ctx(p,live=True,motion="reduce"); pg=await c.new_page(); await pg.goto("http://localhost:8766/index.html"); await pg.wait_for_timeout(2500); a=await pg.evaluate("City3D.info.frames"); await pg.wait_for_timeout(1500); z=await pg.evaluate("City3D.info.frames"); ok("reduced motion: drawn, not animated",a>0 and a==z,[a,z]); await b.close(); print("FAILED",bad)
+asyncio.run(main())
