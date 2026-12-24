@@ -53,8 +53,8 @@ o=show(haze(alb*(uAmb*(.8+.2*n.y)*ao+uSunC*ndl*sh)+emi,vP));}`;
 float bx(float x,float a,float b){float w=fwidth(x)+.01;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
 void main(){float d=length(vP-uCam);vec3 c;
 if(vP.z<uShore){vec2 p=vP.xz;float k=clamp(260./d,.12,1.);vec2 g=vec2(ns(p*.16+vec2(uT*.5,uT*.22))-ns(p*.16+vec2(.9+uT*.5,uT*.22)),ns(p*.13-vec2(uT*.3,uT*.6))-ns(p*.13+vec2(-uT*.3,.9-uT*.6)))+.45*vec2(ns(p*.55+uT*.9)-ns(p*.55+.7+uT*.9),ns(p*.5-uT*.8)-ns(p*.5+.7-uT*.8));
-vec3 n=normalize(vec3(g.x*.3*k,1.,g.y*.3*k)),v=normalize(vP-uCam),R=reflect(v,n);R.y=abs(R.y);float fr=.06+.94*pow(1.-max(dot(-v,n),0.),4.);vec2 uv=gl_FragCoord.xy/uRes+g*vec2(.035,.09)*k;vec4 rf=texture(uRef,clamp(uv,vec2(.002),vec2(.998)));vec3 mir=mix(skyC(R),rf.rgb*rf.rgb,rf.a);
-c=mix(uSk1*.16+uAmb*vec3(.02,.05,.07),mir,clamp(fr*1.5+.22,0.,.92));c+=uSunC*pow(max(dot(R,uSun),0.),180.)*2.2;c=mix(c,vec3(.55)*(uAmb+uSunC*.4),.35*smoothstep(uShore-3.,uShore,vP.z));}
+vec3 n=normalize(vec3(g.x*.3*k,1.,g.y*.3*k)),v=normalize(vP-uCam),R=reflect(v,n);R.y=abs(R.y);float fr=.06+.94*pow(1.-max(dot(-v,n),0.),4.);vec2 uv=gl_FragCoord.xy/uRes+g*vec2(.014,.03)*k;vec4 rf=texture(uRef,clamp(uv,vec2(.002),vec2(.998)));vec3 mir=mix(skyC(R),rf.rgb*rf.rgb,rf.a);
+c=mix(uSk1*.2+uAmb*vec3(.02,.06,.08),mir,clamp(fr*1.35+.2,0.,.8));c+=uSunC*pow(max(dot(R,uSun),0.),180.)*2.2;c=mix(c,vec3(.55)*(uAmb+uSunC*.4),.35*smoothstep(uShore-3.,uShore,vP.z));}
 else{float ax=abs(vP.x),bz=mod(vP.z-176.,84.),cxq=mod(ax-22.,88.);float ave=1.-smoothstep(14.6,15.4,ax),cr=smoothstep(62.5,63.5,bz)*(1.-smoothstep(79.,80.,bz)),cs=step(22.,ax)*smoothstep(73.5,74.5,cxq)*(1.-smoothstep(85.,86.,cxq));float road=max(ave,max(cr,cs));
 vec3 pave=vec3(.2,.2,.21)*(.85+.3*ns(vP.xz*.5)),tar=vec3(.045,.048,.056)*(.85+.4*ns(vP.xz*.9));c=mix(pave,tar,road);float fade=1.-smoothstep(300.,1100.,d);
 float ln=bx(ax,.12,.42)*ave+ave*step(.45,fract(vP.z/11.))*(bx(ax,4.7,4.95)+bx(ax,8.4,8.65));ln+=ave*(bx(bz,58.,61.5))*step(.5,fract(ax/1.5));c=mix(c,vec3(.6),clamp(ln,0.,1.)*.7*fade);
@@ -104,6 +104,7 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
       }
     }; return api;
   }
+  async function pack(a, rest) { const f = new Float32Array(a.length); for (let i = 0; i < a.length;) { const e = Math.min(a.length, i + 60000); for (; i < e; i++) f[i] = a[i]; await rest(); } return f; }
   /* reads the outline of a landmark row by row */
   function outline(lm) {
     const [a, b] = lm.clear, w = b - a + 40, c = document.createElement("canvas"); c.width = w * 2; c.height = 800; const x = c.getContext("2d", { willReadFrequently: true });
@@ -112,15 +113,18 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
   }
   const TOWER = { empire: [4, [.74, .72, .68], 3], willis: [4, [.2, .22, .26], 0], taipei101: [4, [.3, .52, .5], 0], bigben: [4, [.72, .6, .4], 9], eiffel: [4, [.5, .37, .27], 8], needle: [16, [.88, .88, .86], 9], tower: [16, [.72, .73, .75], 9], capitol: [16, [.9, .9, .88], 9], burj: [12, [.52, .6, .68], 0] };
 
-  async function build(s) {
+  /* building work is done in slices of a few milliseconds, so taps and animations are never held up */
+  function slicer() { let t = performance.now(); return async () => { if (performance.now() - t > 5) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }; }
+  async function build(s, stale) {
+    const rest = slicer();
     const m = mesh(), r = rand(s.cfg.seed * 7919 + 13), cars = [], dots = [], cfg = s.cfg, bridge = s.lm === "goldengate", shore = bridge ? 520 : s.water ? 352 : -1e4;
     const T = TOWER[s.lm], rows = T ? await outline(s.landmark).catch(() => null) : null, mk = rows ? { x: 74, z: 640, w: Math.max(...rows.map(q => q[1])) * .86 } : null;
     const AV = 15, BL = 84, near = s.water || bridge ? shore + 14 : 110;
     for (let k = 0; k < 20; k++) {
-      const z = 92 + k * BL; if (z < near) continue;
+      const z = 92 + k * BL; if (z < near) continue; if (stale()) return null;
       const reach = 330 + z * .85;
       for (let q = 0; AV + 7 + q * 88 < reach; q++) for (const sd of [-1, 1]) {
-        const lots = 1 + Math.floor(r() * 2.6), lw = 72 / lots;
+        await rest(); const lots = 1 + Math.floor(r() * 2.6), lw = 72 / lots;
         for (let i = 0; i < lots; i++) {
           const w = lw * (.8 + r() * .16), X = AV + 7 + q * 88 + i * lw, u = r(), core = Math.exp(-Math.pow((z - 820) / 430, 2)) * Math.exp(-Math.pow(X / 460, 2)), st = Math.floor(r() * 8), dl = Math.min(1, z / 1700 * .7 + r() * .3), e = r(), e2 = r(), d = 58 * (.7 + r() * .24), zz = z + r() * 4;
           let h = 13 + r() * 30 + core * cfg.h * (cfg.n / 22) * Math.pow(u, 1.7) * 340; if (z < 440 && !s.water) h = Math.min(h, 24 + r() * 44);
@@ -140,7 +144,7 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
     /* trees or palms along the avenue */
     const z0 = Math.max(120, shore + 18);
     for (let z = z0; z < 1050; z += s.lm === "palms" ? 26 : 13) for (const sd of [-1, 1]) {
-      const x = sd * (AV + 2.6), g = .8 + r() * .4;
+      await rest();      const x = sd * (AV + 2.6), g = .8 + r() * .4;
       if (s.lm === "palms") { const H = 15 + r() * 5; m.box(x - .3, 0, z, .6, H, .6, [.5, .42, .34], [1, 9, 0]); for (let k = 0; k < 9; k++) { const t = k / 9 * 6.2832 + r(), a = Math.cos(t), b = Math.sin(t), n = [-b * .9, H, a * .9]; m.quad([[x - n[0], H, z - n[2]], [x + n[0], H, z + n[2]], [x + a * 3.4 + n[0], H + 1.1, z + b * 3.4 + n[2]], [x + a * 3.4 - n[0], H + 1.1, z + b * 3.4 - n[2]]], [a * .2, .97, b * .2], [.36, .56, .3], 1, 1, [1, 5, 0]); m.tri([[x + a * 3.4 - n[0], H + 1.1, z + b * 3.4 - n[2]], [x + a * 3.4 + n[0], H + 1.1, z + b * 3.4 + n[2]], [x + a * 5.8, H - 1.7, z + b * 5.8]], [a * .5, .85, b * .5], [.32, .5, .27], [[0, 0, 1, 1], [0, 0, 1, 1], [0, 0, 1, 1]], [1, 5, 0]); } }
       else { const q = Array.from({ length: 12 }, r); m.box(x - .25, 0, z - .25, .5, 3, .5, [.35, .28, .22], [1, 9, 0]); m.ball(x, 4.7 * g, z, 2.9 * g, q, [.34 * g, .5 * g, .27], [1, 5, 0]); }
     }
@@ -170,8 +174,8 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
       cars.push([...a, bus ? 2.6 : 1.9, bus ? 3.1 : 1.45, bus ? 11 : 4.5, ...c, .15]); dots.push([...a, 1, .88, .66, 4.6, bus ? 5.8 : 2.5, .8, 0], [...a, 1, .07, .03, 3.8, bus ? -5.8 : -2.5, .9, 0]); }
     /* hills beyond the city */
     if (cfg.terrain !== "flat") for (let k = 0; k < 3; k++) { const Z = 2500 + (2 - k) * 700, amp = (cfg.terrain === "mountains" ? 560 : 210) * (1 - k * .2), q = rand(cfg.seed * 5 + k), g = Array.from({ length: 300 }, q), n1 = x => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return g[(i + 300) % 300] * (1 - t) + g[(i + 301) % 300] * t; }, hh = x => { let a = 1, f = 1 / 620, s2 = 0; for (let o = 0; o < 5; o++) { const v = n1((x + 6000) * f); s2 += a * (cfg.terrain === "mountains" ? 1 - Math.abs(2 * v - 1) : v); a *= .46; f *= 2.05; } return amp * s2 * .56; };
-      for (let x = -4200; x < 4200; x += 45) { const a = hh(x), b = hh(x + 45), n = unit([(a - b) / 45, .7, -.7]); m.quad([[x, 0, Z], [x + 45, 0, Z], [x + 45, b, Z + 60], [x, a, Z + 60]], n, k === 2 ? [.34, .42, .36] : [.4, .46, .46], 1, 1, [1, 9, 1]); } }
-    return { data: new Float32Array(m.a), n: m.a.length / 16, cars, dots, shore };
+      for (let x = -4200; x < 4200; x += 45) { await rest(); const a = hh(x), b = hh(x + 45), n = unit([(a - b) / 45, .7, -.7]); m.quad([[x, 0, Z], [x + 45, 0, Z], [x + 45, b, Z + 60], [x, a, Z + 60]], n, k === 2 ? [.34, .42, .36] : [.4, .46, .46], 1, 1, [1, 9, 1]); } }
+    await rest(); return { data: await pack(m.a, rest), n: m.a.length / 16, cars, dots, shore };
   }
 
   /* ================= engine ================= */
@@ -208,7 +212,7 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
   function fit() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1900000 / (w * h))) * q; size(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d))); }
 
   async function load(s) {
-    const id = ++seedNow, b = await build(s); if (id !== seedNow || !ok) return false;
+    const id = ++seedNow, b = await build(s, () => id !== seedNow || !ok); if (!b || id !== seedNow || !ok) return false;
     const car = new Float32Array(b.cars.flat()), dt = new Float32Array(b.dots.flat());
     const next = { n: b.n, nc: b.cars.length, nd: b.dots.length, shore: b.shore, cfg: s.cfg, main: buffer(b.data, [[0, 3], [1, 3], [2, 3], [3, 4], [4, 3]].map(x => x)) };
     { const vao = gl.createVertexArray(), c = mesh(), v = []; c.box(-.5, 0, -.5, 1, 1, 1, [0, 0, 0], [0, 0, 0]); for (let i = 0; i < c.a.length; i += 16) v.push(...c.a.slice(i, i + 6)); gl.bindVertexArray(vao); const a = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); [0, 1].forEach(l => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, l * 12); }); const e = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, e); gl.bufferData(gl.ARRAY_BUFFER, car, gl.STATIC_DRAW); [[2, 4, 0], [3, 3, 16], [4, 4, 28]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 44, o); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); next.car = { vao, b: a, e, k: v.length / 6 }; }

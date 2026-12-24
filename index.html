@@ -2679,7 +2679,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "65";
+const APP_VERSION = "66";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
