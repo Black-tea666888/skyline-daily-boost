@@ -901,6 +901,42 @@
   .btn, body.light .btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(10,20,70,.2), 0 4px 0 -1px color-mix(in srgb, var(--a1) 55%, #0a1030), 0 14px 30px -10px var(--a2); }
   .btn:active, body.light .btn:active { transform: translateY(3px) scale(.985); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(10,20,70,.2), 0 1px 0 -1px color-mix(in srgb, var(--a1) 55%, #0a1030), 0 6px 16px -8px var(--a2); }
   .zen { background: radial-gradient(ellipse 80% 46% at 50% 46%, rgba(6,10,30,.5), transparent 78%); cursor: grab; touch-action: none; } .zen.grab { cursor: grabbing; }
+  /* line icons, drawn in the colour of the text next to them */
+  [data-ic]::before { content: "" !important; position: static !important; inset: auto !important; display: inline-block; flex: none; width: 1.2em; height: 1.2em; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; transform: none; background: currentColor !important; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; vertical-align: -.24em; margin-right: .5em; }
+  [data-ic="city"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20V10l5-3v13M9 20V4l7 3v13M16 11l4 2v7M2.5 20h19%22/%3E%3C/svg%3E"); }
+  [data-ic="focus"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2213.5%22 r=%227.5%22/%3E%3Cpath d=%22M12 9.5v4l2.5 1.800M9.5 2.800h5%22/%3E%3C/svg%3E"); }
+  [data-ic="learn"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 6.5C10 5 7 4.5 3.5 4.800v13.400c3.5-.3 6.5.2 8.5 1.700 2-1.5 5-2 8.5-1.700V4.800C17 4.5 14 5 12 6.5zM12 6.5v13.400%22/%3E%3C/svg%3E"); }
+  [data-ic="me"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4.5 20.5c.8-4 3.700-6 7.5-6s6.700 2 7.5 6%22/%3E%3C/svg%3E"); }
+  [data-ic="quiz"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%224.5%22/%3E%3Cpath d=%22M8.300 12.300l2.600 2.600 4.900-5.600%22/%3E%3C/svg%3E"); }
+  [data-ic="goal"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228.5%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224.300%22/%3E%3Cpath d=%22M12 11.900v.2%22/%3E%3C/svg%3E"); }
+  [data-ic="heart"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20S4 15.300 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.300 12 20 12 20z%22/%3E%3C/svg%3E"); }
+  [data-ic="copy"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%228.5%22 y=%228.5%22 width=%2211.5%22 height=%2211.5%22 rx=%223%22/%3E%3Cpath d=%22M15.5 5.5A2 2 0 0 0 13.5 4H6.5A2.5 2.5 0 0 0 4 6.5v7a2 2 0 0 0 1.5 2%22/%3E%3C/svg%3E"); }
+  [data-ic="share"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 15V3.5M8 7l4-3.700L16 7M6 11.5v7A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5v-7%22/%3E%3C/svg%3E"); }
+  [data-ic="sound"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.200 4.200 0 0 1 0 6M18 6.5a7.800 7.800 0 0 1 0 11%22/%3E%3C/svg%3E"); }
+  [data-ic="gear"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8%22/%3E%3Ccircle cx=%2215%22 cy=%227.5%22 r=%222.7%22/%3E%3Ccircle cx=%229%22 cy=%2216.5%22 r=%222.7%22/%3E%3C/svg%3E"); }
+  [data-ic="plus"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228.5%22/%3E%3Cpath d=%22M12 8.300v7.400M8.300 12h7.400%22/%3E%3C/svg%3E"); }
+  [data-ic="bell"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4%22/%3E%3C/svg%3E"); }
+  [data-ic="full"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15%22/%3E%3C/svg%3E"); }
+  [data-ic="reset"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12a7 7 0 1 0 2.200-5.100M5 4v4h4%22/%3E%3C/svg%3E"); }
+  [data-ic="rain"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 14.5a4 4 0 0 1 .3-8 5 5 0 0 1 9.5 1.300 3.400 3.400 0 0 1 .2 6.700zM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5%22/%3E%3C/svg%3E"); }
+  [data-ic="waves"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0%22/%3E%3C/svg%3E"); }
+  [data-ic="stream"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3.5c3.5 4.300 5.5 7.300 5.5 10a5.5 5.5 0 0 1-11 0c0-2.700 2-5.700 5.5-10z%22/%3E%3C/svg%3E"); }
+  [data-ic="white"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4%22/%3E%3C/svg%3E"); }
+  #favBtn[aria-pressed="true"] { color: var(--accent); }
+  .melist .chip[data-ic] { justify-content: flex-start; } .melist .chip[data-ic]::after { margin-left: auto; } .melist .chip[data-ic]::before, #notifyLbl::before { margin-right: 14px; opacity: .85 !important; }
+  .bnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; font-size: .74rem; line-height: 1.2; font-variant-numeric: tabular-nums; } .bnav button::before { width: 23px; height: 23px; margin: 0; }
+  .bnav button[aria-current="page"]::after { display: none; }
+  /* home: everything the site does, one tap away */
+  .hub { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; margin: 20px 0 18px; }
+  .hub button { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; column-gap: 11px; align-items: center; text-align: left; min-height: 66px; padding: 11px 12px; border: 0; border-radius: 18px; font: inherit; color: var(--ink); background: var(--soft); box-shadow: inset 0 0 0 1px var(--hair), 0 3px 0 -1px rgba(8,12,34,.35); cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
+  .hub button::before { grid-row: 1 / 3; width: 27px; height: 27px; margin: 0; color: var(--a1); background: var(--a1) !important; } body.light .hub button::before { background: var(--ink-a) !important; }
+  .hub b { font-size: 1rem; font-weight: 700; line-height: 1.25; align-self: end; } .hub span { font-size: .8rem; color: var(--muted); line-height: 1.3; align-self: start; font-variant-numeric: tabular-nums; }
+  .hub button:active { transform: translateY(2px) scale(.985); box-shadow: inset 0 0 0 1px var(--hair); } .hub button.going { background: linear-gradient(140deg, var(--a1), var(--a2)); color: #06122a; } .hub button.going span { color: #06122a; } .hub button.going::before, body.light .hub button.going::before { background: #06122a !important; }
+  @media (max-width: 350px) { .hub button { grid-template-columns: 1fr; row-gap: 2px; padding: 11px 11px 10px; } .hub button::before { grid-row: auto; width: 23px; height: 23px; margin-bottom: 3px; } .bnav button { font-size: .7rem; } }
+  #coBox .company { border-top: 0; padding-top: 2px; margin-top: 0; padding-bottom: 14px; } #coBox + #cityMore { margin-top: 0; }
+  /* sounds: tap to play, tap again to stop */
+  .sndq { width: 100%; margin: 14px 0 6px; } .sndpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .sndpick .chip { display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 62px; padding: 9px 2px; border-radius: 16px; font-size: .78rem; line-height: 1.15; text-align: center; white-space: normal !important; } .sndpick .chip::before { width: 22px; height: 22px; margin: 0; } .sndpick .chip[aria-pressed="true"] { background: linear-gradient(140deg, var(--a1), var(--a2)); color: #06122a; } .sndq #vol { width: 100%; height: 36px; margin-top: 8px; }
+  .whint { margin: 10px 0 0; }
   /* moving cards may not stretch the page: phones would zoom out and push the menu off the screen */
   @media (max-width: 900px) { .wrap { overflow-x: clip; } }
   .pull { display: none; } @media (pointer: coarse) { .modal .pull { display: block; width: 38px; height: 4px; margin: -4px auto 10px; border-radius: 9px; background: var(--muted); opacity: .45; } }
@@ -957,12 +993,20 @@
       <div class="quote">
         <blockquote id="quote"></blockquote>
         <div class="qactions">
-          <button class="icon" id="favBtn" type="button" aria-pressed="false"></button>
-          <button class="icon" id="copyBtn" type="button"></button>
-          <button class="icon" id="shareBtn" type="button"></button>
+          <button class="icon" id="favBtn" data-ic="heart" type="button" aria-pressed="false"></button>
+          <button class="icon" id="copyBtn" data-ic="copy" type="button"></button>
+          <button class="icon" id="shareBtn" data-ic="share" type="button"></button>
         </div>
       </div>
 
+      <div class="hub" id="hub">
+        <button type="button" data-go="focus" data-ic="focus"><b></b><span></span></button>
+        <button type="button" data-go="words" data-ic="learn"><b></b><span></span></button>
+        <button type="button" data-go="quiz" data-ic="quiz"><b></b><span></span></button>
+        <button type="button" data-go="goals" data-ic="goal"><b></b><span></span></button>
+      </div>
+
+      <details class="fold" id="coBox"><summary id="coBoxT"></summary>
       <div class="company">
         <div class="logo" id="logo"></div>
         <div>
@@ -973,6 +1017,7 @@
           <a class="colink" id="companyLink" target="_blank" rel="noopener noreferrer"></a>
         </div>
       </div>
+      </details>
       <details class="fold" id="cityMore">
         <summary id="cityMoreT"></summary>
         <p class="geo" id="geo"></p>
@@ -1007,10 +1052,10 @@
     <div class="melist">
       <button class="chip" id="syncBtn" type="button" hidden></button>
       <button class="chip" id="installRow" type="button" hidden></button>
-      <button class="chip" id="favToggle" type="button" aria-pressed="false"></button>
-      <button class="chip" id="setBtn" type="button"></button>
-      <button class="chip" id="editBtn" type="button"></button>
-      <div class="chip merow"><span id="notifyLbl"></span><button class="gswitch" id="notifyBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
+      <button class="chip" id="favToggle" data-ic="heart" type="button" aria-pressed="false"></button>
+      <button class="chip" id="setBtn" data-ic="gear" type="button"></button>
+      <button class="chip" id="editBtn" data-ic="plus" type="button"></button>
+      <div class="chip merow"><span id="notifyLbl" data-ic="bell"></span><button class="gswitch" id="notifyBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
       <button class="chip" id="langBtn" type="button" hidden></button>
     </div>
   </section>
@@ -1048,14 +1093,13 @@
           </div>
           <input class="ownlen" id="ownLen" type="range" min="5" max="120" step="5" hidden>
           <button class="btn twide" id="tStart" type="button"></button>
-          <div class="tlinks"><button class="aclink" id="tReset" type="button"></button><button class="aclink" id="zenBtn" type="button"></button></div>
+          <div class="tlinks"><button class="aclink" id="tReset" data-ic="reset" type="button"></button><button class="aclink" id="zenBtn" data-ic="full" type="button"></button></div>
           <div class="tmsg" id="tMsg"></div>
           <button class="chip" id="tBreak" type="button" hidden></button>
+          <div class="sndq"><div class="sndpick" id="sndPick" role="group"></div><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="volume" hidden></div>
           <details class="fold" id="soundBox"><summary id="soundBoxT"></summary>
-          <div class="tsound">
+          <div class="tsound" hidden>
             <div class="tsrow"><span class="tslabel" id="sndLabel"></span><button class="gswitch" id="noiseBtn" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div>
-            <div class="seg seg-sm" id="sndPick" role="group"></div>
-            <input type="range" id="vol" min="0" max="1" step="0.05" aria-label="volume">
           </div>
           <div class="tsound tmusic">
             <div class="tsrow"><span class="tslabel" id="musLabel"></span></div>
@@ -1104,7 +1148,7 @@
       <div class="word">
         <div class="wordtop">
           <div><span class="w" id="wWord"></span> <span class="pos" id="wPos"></span></div>
-          <button class="chip" id="wSpeak" type="button"></button>
+          <button class="chip" id="wSpeak" data-ic="sound" type="button"></button>
         </div>
         <div class="wzh" id="wZh"></div>
         <div class="wex" id="wEx"></div>
@@ -1112,6 +1156,7 @@
           <button class="chip" id="wKnow" type="button"></button>
           <button class="chip" id="wNext" type="button"></button>
         </div>
+        <p class="tmsg whint" id="wHint" hidden></p>
         <div class="wprog"><span id="wProg"></span><div class="progress"><i id="wBar" style="width:0"></i></div></div>
       </div>
       <div class="exam quiz" id="exam" hidden></div>
@@ -1169,10 +1214,10 @@
 </main>
 
 <nav class="bnav" id="bnav" aria-label="pages">
-  <button type="button" data-page="today"></button>
-  <button type="button" data-page="focus"></button>
-  <button type="button" data-page="learn"></button>
-  <button type="button" data-page="me"></button>
+  <button type="button" data-page="today" data-ic="city"></button>
+  <button type="button" data-page="focus" data-ic="focus"></button>
+  <button type="button" data-page="learn" data-ic="learn"></button>
+  <button type="button" data-page="me" data-ic="me"></button>
   <div class="lens" id="lens" aria-hidden="true"></div>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -1590,7 +1635,7 @@ Object.assign(UI.zh, {
   subj: { arith: "算術", alg: "代數與幾何", stat: "統計與機率", calc: "微積分", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", sci: "自然科學", ai: "人工智慧", sec: "資訊安全", phys: "物理", chem: "化學", bio: "生物", astro: "天文", earth: "地球與環境", body: "人體與健康", nutri: "營養與飲食", psych: "心理學", civ: "社會與政治", law: "法律", phil: "哲學", relig: "宗教與神話", biz: "商業與行銷", acct: "會計", art: "美術", music: "音樂", lit: "文學", film: "電影與攝影", des: "設計與建築", eng: "工程", sport: "運動", ling: "世界語言", geo: "世界地理", hist: "歷史", money: "理財與經濟", en: "英文", cs: "電腦科學", zh: "國文" },
   grp: { math: "數學", comp: "電腦科學", nat: "自然科學", health: "健康與心理", soc: "人文與社會", biz: "商業與理財", arts: "藝術與文化", life: "工程與運動", lang: "語言", own: "自己加的題目" }, allOf: "全部", pickT: "想練什麼？可以選好幾個。", pickGo: "開始",
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
-  cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", soundBox: "聲音與音樂", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
+  cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", hub: { start: m => `開始 ${m} 分鐘`, again: m => `今天 ${m} 分鐘`, left: t => `剩 ${t}`, paused: t => `暫停 ${t}`, words: "單字", wGo: "學幾個新單字", due: n => `${n} 個該複習了`, wDone: n => `今天看了 ${n} 個`, quiz: "測驗", qGo: n => `${n} 科任你選`, qDone: (n, c) => `今天答對 ${c}／${n}`, goals: "今天目標", gGo: "寫下一件事", gDone: (a, b) => `完成 ${a}／${b}`, co: n => `認識科技公司：${n}`, throwHint: "也可以滑卡片：右滑認識，左滑還不熟" }, soundBox: "音樂與螢幕", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
   ex: { t: "模擬考", d: "依你選的科目平均出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
@@ -1682,7 +1727,7 @@ Object.assign(UI.en, {
   subj: { arith: "Arithmetic", alg: "Algebra & geometry", stat: "Statistics", calc: "Calculus", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", sci: "Science", ai: "AI", sec: "Cybersecurity", phys: "Physics", chem: "Chemistry", bio: "Biology", astro: "Astronomy", earth: "Earth & environment", body: "Body & health", nutri: "Food & nutrition", psych: "Psychology", civ: "Society & politics", law: "Law", phil: "Philosophy", relig: "Religion & myths", biz: "Business & marketing", acct: "Accounting", art: "Art", music: "Music", lit: "Literature", film: "Film & photography", des: "Design & architecture", eng: "Engineering", sport: "Sports", ling: "World languages", geo: "World geography", hist: "History", money: "Money & economics", en: "English", cs: "Computer science", zh: "Chinese" },
   grp: { math: "Math", comp: "Computer science", nat: "Natural science", health: "Health & mind", soc: "Humanities & society", biz: "Business & money", arts: "Arts & culture", life: "Engineering & sports", lang: "Language", own: "Your own questions" }, allOf: "All", pickT: "What do you want to practice? Pick as many as you like.", pickGo: "Start",
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
-  cityMore: n => `More about ${n}`, pickL: "Always show", soundBox: "Sound & music", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
+  cityMore: n => `More about ${n}`, pickL: "Always show", hub: { start: m => `Start ${m} min`, again: m => `${m} min today`, left: t => `${t} left`, paused: t => `Paused ${t}`, words: "Words", wGo: "Learn new ones", due: n => `${n} to review`, wDone: n => `${n} seen today`, quiz: "Quiz", qGo: n => `${n} subjects`, qDone: (n, c) => `${c} of ${n} right`, goals: "Goals", gGo: "Write one", gDone: (a, b) => `${a} of ${b} done`, co: n => `Meet a tech company: ${n}`, throwHint: "You can also swipe: right if you know it, left if not" }, soundBox: "Music & screen", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
   due: n => `${n} to review today`, noDue: "All reviews done for today",
   ex: { t: "Mock exam", d: "Spread evenly over the subjects you chose. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
@@ -2101,6 +2146,7 @@ function render(animate) {
   $("copyBtn").textContent = ui.copy;
   $("shareBtn").textContent = ui.share;
 
+  $("coBoxT").textContent = ui.hub.co(cl.name);
   $("logo").textContent = co.mark;
   $("logo").style.background = co.color;
   $("companyName").textContent = cl.name;
@@ -2398,6 +2444,7 @@ function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${S
 function drawTimer() {
   const ui = UI[lang];
   $("tNum").textContent = fmtTime(timer.left);
+  if (page === "today") drawHub(); if (page !== "focus") navText(document.querySelector("#bnav [data-page=focus]"));
   $("ringBar").style.strokeDashoffset = CIRC * (1 - timer.left / timer.total);
   $("ringHead").style.transform = `rotate(${360 * timer.left / timer.total}deg)`;
   document.querySelector(".ring").classList.toggle("live", timer.running);
@@ -2534,6 +2581,24 @@ $("goals").addEventListener("input", e => {
   }
 });
 
+/* a running timer shows in the menu, so it can be seen from every page */
+function navText(b) { const p = b.dataset.page, t = p === "focus" && page !== "focus" && timer.running ? fmtTime(timer.left) : UI[lang].pages[p]; if (b.textContent !== t) b.textContent = t; }
+/* the four big buttons on the first page: what you can do, and how it is going today */
+function drawHub() {
+  const ui = UI[lang], h = ui.hub, k = todayKey(), day = store.get("sdb.daylog", {})[k] || {}, min = store.get("sdb.log", {})[k] || 0, goals = getGoals().filter(g => g.t.trim()), due = WORDS.filter(w => isDue(w[0])).length;
+  const on = timer.running || timer.status === "paused", set = {
+    focus: [ui.pages.focus, timer.running ? h.left(fmtTime(timer.left)) : on ? h.paused(fmtTime(timer.left)) : min ? h.again(min) : h.start(Math.round(timer.total / 60))],
+    words: [h.words, due ? h.due(due) : day.w ? h.wDone(day.w) : h.wGo], quiz: [h.quiz, day.q ? h.qDone(day.q, day.qc || 0) : h.qGo(GROUPS.flatMap(g => g[1]).length)],
+    goals: [h.goals, goals.length ? h.gDone(goals.filter(g => g.d).length, goals.length) : h.gGo]
+  };
+  $("hub").querySelectorAll("button").forEach(b => { const [t, d] = set[b.dataset.go], x = b.querySelector("b"), y = b.querySelector("span"); if (x.textContent !== t) x.textContent = t; if (y.textContent !== d) y.textContent = d; b.classList.toggle("going", b.dataset.go === "focus" && timer.running); });
+}
+$("hub").onclick = e => {
+  const b = e.target.closest("[data-go]"); if (!b) return; const go = b.dataset.go;
+  if (go === "focus") { if (!timer.running && timer.status !== "paused") startPause(); showPage("focus"); }
+  else if (go === "goals") { tab = "goals"; showPage("me"); $("tabGoals").click(); const free = [...$("goals").querySelectorAll('.goal:not([hidden]) input[type="text"]')].find(x => !x.value); if (free && !getGoals().some(g => g.t.trim())) free.focus(); }
+  else { showPage("learn"); setLearn(go); }
+};
 let drawnLang = "";
 function renderTools() {
   const ui = UI[lang];
@@ -2548,7 +2613,7 @@ function renderTools() {
     $("tab" + T).setAttribute("aria-selected", tab === t);
     $("pane" + T).hidden = tab !== t;
   });
-  document.querySelectorAll("#bnav [data-page]").forEach(b => { b.textContent = ui.pages[b.dataset.page]; b.toggleAttribute("aria-current", b.dataset.page === page); if (b.dataset.page === page) b.setAttribute("aria-current", "page"); });
+  document.querySelectorAll("#bnav [data-page]").forEach(b => { navText(b); b.toggleAttribute("aria-current", b.dataset.page === page); if (b.dataset.page === page) b.setAttribute("aria-current", "page"); });
   if (!window.__lensReady) { window.__lensReady = true; lensTo(page, false); }
   else if (drawnLang !== lang) requestAnimationFrame(() => lensTo(page));
   drawnLang = lang;
@@ -2723,7 +2788,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "68";
+const APP_VERSION = "69";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2887,7 +2952,7 @@ function drawSound() {
   $("vol").value = vol;
   const sp = $("sndPick"), keys = Object.keys(ui.snd);
   if (sp.querySelectorAll("[data-snd]").length !== keys.length) sp.innerHTML = keys.map(k => `<button class="chip" type="button" data-snd="${k}"></button>`).join("");
-  sp.querySelectorAll("[data-snd]").forEach(b => { b.textContent = ui.snd[b.dataset.snd]; b.setAttribute("aria-pressed", b.dataset.snd === sndType); });
+  sp.querySelectorAll("[data-snd]").forEach(b => { b.textContent = ui.snd[b.dataset.snd]; b.dataset.ic = b.dataset.snd; b.setAttribute("aria-pressed", noiseOn && b.dataset.snd === sndType); }); sp.setAttribute("aria-label", ui.sndLabel); $("vol").hidden = !noiseOn;
 }
 $("noiseBtn").onclick = () => { noise(!noiseOn); drawSound(); $("optLayer").setAttribute("aria-checked", noiseOn); };
 document.addEventListener("pointerdown", e => {
@@ -2898,8 +2963,8 @@ document.addEventListener("pointerdown", e => {
 });
 $("sndPick").onclick = e => {
   const b = e.target.closest("[data-snd]"); if (!b) return;
-  sndType = b.dataset.snd; store.set("sdb.snd", sndType);
-  noise(true); drawSound(); // picking a sound starts it
+  const same = noiseOn && sndType === b.dataset.snd; sndType = b.dataset.snd; store.set("sdb.snd", sndType);
+  noise(!same); drawSound(); // tap a sound to play it, tap it again to stop
 };
 $("vol").oninput = e => {
   vol = +e.target.value; store.set("sdb.vol", vol);
@@ -4596,6 +4661,7 @@ function drawLearn() {
   const mastered = WORDS.filter(x => (wordLv[x[0]] || 0) >= 1).length;
   const due = WORDS.filter(x => isDue(x[0])).length;
   $("wProg").textContent = ui.mastered(mastered, WORDS.length) + (mastered ? " · " + (due ? ui.due(due) : ui.noDue) : "");
+  $("wHint").hidden = !!store.get("sdb.threw", false) || !matchMedia("(pointer: coarse)").matches; $("wHint").textContent = ui.hub.throwHint;
   drawExam();
   $("wBar").style.width = (mastered / WORDS.length * 100) + "%";
   const names = learn.subs.map(k => ui.subj[k]);
@@ -4793,7 +4859,7 @@ function rateWord(known) {
   const el = document.querySelector("#paneLearn .word");
   el.classList.remove("deal"); void el.offsetWidth; el.classList.add("deal");
 }
-throwable(document.querySelector("#paneLearn .word"), () => true, side => rateWord(side > 0), side => { $("wKnow").classList.toggle("aim", side > 0); $("wNext").classList.toggle("aim", side < 0); });
+throwable(document.querySelector("#paneLearn .word"), () => true, side => { store.set("sdb.threw", true); rateWord(side > 0); }, side => { $("wKnow").classList.toggle("aim", side > 0); $("wNext").classList.toggle("aim", side < 0); });
 throwable($("quizBox"), side => side < 0 && !learn.picking && learn.picked !== null && !$("qNext").hidden, () => $("qNext").click(), side => $("qNext").classList.toggle("aim", side < 0));
 $("wKnow").onclick = () => rateWord(true);
 $("wNext").onclick = () => rateWord(false);
