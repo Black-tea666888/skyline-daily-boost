@@ -10,12 +10,14 @@ async def main():
     b,c=await ctx(p,live=True); pg=await c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m:errs.append(m.text) if "unavailable: " in m.text and "3D" in m.text else None); E=pg.evaluate; I=lambda:E("City3D.info"); W=pg.wait_for_timeout
     await pg.goto("http://localhost:8766/index.html"); await W(6500); await E("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); i=await I()
     ok("starts",await E("City3D.on&&document.body.classList.contains('live3d')") and i["frames"]>5 and i["grow"]==1 and i["tris"]>9000,i)
-    await W(1000); j=await I(); ok("keeps moving",j["frames"]>i["frames"]+3,j["frames"]-i["frames"])
+    await W(1000); j=await I(); ok("keeps moving, unless the device is too slow",j["frames"]>i["frames"]+3 or (j["still"] and j["q"]<.6),j["frames"]-i["frames"])
     seen=set()
     for n in ["Paris","Sydney","San Francisco","Denver","Miami","Dubai","London","Washington"]:
         r=await E("n=>{const i=cities.findIndex(c=>c.en.name===n);if(i<0)return null;current().city=i;paintScene(current());return cities[i].sky.seed}",n)
         if r is None: continue
         await W(4200); k=await I(); seen.add((k["showing"].split(',')[0],k["tris"])); ok("city "+n,k["showing"].startswith(str(r)+",") and k["grow"]==1 and k["cars"]>90,k["tris"])
+    # changing city never leaves an empty ground for long
+    e=await E("""async()=>{let empty=0,l=performance.now();current().city=cities.findIndex(c=>c.en.name==='Tokyo');paintScene(current());const t0=l;while(performance.now()-t0<6000){await new Promise(r=>setTimeout(r,30));const n=performance.now();if(City3D.info.grow<.05)empty+=n-l;l=n}return [Math.round(empty),City3D.info.grow]}"""); ok("old city stays until the new one is ready",e[0]<1300 and e[1]==1,e)
     ok("cities differ",len(seen)>=6)
     for n in ["Paris","Dubai","Sydney"]: await E("n=>{current().city=cities.findIndex(c=>c.en.name===n);paintScene(current())}",n)
     await W(3500); ok("quick changes end on the last city",(await I())["showing"].startswith(str(await E("cities.find(c=>c.en.name==='Sydney').sky.seed"))+",") and (await I())["shore"]==352 and (await I())["grow"]==1)

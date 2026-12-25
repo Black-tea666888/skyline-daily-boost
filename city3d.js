@@ -122,7 +122,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   const TOWER = { empire: [4, [.74, .72, .68], 3], willis: [4, [.2, .22, .26], 0], taipei101: [4, [.3, .52, .5], 0], bigben: [4, [.72, .6, .4], 9], eiffel: [4, [.5, .37, .27], 8], needle: [16, [.88, .88, .86], 9], tower: [16, [.72, .73, .75], 9], capitol: [16, [.9, .9, .88], 9], burj: [12, [.52, .6, .68], 0] };
 
   /* building work is done in slices of a few milliseconds, so taps and animations are never held up */
-  function slicer() { let t = performance.now(); return async () => { if (performance.now() - t > 5) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }; }
+  function slicer() { let t = performance.now(), budget = 5; return async () => { const a = performance.now(); if (a - t > budget) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); budget = t - a > 40 ? 14 : 5; } }; }
   async function build(s, stale) {
     const rest = slicer();
     const m = mesh(), r = rand(s.cfg.seed * 7919 + 13), cars = [], dots = [], cfg = s.cfg, bridge = s.lm === "goldengate", shore = bridge ? 520 : s.water ? 352 : -1e4;
@@ -219,14 +219,15 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   }
   function fit() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1900000 / (w * h))) * q; size(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d))); }
 
-  async function load(s) {
+  async function load(s, ready) { // the new city is made first; the old one stays until it is ready
     const id = ++seedNow, b = await build(s, () => id !== seedNow || !ok); if (!b || id !== seedNow || !ok) return false;
+    if (ready) { await ready(); if (id !== seedNow || !ok) return false; }
     const car = new Float32Array(b.cars.flat()), dt = new Float32Array(b.dots.flat());
     const next = { n: b.n, nc: b.cars.length, nd: b.dots.length, shore: b.shore, cfg: s.cfg, main: buffer(b.data, [[0, 3], [1, 3], [2, 3], [3, 4], [4, 3]].map(x => x)) };
     { const vao = gl.createVertexArray(), c = mesh(), v = []; c.box(-.5, 0, -.5, 1, 1, 1, [0, 0, 0], [0, 0, 0]); for (let i = 0; i < c.a.length; i += 16) v.push(...c.a.slice(i, i + 6)); gl.bindVertexArray(vao); const a = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); [0, 1].forEach(l => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, l * 12); }); const e = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, e); gl.bufferData(gl.ARRAY_BUFFER, car, gl.STATIC_DRAW); [[2, 4, 0], [3, 3, 16], [4, 4, 28]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 44, o); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); next.car = { vao, b: a, e, k: v.length / 6 }; }
     next.dot = buffer(dt, [[0, 4], [1, 4], [2, 3]]);
     if (G) { gl.deleteBuffer(G.main.b); gl.deleteVertexArray(G.main.vao); gl.deleteBuffer(G.car.b); gl.deleteBuffer(G.car.e); gl.deleteVertexArray(G.car.vao); gl.deleteBuffer(G.dot.b); gl.deleteVertexArray(G.dot.vao); }
-    G = next; shadows(LOOK[s.period]); return true;
+    G = next; settle = 8; slow = 0; still = false; shadows(LOOK[s.period]); return true;
   }
   function shadows(L) {
     const f = unit(L.sun).map(v => -v), c = [0, 60, 620], r = unit(cross([0, 1, 0], f)), u = cross(f, r), R = 660, D = 1500;
@@ -275,12 +276,13 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   function loop(t) {
     raf = 0; if (!ok || !G || document.hidden) return;
     const idle = t - awake, act = moving(); live = still ? 0 : Math.max(0, Math.min(1, (REST - idle) / 2500));
-    const dt = Math.min(.12, (t - last) / 1000);
-    if (act || t < busy || t - lastDraw > 30) { if (lastDraw && t - last < 400) pace(t - last, act || t < busy); last = t; step(dt || .016); fit(); frame(cv.width, cv.height, .56); lastDraw = t; }
+    const dt = Math.min(.25, (t - last) / 1000);
+    if (act || t < busy || t - lastDraw > 30) { if (lastDraw && t - last < 900) pace(t - last, act || t < busy); last = t; step(dt || .016); fit(); frame(cv.width, cv.height, .56); lastDraw = t; }
     if (act || live > 0) raf = requestAnimationFrame(loop); else lastDraw = 0;
   }
   /* too slow for this device: first fewer pixels, then motion only when something happens */
-  function pace(ms, fast) { slow = ms > (fast ? 38 : 52) ? slow + 1 : Math.max(0, slow - .5); if (slow > 24) { slow = 0; if (q > .6) q *= .72; else still = true; } }
+  let settle = 8; // the first frames of a new city are always slow and say nothing about the device
+  function pace(ms, fast) { if (settle > 0) { settle--; return; } slow = ms > (fast ? 38 : 52) ? slow + (ms > 160 ? 5 : ms > 90 ? 2 : 1) : Math.max(0, slow - .5); if (slow > 24) { slow = 0; if (q > .6) q *= .72; else still = true; } }
   const REST = 60000;
   function wake(ms = 0) { const t = now(); awake = t; busy = Math.max(busy, t + ms); if (!raf && ok && G) { last = lastDraw = 0; last = t; raf = requestAnimationFrame(loop); } }
 
@@ -290,7 +292,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   async function show(s) {
     if (!ok) return false; const key = [s.cfg.seed, s.period].join(), city = cur !== s.cfg.seed, L = flatten(LOOK[s.period]); if (key === showing) return true; showing = key; const id = ++queue;
     from = look || L; want = L; fade = look && !calm ? 0 : 1; if (fade === 1) look = L;
-    if (city) { if (G && !calm) { growTo = 0; wake(600); await new Promise(r => setTimeout(r, still ? 60 : 340)); if (id !== queue) return true; } if (!await load(s)) return true; cur = s.cfg.seed; if (id !== queue && showing !== key) { cur = null; } grow = calm ? 1 : 0; growTo = 1; }
+    if (city) { if (!await load(s, G && !calm ? async () => { growTo = 0; wake(600); await new Promise(r => setTimeout(r, 340)); } : null)) return true; cur = s.cfg.seed; if (id !== queue && showing !== key) { cur = null; } grow = calm ? 1 : 0; growTo = 1; }
     else if (G) shadows(LOOK[s.period]);
     if (calm) { look = L; fade = 1; grow = growTo = 1; swoop = 0; live = 0; VIEW[page].forEach((v, i) => { cam[i] = v; }); fit(); frame(cv.width, cv.height, .56); } else wake(1800);
     document.body.classList.add("live3d"); return true;
