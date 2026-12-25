@@ -3,10 +3,10 @@
    It rests when nobody has touched the page for a while, lowers its resolution on slow devices, and hands over to scene.js if it can't run. */
 window.City3D = (() => {
   const LOOK = {
-    day: { sky: [[36, 103, 180], [79, 151, 216], [156, 203, 236], [222, 236, 241]], fog: [200, 220, 234], fogD: 2100, sun: [.62, .62, -.48], sunC: [1.5, 1.38, 1.14], amb: [.5, .58, .7], lit: 0, glow: [1, .95, .8], star: 0, cloudA: [255, 255, 255], cloudB: [150, 172, 200], cover: .5 },
-    dawn: { sky: [[34, 48, 95], [108, 90, 140], [213, 138, 146], [255, 204, 164]], fog: [232, 172, 156], fogD: 1550, sun: [-.15, .15, 1], sunC: [1.7, 1.0, .66], amb: [.46, .38, .5], lit: .16, glow: [1, .75, .5], star: .25, cloudA: [255, 200, 172], cloudB: [116, 86, 130], cover: .46 },
-    dusk: { sky: [[25, 26, 69], [89, 51, 111], [198, 90, 104], [255, 166, 106]], fog: [220, 124, 102], fogD: 1500, sun: [.15, .12, 1], sunC: [1.8, .74, .36], amb: [.38, .28, .44], lit: .36, glow: [1, .6, .32], star: .35, cloudA: [255, 152, 110], cloudB: [86, 48, 98], cover: .46 },
-    night: { sky: [[4, 7, 20], [10, 19, 48], [24, 38, 78], [54, 70, 112]], fog: [40, 52, 90], fogD: 2100, sun: [.15, .4, 1], sunC: [.13, .17, .3], amb: [.1, .125, .23], lit: .42, glow: [.3, .35, .5], star: 1, cloudA: [74, 88, 128], cloudB: [16, 22, 46], cover: .55 }
+    day: { bloom: 0.07, sky: [[36, 103, 180], [79, 151, 216], [156, 203, 236], [222, 236, 241]], fog: [200, 220, 234], fogD: 2100, sun: [.62, .62, -.48], sunC: [1.5, 1.38, 1.14], amb: [.5, .58, .7], lit: 0, glow: [1, .95, .8], star: 0, cloudA: [255, 255, 255], cloudB: [150, 172, 200], cover: .5 },
+    dawn: { bloom: 0.13, sky: [[34, 48, 95], [108, 90, 140], [213, 138, 146], [255, 204, 164]], fog: [232, 172, 156], fogD: 1550, sun: [-.15, .15, 1], sunC: [1.7, 1.0, .66], amb: [.46, .38, .5], lit: .16, glow: [1, .75, .5], star: .25, cloudA: [255, 200, 172], cloudB: [116, 86, 130], cover: .46 },
+    dusk: { bloom: 0.34, sky: [[25, 26, 69], [89, 51, 111], [198, 90, 104], [255, 166, 106]], fog: [220, 124, 102], fogD: 1500, sun: [.15, .12, 1], sunC: [1.8, .74, .36], amb: [.38, .28, .44], lit: .36, glow: [1, .6, .32], star: .35, cloudA: [255, 152, 110], cloudB: [86, 48, 98], cover: .46 },
+    night: { bloom: 0.8, sky: [[4, 7, 20], [10, 19, 48], [24, 38, 78], [54, 70, 112]], fog: [40, 52, 90], fogD: 2100, sun: [.15, .4, 1], sunC: [.13, .17, .3], amb: [.1, .125, .23], lit: .42, glow: [.3, .35, .5], star: 1, cloudA: [74, 88, 128], cloudB: [16, 22, 46], cover: .55 }
   };
   const VIEW = { today: [0, 128, 0, 0, 0], focus: [-6, 92, 50, -.07, .015], learn: [10, 158, -10, .1, -.05], me: [0, 205, -50, -.04, -.11], zen: [0, 112, 20, 0, 0] };
   const WALL = [[.36, .46, .56], [.7, .66, .58], [.5, .54, .59], [.58, .4, .31], [.42, .46, .52], [.78, .74, .66], [.28, .38, .47], [.64, .56, .48]], LAY = [0, 1, 2, 1, 0, 3, 0, 1];
@@ -17,11 +17,12 @@ window.City3D = (() => {
   /* ================= shaders ================= */
   const HEAD = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-uniform vec3 uSk0,uSk1,uSk2,uSk3,uFog,uSun,uSunC,uAmb,uGlow,uCam; uniform float uT,uLit,uFogD,uStar,uWet,uSnow;
+uniform vec3 uSk0,uSk1,uSk2,uSk3,uFog,uSun,uSunC,uAmb,uGlow,uCam; uniform float uT,uLit,uFogD,uStar,uWet,uSnow,uDry;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);} float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 vec3 skyC(vec3 d){float t=1.-clamp(d.y/.56,0.,1.);vec3 c=t<.38?mix(uSk0,uSk1,t/.38):t<.78?mix(uSk1,uSk2,(t-.38)/.4):mix(uSk2,uSk3,(t-.78)/.22);float g=max(dot(d,uSun),0.);return c+uGlow*(pow(g,40.)*.32+pow(g,7.)*.14);}
 vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);float f=1.-exp(-pow(d/uFogD,1.35));return mix(c,mix(uFog,skyC(normalize(vec3(v.x,max(v.y,0.)*.4+6.,v.z))),.45),clamp(f*(1.-clamp(p.y/900.,0.,.35)),0.,1.));}
+float drift(vec2 p){p=p*.0032+vec2(uT*.012,uT*.005);return mix(1.,.36+.64*smoothstep(.62,.4,ns(p)*.65+ns(p*2.3+7.)*.35),uDry);}
 vec4 show(vec3 c){c=mix(c,1.-exp(-c*1.25),smoothstep(.6,1.4,max(c.r,max(c.g,c.b))));return vec4(sqrt(max(c,0.)),1.);}
 `;
   const SHADOW = `uniform sampler2DShadow uMap; uniform mat4 uLP; uniform float uSh;
@@ -30,11 +31,12 @@ r+=texture(uMap,s+vec3(-e,-e,0));r+=texture(uMap,s+vec3(e,-e,0));r+=texture(uMap
 `;
   const CITY_V = `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec4 aU;layout(location=4) in vec3 aI;
 uniform mat4 uVP;uniform float uGrow,uFlip;out vec3 vP,vN,vC;out vec4 vU;flat out vec3 vI;
-void main(){float t=clamp(uGrow*1.7-aI.z*.7,0.,1.);t=1.-pow(1.-t,3.);vec3 p=aP;p.y*=t;if(aI.y>4.5&&aI.y<5.5)p.x+=sin(uT*1.3+aP.z*.7+aP.x)*.012*p.y;vP=p;vN=aN;vC=aC;vU=aU;vI=aI;p.y*=uFlip;gl_Position=uVP*vec4(p,1.);}`;
+void main(){float t=clamp(uGrow*1.7-aI.z*.7,0.,1.);t=1.-pow(1.-t,3.);vec3 p=aP;p.y*=t;if(aI.y>4.5&&aI.y<5.5)p.x+=sin(uT*1.3+aP.z*.7+aP.x)*.012*p.y;if(aI.y>5.5&&aI.y<6.5)p+=vec3(sin(uT*.05+aI.x)*46.,sin(uT*.21+aI.x*3.)*7.,cos(uT*.04+aI.x)*20.);vP=p;vN=aN;vC=aC;vU=aU;vI=aI;p.y*=uFlip;gl_Position=uVP*vec4(p,1.);}`;
   /* window layouts: 0 glass, 1 punched, 2 ribbons, 3 fins, 5 leaves, 8 lattice, 9 plain, 10 clock face */
   const CITY_F = SHADOW + `in vec3 vP,vN,vC;in vec4 vU;flat in vec3 vI;out vec4 o;
-void main(){vec3 n=normalize(vN),v=normalize(vP-uCam),alb=vC*vC;float lay=vI.y,ndl=max(dot(n,uSun),0.),sh=ndl>0.?shade(vP,n):0.;vec3 emi=vec3(0),spec=vec3(0);
+void main(){vec3 n=normalize(vN),v=normalize(vP-uCam),alb=vC*vC;float lay=vI.y,ndl=max(dot(n,uSun),0.),sh=ndl>0.?shade(vP,n)*drift(vP.xz+vP.y*.4):0.;vec3 emi=vec3(0),spec=vec3(0);
 float ao=mix(.5,1.,smoothstep(0.,26.,vP.y));
+if(lay>5.5&&lay<6.5&&(uLit>.2||uWet>.01||uSnow>.01))discard;
 if(lay>7.5&&lay<8.5){vec2 q=vU.xy/vec2(7.,7.);vec2 w=fwidth(q);float a=abs(fract(q.x+q.y)-.5),b=abs(fract(q.x-q.y)-.5),k=abs(fract(q.y)-.5);float far=smoothstep(.35,.8,max(w.x,w.y));float m=max(max(step(.36,a),step(.36,b)),step(.4,k));if(vU.x<1.6||vU.z-vU.x<1.6)m=1.;if(m<.5&&h2(gl_FragCoord.xy)>far*.75)discard;emi=alb*vec3(1.6,1.05,.5)*uLit*(1.1+.25*sin(uT*2.+vP.y*.05));}
 else if(n.y>.5&&lay<4.5){vec2 e=min(vU.xy,vU.zw-vU.xy);float rim=1.-smoothstep(.5,1.1,min(e.x,e.y));alb=mix(vec3(.2,.21,.225)*(.8+.35*ns(vP.xz*.35)),alb*1.1,rim);alb=mix(alb,vec3(.8,.84,.9),uSnow*smoothstep(.1,.45,ns(vP.xz*.12)+.35)*.94);ao=1.;}
 else if(lay<4.5){vec2 cell=lay<.5?vec2(2.6,3.7):lay<1.5?vec2(3.6,3.6):lay<2.5?vec2(5.,3.7):vec2(2.2,3.8);vec2 cnt=max(vec2(1.),floor(vU.zw/cell+.5));vec2 q=vU.xy/vU.zw*cnt,w=fwidth(q),id=floor(q),f=fract(q);
@@ -46,7 +48,9 @@ vec3 warm=mix(vec3(1.,.62,.26),vec3(1.,.83,.58),h2(id+vI.x));if(r>.86)warm=vec3(
 alb=mix(alb*(.92+.12*ns(vec2(vU.x*.6,vU.y*.12)+vI.x)),vec3(0),m);vec3 lit=alb*(uAmb*(.75+.25*n.y)*ao+uSunC*ndl*sh)+gl*m*(1.-on*.6)*mix(.6,1.,ao)+emi+spec;lit+=vec3(1.,.55,.22)*uLit*.16*exp(-vP.y/9.)*(alb*2.+.05);o=show(haze(lit,vP));return;}
 if(vP.z>2300.)alb=mix(alb,vec3(.8,.84,.9),uSnow*.75*smoothstep(40.,330.,vP.y));else{float lf=step(4.5,lay)*step(lay,5.5);alb=mix(alb,vec3(.8,.84,.9),uSnow*smoothstep(mix(.45,-.15,lf),mix(.8,.45,lf),n.y)*mix(.92,.8,lf));}
 if(lay>4.5&&lay<5.5){alb*=.75+.5*ns(vP.xz*1.7+vP.y);ndl=ndl*.7+.3*max(dot(uSun,vec3(0,1,0)),0.);sh=max(sh,.35);emi=vec3(.5,.3,.1)*alb*uLit*1.4;}
-if(lay>9.5){emi=vec3(1.,.8,.45)*(.25+uLit*1.8);}
+if(lay>11.5){vec2 q=vU.xy/vU.zw;float t=uT*.12+vI.x,m=floor(mod(t*.35+vI.x*.37,2.)),b=m<.5?.5+.5*sin(q.x*5.+t*5.+sin(q.y*4.+t*3.)*1.6):.5+.5*sin((q.x+q.y*.6)*7.-t*7.)*sin(q.y*5.+t*2.);vec3 a=.5+.5*cos(6.283*(vec3(0.,.33,.67)+vI.x*.37+t*.05)),d=.5+.5*cos(6.283*(vec3(.1,.45,.75)+vI.x*.61+t*.04));vec2 g=fract(vU.xy*2.2);float px=mix(1.,.75+.5*step(.18,g.x)*step(.18,g.y),1.-smoothstep(.3,.8,fwidth(vU.x)*2.2));o=show(haze(mix(a*a*.22,d*d*.8+.05,b)*px*(.34+uLit*2.2),vP));return;}
+else if(lay>10.5){emi=alb*(.04+uLit*4.6)*(.85+.15*sin(uT*.7+vI.x));}
+else if(lay>9.5){emi=vec3(1.,.8,.45)*(.25+uLit*1.8);}
 if(lay>8.5&&lay<9.5)emi=alb*vec3(1.,.72,.42)*uLit*.55;
 o=show(haze(alb*(uAmb*(.8+.2*n.y)*ao+uSunC*ndl*sh)+emi,vP));}`;
   const GROUND_V = `layout(location=0) in vec2 aP;uniform mat4 uVP;out vec3 vP;void main(){vP=vec3(aP.x,0.,aP.y);gl_Position=uVP*vec4(vP,1.);}`;
@@ -60,7 +64,7 @@ else{float ax=abs(vP.x),bz=mod(vP.z-176.,84.),cxq=mod(ax-22.,88.);float ave=1.-s
 vec3 pave=vec3(.2,.2,.21)*(.85+.3*ns(vP.xz*.5)),tar=vec3(.045,.048,.056)*(.85+.4*ns(vP.xz*.9));c=mix(pave,tar,road);float fade=1.-smoothstep(300.,1100.,d);
 float ln=bx(ax,.12,.42)*ave+ave*step(.45,fract(vP.z/11.))*(bx(ax,4.7,4.95)+bx(ax,8.4,8.65));ln+=ave*(bx(bz,58.,61.5))*step(.5,fract(ax/1.5));c=mix(c,vec3(.6),clamp(ln,0.,1.)*.7*fade);
 c*=1.-.5*uWet;c=mix(c,vec3(.78,.82,.89),uSnow*(1.-.68*road)*smoothstep(.15,.5,ns(vP.xz*.11)+.25*ns(vP.xz*.7)+.18));
-c*=uAmb*.9+uSunC*max(uSun.y,0.)*shade(vP,vec3(0,1,0));float lz=mod(vP.z,28.)-14.;c+=vec3(1.,.58,.24)*uLit*(.55*exp(-(pow(ax-16.,2.)+lz*lz)/70.)+.10*road+.03)*(.35+road*.3+.2);
+c*=uAmb*.9+uSunC*max(uSun.y,0.)*shade(vP,vec3(0,1,0))*drift(vP.xz);float lz=mod(vP.z,28.)-14.;c+=vec3(1.,.58,.24)*uLit*(.55*exp(-(pow(ax-16.,2.)+lz*lz)/70.)+.10*road+.03)*(.35+road*.3+.2);
 if(uWet>.01){vec3 v=normalize(vP-uCam);float pud=smoothstep(.36,.66,ns(vP.xz*.07)*.75+.25*ns(vP.xz*.4)),fr=pow(1.-max(-v.y,0.),3.);vec2 rp=vec2(ns(vP.xz*1.4+uT*2.2)-.5,ns(vP.xz*1.3-uT*2.6)-.5);vec4 rf=texture(uRef,clamp(gl_FragCoord.xy/uRes+rp*vec2(.006,.02),vec2(.002),vec2(.998)));vec3 mir=mix(skyC(normalize(vec3(v.x,abs(v.y),v.z))),rf.rgb*rf.rgb,rf.a);c=mix(c,mir,uWet*mix(.22,.78,pud)*(.45+.55*fr)*(.45+.55*road));}}
 o=show(haze(c,vP));}`;
   const FULL_V = `out vec2 vQ;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vQ=p;gl_Position=vec4(p,.99999,1.);}`;
@@ -71,7 +75,7 @@ void main(){vec3 d=ray(vQ);if(d.y<.004){o=vec4(0);return;}vec2 p=d.xz/(d.y+.09)*
   const SKY_F = RAY + `in vec2 vQ;out vec4 o;uniform sampler2D uCl;uniform float uDisk,uMoon;
 void main(){vec3 d=ray(vQ);vec3 c=skyC(d);float s=0.;if(uStar>.01&&d.y>0.){vec2 g=vec2(atan(d.x,d.z),d.y)*95.;vec2 i=floor(g);float r=h2(i);if(r>.93){vec2 q=fract(g)-.5-(vec2(h2(i+1.),h2(i+2.))-.5)*.6;s=smoothstep(.13,.0,length(q))*(.45+.55*sin(uT*(1.+r*3.)+r*90.))*smoothstep(.03,.25,d.y);}}
 c+=s*uStar*vec3(.9,.95,1.);vec3 x=normalize(cross(vec3(0,1,0),uSun)),y=cross(uSun,x);vec2 m=vec2(dot(d,x),dot(d,y))/.036;float r=length(m),disk=step(0.,dot(d,uSun))*(1.-smoothstep(.94,1.02,r))*uDisk;
-if(uMoon>.5){float cr=ns(m*2.1+4.)*.6+ns(m*5.)*.3;vec3 mo=vec3(.92,.9,.82)*(.66+.4*smoothstep(.95,.1,cr))*(1.-.35*r*r);c=mix(c,mo,disk);}else c=mix(c,vec3(1.25,1.16,.94),disk);
+if(uMoon>.5){float cr=ns(m*2.1+4.)*.6+ns(m*5.)*.3;vec3 mo=vec3(.8,.79,.73)*(.6+.4*smoothstep(.95,.1,cr))*(1.-.35*r*r);c=mix(c,mo,disk);}else c=mix(c,vec3(1.25,1.16,.94),disk);
 vec4 k=texture(uCl,vQ*.5+.5);c=mix(c,k.rgb,k.a*(1.-.8*disk));c+=(h2(gl_FragCoord.xy)-.5)*.004;o=show(c);}`;
   const MOVE = `vec3 path(vec4 a,float off){float L=a.x<.5?1500.:1100.,s=sign(a.w),k=mod(a.z*L+a.w*uT+off*s,L);return a.x<.5?vec3(a.y,0.,uBase+k):a.x<1.5?vec3(k-550.,0.,a.y):vec3(a.y,0.,a.z);}`;
   const CAR_V = `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 iA;layout(location=3) in vec3 iS;layout(location=4) in vec4 iC;uniform mat4 uVP;uniform float uBase,uFlip;out vec3 vP,vN,vC,vL;` + MOVE + `
@@ -85,6 +89,10 @@ void main(){vec3 p=path(iA,iO.x)+vec3(0,iO.y*(iO.y>20.?uGrow:1.),0);float d=dist
 void main(){bool rain=uRain>uFlake;float n=float(rain?gl_VertexID/2:gl_VertexID);vec3 h=hh(n+1.),S=rain?vec3(130.,90.,130.):vec3(110.,80.,110.);vec3 w=h*S;if(rain){w.y-=uT*(62.+h.x*18.);w.x-=uT*7.;}else{w.y-=uT*(5.+h.x*4.);w.x+=sin(uT*.6+h.z*40.)*3.+uT*1.5;w.z+=cos(uT*.5+h.y*40.)*2.;}
 vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&gl_VertexID%2==1)p+=vec3(.32,2.6,0.);gl_Position=uVP*vec4(p,1.);float d=distance(p,uCam);gl_PointSize=clamp(uPx*(.1+h.y*.13)/max(gl_Position.w,1.),1.4,9.);vA=(rain?uRain*.34:uFlake*.9)*smoothstep(3.,12.,d)*(1.-smoothstep(S.z*.7,S.z,d));}`;
   const FALL_F = `in float vA;out vec4 o;uniform float uRain,uFlake;void main(){float a=vA;if(uFlake>=uRain)a*=smoothstep(.5,.2,length(gl_PointCoord-.5));vec3 c=sqrt(uAmb+uSunC*.12)*1.1+.12;o=vec4(min(c,vec3(1.)),a);}`;
+  /* glow: the bright parts of the picture are copied small, blurred and added back */
+  const GLOW_F = `in vec2 vQ;out vec4 o;uniform sampler2D uTex;uniform vec2 uDir;uniform float uMode,uAdd;
+void main(){vec2 u=vQ*.5+.5;if(uMode<.5){vec3 c=vec3(0);for(int i=0;i<4;i++)c+=texture(uTex,u+uDir*(vec2(i&1,i>>1)-.5)).rgb*.25;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.58,.95,l),1.);}
+else if(uMode<1.5){vec3 c=texture(uTex,u).rgb*.227;c+=(texture(uTex,u+uDir*1.385).rgb+texture(uTex,u-uDir*1.385).rgb)*.316;c+=(texture(uTex,u+uDir*3.231).rgb+texture(uTex,u-uDir*3.231).rgb)*.0703;o=vec4(c,1.);}else o=vec4(texture(uTex,u).rgb*uAdd,0.);}`;
   const DEPTH_F = `out vec4 o;void main(){o=vec4(1);}`;
 
   /* ================= geometry ================= */
@@ -119,6 +127,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => { x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, 800).data, rows = []; for (let y = 799; y >= 0; y -= 5) { let l = -1, r = -1; for (let q = 0; q < c.width; q++) if (d[(y * c.width + q) * 4 + 3] > 100) { if (l < 0) l = q; r = q; } if (l < 0) continue; rows.push([(799 - y) / 2, (r - l + 1) / 4, (l + r) / 4 - w / 2]); } ok(rows); };
       im.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="800" viewBox="${a - 20} 0 ${w} 400"><g fill="#fff">${lm.svg("#fff")}</g></svg>`); });
   }
+  const TINT = [[.45, .8, 1], [1, .72, .38], [.75, .55, 1], [.4, 1, .8], [1, .5, .62]], BALLOON = [[.93, .3, .24], [.98, .72, .2], [.2, .5, .85], [.3, .7, .5], [.95, .5, .2], [.98, .95, .88], [.85, .3, .5]];
   const TOWER = { empire: [4, [.74, .72, .68], 3], willis: [4, [.2, .22, .26], 0], taipei101: [4, [.3, .52, .5], 0], bigben: [4, [.72, .6, .4], 9], eiffel: [4, [.5, .37, .27], 8], needle: [16, [.88, .88, .86], 9], tower: [16, [.72, .73, .75], 9], capitol: [16, [.9, .9, .88], 9], burj: [12, [.52, .6, .68], 0] };
 
   /* building work is done in slices of a few milliseconds, so taps and animations are never held up */
@@ -132,7 +141,12 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
       const z = 92 + k * BL; if (z < near) continue; if (stale()) return null;
       const reach = 330 + z * .85;
       for (let q = 0; AV + 7 + q * 88 < reach; q++) for (const sd of [-1, 1]) {
-        await rest(); const lots = 1 + Math.floor(r() * 2.6), lw = 72 / lots;
+        await rest();
+        if (q > 0 && z > near + 60 && r() < .07) { // a small park instead of buildings
+          const x0 = AV + 7 + q * 88, X = sd > 0 ? x0 : -x0 - 72; m.box(X, 0, z, 72, .5, 56, [.42, .56, .34], [1, 9, 0]); m.box(X + 33, 0, z, 5, .62, 56, [.78, .72, .6], [1, 9, 0]); m.ring(X + 35.5, z + 28, 14, .4, 8, .9, 8, [.45, .66, .8], [1, 9, 0]); m.ring(X + 35.5, z + 28, 14, .9, 8, 1, .1, [.4, .64, .8], [1, 9, 0]);
+          for (let i = 0; i < 15; i++) { const g = 1 + r() * .7, px = X + 5 + r() * 62, pz = z + 4 + r() * 48; if (Math.hypot(px - X - 35.5, pz - z - 28) < 11 || Math.abs(px - X - 35.5) < 5) continue; m.ball(px, 4.4 * g, pz, 3 * g, Array.from({ length: 12 }, r), [.3 * g, .48 * g, .25], [1, 5, 0]); } continue;
+        }
+        const lots = 1 + Math.floor(r() * 2.6), lw = 72 / lots;
         for (let i = 0; i < lots; i++) {
           const w = lw * (.8 + r() * .16), X = AV + 7 + q * 88 + i * lw, u = r(), core = Math.exp(-Math.pow((z - 820) / 430, 2)) * Math.exp(-Math.pow(X / 460, 2)), st = Math.floor(r() * 8), dl = Math.min(1, z / 1700 * .7 + r() * .3), e = r(), e2 = r(), d = 58 * (.7 + r() * .24), zz = z + r() * 4;
           let h = 13 + r() * 30 + core * cfg.h * (cfg.n / 22) * Math.pow(u, 1.7) * 340; if (z < 440 && !s.water) h = Math.min(h, 24 + r() * 44);
@@ -140,11 +154,17 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
           if (mk && zz < mk.z + 60 && zz + d > mk.z - 60 && x < mk.x + mk.w + 6 && x + w > mk.x - mk.w - 6) continue;
           if (mk && zz < mk.z && (x + w) / zz > (mk.x - mk.w) / mk.z - .02 && x / zz < (mk.x + mk.w) / mk.z + .02) h = Math.min(h, 30);
           const v = .84 + r() * .3, c = WALL[st].map(k2 => Math.min(1, k2 * v)), I = [Math.floor(r() * 900), LAY[st], dl];
-          if (h > 90 && e < .66) {
-            const cut = h * (.55 + e2 * .22), a = w * (.09 + e2 * .09); m.box(x, 0, zz, w, cut, d, c, I); m.box(x + a, cut, zz + a, w - 2 * a, h - cut, d - 2 * a, c, I);
-            if (e < .3) { const b = a * 2.1, hh = h * .12; m.box(x + b, h, zz + b, Math.max(4, w - 2 * b), hh, Math.max(4, d - 2 * b), c, I); h += hh; }
+          let top = [x, zz, w, d]; const tall = h > 88 && !cfg.plain, shape = tall ? e2 : 0;
+          if (tall && shape > .83) { // round towers, some narrowing to the top
+            const R0 = Math.min(w, d) * .52, X1 = x + w / 2, Z1 = zz + d / 2, n = shape > .92 ? 18 : 8, R1 = R0 * (e < .5 ? .72 : 1), C2 = c.map(v2 => Math.min(1, v2 * 1.05)), glass = [I[0], n === 8 ? I[1] : 0, dl];
+            m.ring(X1, Z1, n, 0, R0, h * .7, R0, C2, glass); m.ring(X1, Z1, n, h * .7, R0, h, R1, C2, glass); m.ring(X1, Z1, n, h, R1, h + .6, .2, [.5, .51, .53], [1, 9, dl]); m.ring(X1, Z1, n, h - 3.4, R1 + .35, h - 1.6, R1 + .35, TINT[I[0] % 5], [I[0], 11, dl]);
+          } else if (h > 90 && e < .66) {
+            const cut = h * (.55 + e2 * .22), a = w * (.09 + e2 * .09); m.box(x, 0, zz, w, cut, d, c, I); m.box(x + a, cut, zz + a, w - 2 * a, h - cut, d - 2 * a, c, I); top = [x + a, zz + a, w - 2 * a, d - 2 * a];
+            if (e < .3) { const b = a * 2.1, hh = h * .12; top = [x + b, zz + b, Math.max(4, w - 2 * b), Math.max(4, d - 2 * b)]; m.box(top[0], h, top[1], top[2], hh, top[3], c, I); h += hh; }
           } else m.box(x, 0, zz, w, h, d, c, I);
-          if (z < 900) for (let j = 0; j < 3; j++) m.box(x + w * (.14 + .26 * j + e * .06), h, zz + d * (.25 + ((j * 7 + st) % 4) * .14), w * (.1 + e2 * .08), 2 + e * 2.6, 4, [.5, .51, .53], [1, 9, dl]);
+          if (tall && h > 135 && shape <= .83 && e2 < .4) { m.box(top[0] - .3, h - 3, top[1] - .3, top[2] + .6, 1.4, top[3] + .6, TINT[I[0] % 5], [I[0], 11, dl]); } // a band of light near the top
+          if (h > 46 && q < 2 && z > 420 && z < 1150 && I[0] % 7 === 0 && shape <= .83) { const W2 = w * .74, H2 = Math.min(26, h * .4), y0 = Math.min(h * .52, 74) - H2 / 2, f = zz - .5; m.quad([[x + w * .13, y0, f], [x + w * .13 + W2, y0, f], [x + w * .13 + W2, y0 + H2, f], [x + w * .13, y0 + H2, f]], [0, 0, -1], [1, 1, 1], W2, H2, [I[0], 12, dl]); } // big screen
+          if (z < 900 && shape <= .83) for (let j = 0; j < 3; j++) m.box(top[0] + top[2] * (.14 + .26 * j + e * .06), h, top[1] + top[3] * (.25 + ((j * 7 + st) % 4) * .14), top[2] * (.1 + e2 * .08), 2 + e * 2.6, Math.min(4, top[3] * .2), [.5, .51, .53], [1, 9, dl]);
           if (h > 150 && (cfg.spire || e2 > .7)) { const l = 14 + e * 34; m.box(x + w / 2 - .6, h, zz + d / 2 - .6, 1.2, l, 1.2, [.6, .6, .62], [1, 9, dl]); dots.push([2, x + w / 2, zz + d / 2, 0, 1, .16, .1, 9, 0, h + l, 1]); }
         }
       }
@@ -157,6 +177,11 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
       else { const q = Array.from({ length: 12 }, r); m.box(x - .25, 0, z - .25, .5, 3, .5, [.35, .28, .22], [1, 9, 0]); m.ball(x, 4.7 * g, z, 2.9 * g, q, [.34 * g, .5 * g, .27], [1, 5, 0]); }
     }
     for (let z = z0; z < 1300; z += 28) for (const sd of [-1, 1]) dots.push([2, sd * 16.2, z, 0, 1, .62, .28, 5.5, 0, 7, 0]);
+    /* hot-air balloons on dry days */
+    for (let i = 0; i < 4; i++) {
+      const X = (i % 2 ? 1 : -1) * (55 + r() * 170), Z = 470 + i * 130 + r() * 60, Y = 178 + r() * 95, I = [i * 2.1 + .3, 6, .2], c1 = BALLOON[Math.floor(r() * 5)], c2 = BALLOON[(Math.floor(r() * 4) + 5) % 7], S = 1.5;
+      const prof = [[0, 1.6], [3, 3.6], [7, 6.2], [11, 7.6], [15, 7.7], [18.5, 6], [20.6, 3.4], [21.5, .2]]; for (let k = 0; k < 7; k++) m.ring(X, Z, 14, Y + prof[k][0] * S, prof[k][1] * S, Y + prof[k + 1][0] * S, prof[k + 1][1] * S, k % 2 ? c1 : c2, I); m.box(X - 1.4, Y - 7, Z - 1.4, 2.8, 2.4, 2.8, [.5, .34, .2], I); for (const [a, b] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) m.box(X + a - .08, Y - 4.8, Z + b - .08, .16, 5, .16, [.3, .25, .2], I);
+    }
     /* landmark */
     if (rows) {
       const [n, c, lay] = T, k = .86, I = [77, lay, .35], { x, z } = mk; let i = 0;
@@ -187,7 +212,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   }
 
   /* ================= engine ================= */
-  let gl, cv, P = {}, G = null, shadow, cloud, mirror, quadV, groundV, ok = false, onfail = null;
+  let gl, cv, P = {}, G = null, shadow, cloud, mirror, quadV, groundV, ok = false, onfail = null, shot = null, blurA = null, blurB = null;
   let cur = null, want = null, look = null, from = null, fade = 1, grow = 0, growTo = 1, seedNow = 0, simT = 40, live = 1;
   const cam = [...VIEW.today]; let page = "today", nx = 0, ny = 0, sx = 0, sy = 0, yaw = 0, pit = 0, yawV = 0, swoop = 0, scroll = 0, scrollS = 0;
   let q = 1, slow = 0, still = false, raf = 0, last = 0, lastDraw = 0, awake = 0, busy = 0, frames = 0;
@@ -206,7 +231,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     try {
       cv = document.createElement("canvas"); cv.id = "city3d"; cv.setAttribute("aria-hidden", "true");
       gl = cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" }); if (!gl) return false;
-      P = { city: prog(CITY_V, CITY_F), depth: prog(CITY_V, DEPTH_F), ground: prog(GROUND_V, GROUND_F), cloud: prog(FULL_V, CLOUD_F), sky: prog(FULL_V, SKY_F), car: prog(CAR_V, CAR_F), dot: prog(DOT_V, DOT_F), fall: prog(FALL_V, FALL_F) };
+      P = { city: prog(CITY_V, CITY_F), depth: prog(CITY_V, DEPTH_F), ground: prog(GROUND_V, GROUND_F), cloud: prog(FULL_V, CLOUD_F), sky: prog(FULL_V, SKY_F), car: prog(CAR_V, CAR_F), dot: prog(DOT_V, DOT_F), fall: prog(FALL_V, FALL_F), glow: prog(FULL_V, GLOW_F) };
       quadV = gl.createVertexArray(); groundV = buffer(new Float32Array([-6000, -300, 6000, -300, 6000, 6000, -6000, -300, 6000, 6000, -6000, 6000]), [[0, 2]]);
       const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 2048, 2048); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
       gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false; gl.bindFramebuffer(gl.FRAMEBUFFER, null); shadow = { t, f, m: new Float32Array(16) };
@@ -215,7 +240,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     onfail = fail; el.append(cv); ok = true; return true;
   }
   function size(w, h) {
-    if (cv.width === w && cv.height === h && cloud) return; cv.width = w; cv.height = h; drop(cloud); drop(mirror); mirror = null; cloud = target(Math.max(2, Math.round(w / 4)), Math.max(2, Math.round(h / 4)));
+    if (cv.width === w && cv.height === h && cloud) return; cv.width = w; cv.height = h; drop(cloud); drop(mirror); mirror = null; [shot, blurA, blurB].forEach(drop); shot = blurA = blurB = null; cloud = target(Math.max(2, Math.round(w / 4)), Math.max(2, Math.round(h / 4)));
   }
   function fit() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1900000 / (w * h))) * q; size(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d))); }
 
@@ -238,7 +263,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
   let wx = { grey: 0, mist: 0, rain: 0, snow: 0, storm: 0 };
   function flatten(L) {
     const g = wx.grey, day = L.lit === 0, dull = (c, k = 1) => { const l = (c[0] * .3 + c[1] * .55 + c[2] * .15) * k; return lerp(c, [l * .95, l, l * 1.08], g * .82); }, dim = 1 - g * (.18 + wx.rain * .22);
-    return { sk: L.sky.map((c, i) => dull(sq(c), day && i < 2 ? 1.7 : 1).map(v => v * dim)), fog: dull(sq(L.fog)).map(v => v * dim), fogD: L.fogD * (1 - .38 * g) * (1 - .66 * wx.mist) * (1 - .2 * Math.max(wx.rain, wx.snow)), sun: unit(L.sun), sunC: L.sunC.map(v => v * (1 - .86 * g) * (1 - .6 * wx.mist)), amb: dull(L.amb).map(v => v * (day ? 1 + .12 * g : 1 + (L.star === 1 ? .9 : .25) * wx.snow)), lit: Math.min(.5, L.lit + (day ? .13 : .06) * g), glow: L.glow.map(v => v * (1 - .9 * g)), star: L.star * (1 - g), ca: dull(sq(L.cloudA)).map(v => v * (1 - .3 * g)), cb: dull(sq(L.cloudB)).map(v => v * (1 - .25 * g)), cover: L.cover - .3 * g, wet: wx.rain ? 1 : 0, white: wx.snow, rain: wx.rain, flake: wx.snow, disk: Math.max(0, 1 - 1.25 * Math.max(g, wx.mist)), moon: L.star === 1 ? 1 : 0 };
+    return { bloom: L.bloom, sk: L.sky.map((c, i) => dull(sq(c), day && i < 2 ? 1.7 : 1).map(v => v * dim)), fog: dull(sq(L.fog)).map(v => v * dim), fogD: L.fogD * (1 - .38 * g) * (1 - .66 * wx.mist) * (1 - .2 * Math.max(wx.rain, wx.snow)), sun: unit(L.sun), sunC: L.sunC.map(v => v * (1 - .86 * g) * (1 - .6 * wx.mist)), amb: dull(L.amb).map(v => v * (day ? 1 + .12 * g : 1 + (L.star === 1 ? .9 : .25) * wx.snow)), lit: Math.min(.5, L.lit + (day ? .13 : .06) * g), glow: L.glow.map(v => v * (1 - .9 * g)), star: L.star * (1 - g), ca: dull(sq(L.cloudA)).map(v => v * (1 - .3 * g)), cb: dull(sq(L.cloudB)).map(v => v * (1 - .25 * g)), cover: L.cover - .3 * g, wet: wx.rain ? 1 : 0, white: wx.snow, rain: wx.rain, flake: wx.snow, dry: day ? Math.max(0, .85 - g * 1.4) : L.star === .25 ? Math.max(0, .5 - g) : 0, disk: Math.max(0, 1 - 1.25 * Math.max(g, wx.mist)), moon: L.star === 1 ? 1 : 0 };
   }
   const between = (a, b, t) => { const o = {}; for (const k in a) o[k] = k === "sk" ? a.sk.map((c, i) => lerp(c, b.sk[i], t)) : lerp(a[k], b[k], t); o.sun = unit(o.sun); return o; };
 
@@ -247,7 +272,7 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     const drift = Math.sin(simT * .11), f = [sa * cb, sb, ca * cb], r = [ca, 0, -sa], u = cross(f, r).map(v => v), C = [cam[0] + drift * 9 + sx * 14, cam[1] + Math.sin(simT * .083) * 3 + sy * -6 + swoop * 150 + scrollS * .06, cam[2] + Math.sin(simT * .05) * 12 - swoop * 260];
     const kx = 2 * F / W, ky = 2 * F / H, h = 1 - 2 * hor, N = 4, Z = 6500, A = (Z + N) / (Z - N), B = -2 * Z * N / (Z - N), col = i => [kx * r[i], ky * u[i] + h * f[i], A * f[i], f[i]], t = [-dot(r, C), -dot(u, C), -dot(f, C)];
     const VP = new Float32Array([...col(0), ...col(1), ...col(2), kx * t[0], ky * t[1] + h * t[2], A * t[2] + B, t[2]]);
-    const common = (p, flip) => { const U = p.u; gl.useProgram(p.p); [["uSk0", L.sk[0]], ["uSk1", L.sk[1]], ["uSk2", L.sk[2]], ["uSk3", L.sk[3]], ["uFog", L.fog], ["uSun", L.sun], ["uSunC", L.sunC], ["uAmb", L.amb], ["uGlow", L.glow], ["uCam", C], ["uR", r], ["uU", u], ["uF", f], ["uK", [1 / kx, 1 / ky, h]], ["uCA", L.ca], ["uCB", L.cb]].forEach(([k, v]) => { if (U[k]) gl.uniform3fv(U[k], v); }); [["uT", simT], ["uLit", L.lit], ["uFogD", L.fogD], ["uStar", L.star], ["uWet", L.wet], ["uSnow", L.white], ["uRain", L.rain], ["uFlake", L.flake], ["uDisk", L.disk], ["uMoon", L.moon], ["uGrow", grow], ["uFlip", flip || 1], ["uSh", Math.max(0, grow * 2 - 1) * fade], ["uShore", G.shore], ["uBase", Math.max(120, G.shore + 6)], ["uPx", F * 1.9], ["uCover", L.cover], ["uSeed", G.cfg.seed * 3.7 % 97]].forEach(([k, v]) => { if (U[k]) gl.uniform1f(U[k], v); }); if (U.uVP) gl.uniformMatrix4fv(U.uVP, false, VP); if (U.uLP) gl.uniformMatrix4fv(U.uLP, false, shadow.m); if (U.uMap) { gl.uniform1i(U.uMap, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadow.t); gl.activeTexture(gl.TEXTURE0); } };
+    const common = (p, flip) => { const U = p.u; gl.useProgram(p.p); [["uSk0", L.sk[0]], ["uSk1", L.sk[1]], ["uSk2", L.sk[2]], ["uSk3", L.sk[3]], ["uFog", L.fog], ["uSun", L.sun], ["uSunC", L.sunC], ["uAmb", L.amb], ["uGlow", L.glow], ["uCam", C], ["uR", r], ["uU", u], ["uF", f], ["uK", [1 / kx, 1 / ky, h]], ["uCA", L.ca], ["uCB", L.cb]].forEach(([k, v]) => { if (U[k]) gl.uniform3fv(U[k], v); }); [["uT", simT], ["uLit", L.lit], ["uFogD", L.fogD], ["uStar", L.star], ["uWet", L.wet], ["uSnow", L.white], ["uRain", L.rain], ["uFlake", L.flake], ["uDisk", L.disk], ["uDry", L.dry], ["uMoon", L.moon], ["uGrow", grow], ["uFlip", flip || 1], ["uSh", Math.max(0, grow * 2 - 1) * fade], ["uShore", G.shore], ["uBase", Math.max(120, G.shore + 6)], ["uPx", F * 1.9], ["uCover", L.cover], ["uSeed", G.cfg.seed * 3.7 % 97]].forEach(([k, v]) => { if (U[k]) gl.uniform1f(U[k], v); }); if (U.uVP) gl.uniformMatrix4fv(U.uVP, false, VP); if (U.uLP) gl.uniformMatrix4fv(U.uLP, false, shadow.m); if (U.uMap) { gl.uniform1i(U.uMap, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadow.t); gl.activeTexture(gl.TEXTURE0); } };
     const solids = flip => { common(P.city, flip); gl.bindVertexArray(G.main.vao); gl.drawArrays(gl.TRIANGLES, 0, G.n); if (grow > .5) { common(P.car, flip); gl.bindVertexArray(G.car.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.car.k, G.nc); } };
     const lights = flip => { if (L.lit < .03 || grow < .5) return; common(P.dot, flip); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(G.dot.vao); gl.drawArrays(gl.POINTS, 0, G.nd); gl.depthMask(true); gl.disable(gl.BLEND); };
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quadV);
@@ -259,6 +284,13 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     common(P.sky); gl.uniform1i(P.sky.u.uCl, 0); gl.bindTexture(gl.TEXTURE_2D, cloud.t); gl.bindVertexArray(quadV); gl.drawArrays(gl.TRIANGLES, 0, 3);
     lights(1);
     if (!calm && Math.max(L.rain, L.flake) > .02) { const r = L.rain > L.flake; common(P.fall); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(quadV); gl.drawArrays(r ? gl.LINES : gl.POINTS, 0, r ? 2 * Math.round(1500 * Math.min(1, L.rain + .2)) : 1300); gl.depthMask(true); gl.disable(gl.BLEND); }
+    if (q > .6 && !still) { // slow devices go without
+      const u = P.glow.u, w = Math.max(2, W >> 2), h2 = Math.max(2, H >> 2); if (!shot) { shot = target(W, H); blurA = target(w, h2); blurB = target(w, h2); }
+      gl.disable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shot.t); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, W, H, 0); gl.useProgram(P.glow.p); gl.uniform1i(u.uTex, 0); gl.bindVertexArray(quadV);
+      const pass = (to, from, mode, x, y) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? w : W, to ? h2 : H); gl.bindTexture(gl.TEXTURE_2D, from.t); gl.uniform1f(u.uMode, mode); gl.uniform2f(u.uDir, x, y); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      pass(blurA, shot, 0, 2 / W, 2 / H); for (const k of [1, 2.4]) { pass(blurB, blurA, 1, k / w, 0); pass(blurA, blurB, 1, 0, k / h2); }
+      gl.uniform1f(u.uAdd, L.bloom); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); pass(null, blurA, 2, 0, 0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+    }
     gl.bindVertexArray(null); frames++;
   }
   const NIGHT = "night";
@@ -310,6 +342,6 @@ vec3 c=uCam+normalize(vec3(uF.x,0.,uF.z))*S.z*.52,p=c+mod(w-c,S)-S*.5;if(rain&&g
     resize() { if (!ok || !G) return; if (calm) { fit(); frame(cv.width, cv.height, .56); } else wake(200); },
     /* a still picture of the city for the share image */
     snap(w, h, hor) { if (!ok || !G) return null; const old = [cv.width, cv.height], keep = [grow, swoop, fade, look, sx, sy, yaw, pit, [...cam]]; grow = 1; swoop = 0; fade = 1; look = want; sx = sy = yaw = pit = 0; VIEW.today.forEach((v, i) => { cam[i] = v; }); size(w, h); frame(w, h, hor); const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(cv, 0, 0); [grow, swoop, fade, look, sx, sy, yaw, pit] = keep; keep[8].forEach((v, i) => { cam[i] = v; }); size(...old); frame(...old, .56); return c; },
-    stop() { ok = false; cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); gl = null; G = null; cur = null; showing = ""; look = null; cloud = mirror = null; document.body.classList.remove("live3d"); }
+    stop() { ok = false; cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); gl = null; G = null; cur = null; showing = ""; look = null; cloud = mirror = shot = blurA = blurB = null; document.body.classList.remove("live3d"); }
   };
 })();

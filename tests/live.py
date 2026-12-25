@@ -31,6 +31,8 @@ async def main():
     for code,want in [(0,dict(grey=0,rain=0,snow=0,mist=0)),(3,dict(grey=.85)),(63,dict(rain=.7,grey=1)),(73,dict(snow=1)),(45,dict(mist=1)),(95,dict(rain=1,storm=1))]:
         await E("c=>{periodOf=()=>'day';const g=GEO[current().city];wxCache[wxKey(g)]={t:9,code:c,isDay:true,at:Date.now()};paintScene(current())}",code); await W(3800); i=await I(); r=await E(CON); seen.add(await E("City3D.snap(60,120,.56).toDataURL()")); ok(f"weather {code}",all(abs(i["wx"][k]-v)<.01 for k,v in want.items()) and (i["wet"]>.9)==(want.get("rain",0)>0) and r[0]>=4.5 and await E("$('weather').children.length===0"),[i["wx"],r[0]])
     ok("six different skies",len(seen)==6)
+    # glow: night lights add light around them, and the graphics chip reports no mistakes
+    g=await E("""()=>{periodOf=()=>'night';City3D.weather({});const c=City3D.snap(390,844,.56).getContext('2d').getImageData(0,0,390,844).data;let s=0;for(let i=0;i<c.length;i+=4)s+=c[i]+c[i+1]+c[i+2];return [Math.round(s/c.length*4/3),document.querySelector('#city3d').getContext('webgl2').getError()]}"""); ok("picture is lit and clean",g[0]>15 and g[1]==0,g)
     await W(64500); i=await I(); await W(2500); j=await I(); ok("rests when nobody is there",j["frames"]==i["frames"],[i["frames"],j["frames"]]); await pg.mouse.click(5,5); await W(900); ok("wakes on touch",(await I())["frames"]>j["frames"])
     await E("setPref('live','off')"); await W(3000); ok("can be switched off",await E("!City3D.on&&!document.body.classList.contains('live3d')&&!$('city3d')&&$('l1').children.length>0"))
     await E("setPref('live','on')"); await W(3500); ok("and on again",await E("City3D.on&&document.querySelectorAll('#city3d').length===1"))
