@@ -18,7 +18,7 @@ ui: {
   heatT: "Últimas 12 semanas", heatTip: "Toca un cuadro para ver el tiempo de ese día.", bFail: "No se puede abrir la clasificación ahora. Inténtalo más tarde.",
   tDone: "¡Ronda completada! Tómate un descanso.", rounds: n => `${n} ronda${n === 1 ? "" : "s"} hoy`,
   goalPh: i => "＋ Añade una meta para hoy", allDone: "Todas las metas de hoy están hechas ",
-  set: "Ajustes", sTitle: "Ajustes", theme: "Tema", live: "Fondo", liveOn: "3D animado", liveOff: "Fijo, ahorra batería", tAuto: "Sistema", tDark: "Oscuro", tLight: "Claro",
+  set: "Ajustes", sTitle: "Ajustes", theme: "Tema", live: "Fondo", tilt: "Inclinar el móvil para mirar", tiltNo: "El teléfono no permitió usar el movimiento.", liveOn: "3D animado", liveOff: "Fijo, ahorra batería", tAuto: "Sistema", tDark: "Oscuro", tLight: "Claro",
   font: "Tamaño del texto", fS: "S", fM: "M", fL: "L", fXL: "XL", unit: "Temperatura", clock: "Reloj", auto: "Auto", h12: "12 horas", h24: "24 horas",
   home: "Mi ubicación (para distancias)", homeAuto: "Automática", homeNone: "No mostrar la distancia", langK: "Idioma",
   zen: "Pantalla completa", zExit: "Salir", zSound: "Sonido",

@@ -1537,7 +1537,7 @@ Object.assign(UI.zh, {
   heatT: "過去 12 週", heatTip: "點一格看當天的專注時間。", bFail: "排行榜暫時連不上，請稍後再試。",
   tDone: "完成一輪專注！休息一下。", rounds: n => `今天完成 ${n} 輪`,
   goalPh: i => "＋ 新增今天的目標", allDone: "今天的目標全部完成 ",
-  set: "設定", sTitle: "設定", theme: "主題", live: "背景", liveOn: "動態 3D", liveOff: "靜止省電", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
+  set: "設定", sTitle: "設定", theme: "主題", live: "背景", tilt: "傾斜手機看城市", tiltNo: "手機沒有允許使用傾斜感應。", liveOn: "動態 3D", liveOff: "靜止省電", tAuto: "跟隨系統", tDark: "深色", tLight: "淺色",
   font: "字體大小", fS: "小", fM: "中", fL: "大", fXL: "特大", unit: "溫度單位", clock: "時間格式", auto: "自動", h12: "12 小時", h24: "24 小時",
   home: "我的所在地（用來算距離）", homeAuto: "自動（依時區）", homeNone: "不顯示距離", langK: "語言",
   zen: "全螢幕", zExit: "離開", zSound: "聲音",
@@ -1629,7 +1629,7 @@ Object.assign(UI.en, {
   heatT: "Last 12 weeks", heatTip: "Tap a square to see that day's focus time.", bFail: "Can't reach the leaderboard right now. Try again later.",
   tDone: "Focus round done! Take a break.", rounds: n => `${n} round${n === 1 ? "" : "s"} today`,
   goalPh: i => "＋ Add a goal for today", allDone: "All of today's goals done ",
-  set: "Settings", sTitle: "Settings", theme: "Theme", live: "Background", liveOn: "Live 3D", liveOff: "Still, saves battery", tAuto: "System", tDark: "Dark", tLight: "Light",
+  set: "Settings", sTitle: "Settings", theme: "Theme", live: "Background", tilt: "Tilt phone to look around", tiltNo: "The phone did not allow motion access.", liveOn: "Live 3D", liveOff: "Still, saves battery", tAuto: "System", tDark: "Dark", tLight: "Light",
   font: "Text size", fS: "S", fM: "M", fL: "L", fXL: "XL", unit: "Temperature", clock: "Clock", auto: "Auto", h12: "12-hour", h24: "24-hour",
   home: "My location (for distances)", homeAuto: "Auto (by time zone)", homeNone: "Don't show distance", langK: "Language",
   zen: "Full screen", zExit: "Exit", zSound: "Sound",
@@ -1974,7 +1974,13 @@ function setWeather(ci, period) {
   const month = new Date().getMonth();
   if (kind === "snowWinter") kind = (month === 11 || month <= 1) ? "snow" : "";
   if (kind === "neon" && period === "day") kind = "";
-  if (reduceMotion) kind = kind === "neon" || kind === "fog" ? kind : "";
+  const wetKind = kind; if (reduceMotion) kind = kind === "neon" || kind === "fog" ? kind : "";
+  const live = !!window.liveOK && prefs.live !== "off";
+  if (live) { // the 3D city makes its own weather
+    const c = real ? real.code : -1, hard = c === 65 || c === 67 || c === 82 || c >= 95, light = (c >= 51 && c <= 57) || c === 61 || c === 80;
+    const k0 = wetKind || kind; City3D.weather(k0 === "rain" ? { grey: 1, rain: hard ? 1 : light ? .45 : .7, storm: c >= 95 ? 1 : 0 } : k0 === "snow" ? { grey: .8, snow: 1 } : k0 === "fog" ? { grey: .7, mist: 1 } : { grey: c === 3 ? .85 : c === 2 ? .3 : 0 });
+    w.innerHTML = ""; scene.period = period; return;
+  }
   let html = "";
   const r = Math.random;
   if (kind === "rain") for (let i = 0; i < 70; i++)
@@ -2043,16 +2049,18 @@ if (!reduceMotion) {
     const c = e.target.closest && e.target.closest(".card,.panel"); if (c) { const b = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - b.left + "px"); c.style.setProperty("--my", e.clientY - b.top + "px"); }
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => lean(0, 0, true));
-  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") { // phones that share tilt without asking
-    let base = null, lastTilt = 0;
-    window.addEventListener("deviceorientation", e => {
-      if (e.gamma === null || document.hidden || Date.now() - lastTilt < 50) return; lastTilt = Date.now();
-      if (!base) base = [e.gamma, e.beta]; base[0] += (e.gamma - base[0]) * .01; base[1] += (e.beta - base[1]) * .01; // however the phone is held becomes the middle
-      const x = Math.max(-1, Math.min(1, (e.gamma - base[0]) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base[1]) / 22)); if (Math.abs(x) + Math.abs(y) > .06) lean(x, y, true);
-    });
-  }
+  let base = null, lastTilt = 0;
+  window.addEventListener("deviceorientation", e => { // iPhones send this only after the person allows it
+    if (e.gamma === null || document.hidden || prefs.tilt === "off" || Date.now() - lastTilt < 50) return; lastTilt = Date.now();
+    if (!base) base = [e.gamma, e.beta]; base[0] += (e.gamma - base[0]) * .01; base[1] += (e.beta - base[1]) * .01; // however the phone is held becomes the middle
+    const x = Math.max(-1, Math.min(1, (e.gamma - base[0]) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base[1]) / 22)); if (Math.abs(x) + Math.abs(y) > .06) lean(x, y, true);
+  });
   window.addEventListener("scroll", () => window.City3D && City3D.scroll(window.scrollY), { passive: true });
 }
+/* iPhone and iPad ask before sharing tilt, and only after a tap */
+const tiltAsks = !!window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function";
+const askTilt = async () => { try { return await DeviceOrientationEvent.requestPermission() === "granted"; } catch (e) { return false; } };
+if (tiltAsks && !reduceMotion) window.addEventListener("click", () => { if (prefs.tilt === "on") askTilt(); }, { once: true });
 ["pointerdown", "keydown"].forEach(k => window.addEventListener(k, () => window.City3D && City3D.wake(), { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && window.City3D) City3D.wake(); });
 
@@ -2715,7 +2723,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "67";
+const APP_VERSION = "68";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -5142,7 +5150,7 @@ setInterval(() => { if (!$("world").hidden) drawWorld(); }, 30000);
 /* ================= Settings: theme, text size, units, clock, home ================= */
 // v44: the dark glass look is the default; choosing a theme in Settings still wins
 if (!store.get("sdb.look44", false)) { const o = store.get("sdb.prefs", null); if (o && o.theme === "auto") { o.theme = "dark"; store.set("sdb.prefs", o); } store.set("sdb.look44", true); }
-let prefs = { theme: "dark", font: "m", unit: "auto", clock: "auto", home: "auto", live: "on", ...store.get("sdb.prefs", {}) };
+let prefs = { theme: "dark", font: "m", unit: "auto", clock: "auto", home: "auto", live: "on", tilt: window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function" ? "off" : "on", ...store.get("sdb.prefs", {}) };
 const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : { matches: false };
 function hc() {
   if (prefs.clock === "12") return "h12";
@@ -5168,7 +5176,10 @@ function applyPrefs() {
   document.documentElement.style.fontSize = { s: "14px", m: "16px", l: "18px", xl: "20px" }[prefs.font] || "16px";
 }
 if (sysLight.addEventListener) sysLight.addEventListener("change", applyPrefs);
-function setPref(k, v) { prefs[k] = v; store.set("sdb.prefs", prefs); applyPrefs(); if (k === "live") paintScene(current()); render(false); drawSettings(); }
+async function setPref(k, v) {
+  if (k === "tilt" && v === "on" && tiltAsks && !await askTilt()) { toast(UI[lang].tiltNo, "error"); v = "off"; }
+  prefs[k] = v; store.set("sdb.prefs", prefs); applyPrefs(); if (k === "live") paintScene(current()); if (k === "tilt" && v === "off") lean(0, 0, true); render(false); drawSettings();
+}
 
 function drawSettings() {
   if ($("settings").hidden) return;
@@ -5179,6 +5190,7 @@ function drawSettings() {
     <div class="srow"><span class="lbl">${ui.langK}</span><select class="pick" id="langSel" aria-label="${ui.langK}">${LANGS.map(l => `<option value="${l}" lang="${l}"${lang === l ? " selected" : ""}>${LANG_NAMES[l]}</option>`).join("")}</select></div>
     <div class="srow"><span class="lbl">${ui.theme}</span>${seg("theme", [["auto", ui.tAuto], ["dark", ui.tDark], ["light", ui.tLight]])}</div>
     <div class="srow"><span class="lbl">${ui.live}</span>${seg("live", [["on", ui.liveOn], ["off", ui.liveOff]])}</div>
+    ${matchMedia("(pointer: coarse)").matches && window.DeviceOrientationEvent && !reduceMotion ? `<div class="srow"><span class="lbl">${ui.tilt}</span>${seg("tilt", [["on", ui.on], ["off", ui.off]])}</div>` : ""}
     <div class="srow"><span class="lbl">${ui.font}</span>${seg("font", [["s", ui.fS], ["m", ui.fM], ["l", ui.fL], ["xl", ui.fXL]])}</div>
     <div class="srow"><span class="lbl">${ui.unit}</span>${seg("unit", [["auto", ui.auto], ["c", "°C"], ["f", "°F"]])}</div>
     <div class="srow"><span class="lbl">${ui.clock}</span>${seg("clock", [["auto", ui.auto], ["12", ui.h12], ["24", ui.h24]])}</div>

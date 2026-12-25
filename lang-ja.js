@@ -18,7 +18,7 @@ ui: {
   heatT: "この 12 週間", heatTip: "マスを押すと、その日の集中時間が見られます。", bFail: "ランキングに接続できません。あとでもう一度お試しください。",
   tDone: "1 回分の集中が終わりました。少し休みましょう。", rounds: n => `今日は ${n} 回`,
   goalPh: i => "＋ 今日の目標を追加", allDone: "今日の目標はすべて達成しました ",
-  set: "設定", sTitle: "設定", theme: "テーマ", live: "背景", liveOn: "動く 3D", liveOff: "静止・省電力", tAuto: "自動", tDark: "ダーク", tLight: "ライト",
+  set: "設定", sTitle: "設定", theme: "テーマ", live: "背景", tilt: "傾けて街を見回す", tiltNo: "端末の動きの利用が許可されませんでした。", liveOn: "動く 3D", liveOff: "静止・省電力", tAuto: "自動", tDark: "ダーク", tLight: "ライト",
   font: "文字の大きさ", fS: "小", fM: "中", fL: "大", fXL: "特大", unit: "温度", clock: "時計", auto: "自動", h12: "12 時間", h24: "24 時間",
   home: "現在地（距離の計算用）", homeAuto: "自動", homeNone: "距離を表示しない", langK: "言語",
   zen: "全画面", zExit: "終了", zSound: "音",
