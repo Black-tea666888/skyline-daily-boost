@@ -24,5 +24,11 @@ async def main():
         for l in ["es","ja","zh","en"]:
             await E("l=>{showPage('focus');return toggleLang(l)}",l); await W(500); r=await E("[...document.querySelectorAll('#sndPick .chip')].filter(e=>{const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect(),b=e.getBoundingClientRect();return q.left<b.left||q.right>b.right}).map(e=>e.textContent)"); ok(f"sound names fit {w} {l}",not r,r)
             await E("l=>{showPage('today');return toggleLang(l)}",l); await W(500); r=await E("(()=>{const o=[];document.querySelectorAll('#hub b,#hub span,#bnav button,#sndPick .chip').forEach(e=>{if(e.offsetWidth&&e.scrollWidth>e.offsetWidth+1)o.push(e.textContent)});document.querySelectorAll('#hub span').forEach(e=>{if(e.offsetHeight>42)o.push('tall '+e.textContent)});return [o,document.documentElement.scrollWidth]})()"); ok(f"fits {w} {l}",not r[0] and r[1]<=w,r)
+    # word meanings in the person's own language, and reviews that ask first
+    await E("showPage('learn');setLearn('words')")
+    for l in ["zh","es","ja","en"]:
+        await E("l=>toggleLang(l)",l); await W(300); r=await E("(()=>{const m=WORDS.filter(w=>!meanOf(w[0])).length;learn.word=WORDS.findIndex(w=>w[0]==='borrow');delete wordLv.borrow;drawLearn();return [m,WORDS.length,$('wNat').textContent,!$('wNat').hidden,!$('wBox').hidden,$('wZh').textContent.length>5]})()"); ok("meanings "+l,(r[0]==0 and r[3] or l=="en" and not r[3]) and r[4] and r[5],r)
+    ok("odd words are safe",await E("['constructor','toString','__proto__'].every(w=>meanOf(w)==='')"))
+    await E("toggleLang('zh')"); await E("wordLv.borrow=1;wordDue.borrow='2020-01-01';learn.word=WORDS.findIndex(w=>w[0]==='borrow');drawLearn()"); ok("a review hides the meaning",await E("$('wBox').hidden&&!$('wShow').hidden")); await pg.click("#wShow"); ok("and shows it on request",await E("!$('wBox').hidden&&$('wShow').hidden&&$('wNat').textContent==='借入'")); await pg.click("#wKnow"); ok("known goes further away",await E("wordLv.borrow===2&&!learn.shown"))
     ok("every icon is drawn",await E("[...document.querySelectorAll('[data-ic]')].every(e=>getComputedStyle(e,'::before').maskImage.includes('svg')||getComputedStyle(e,'::before').webkitMaskImage.includes('svg'))")); ok("no errors",not errs,errs[:3]); await b.close(); print("FAILED",bad)
 asyncio.run(main())
