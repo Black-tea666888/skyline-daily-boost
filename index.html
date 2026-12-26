@@ -1169,7 +1169,7 @@
           <button class="aclink" id="qPickWrong" type="button" hidden></button>
         </div>
         <div id="qMain">
-        <div class="qhead"><button class="chip qsubs" id="qSubs" type="button"></button><span class="tmsg" id="qScore"></span></div>
+        <div class="qhead"><button class="chip qsubs" id="qSubs" type="button"></button><span class="tmsg" id="qScore"></span><button class="aclink" id="qLang" type="button" hidden></button></div>
         <p class="qtext" id="qText"></p>
         <div class="opts" id="qOpts"></div>
         <p class="qexp" id="qExp" hidden></p>
@@ -2789,7 +2789,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "72";
+const APP_VERSION = "73";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -4675,6 +4675,12 @@ function optOrder(q) {
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
   return o;
 }
+/* questions in Chinese where there is a translation; one tap goes back to English */
+let qEnglish = store.get("sdb.qen", false);
+const zhOf = q => lang !== "zh" || !window.SDB_QG ? null : Object.hasOwn(SDB_QZ, q[1]) ? SDB_QZ[q[1]] : SDB_QG(q);
+const inLang = q => { const z = qEnglish ? null : zhOf(q); return z ? [q[0], z[0], z[1], q[3], z[2], z[3] || stepsOf(q)] : q; };
+let qzAsked = false;
+function loadZh() { if (lang !== "zh" || qzAsked) return; qzAsked = true; const x = document.createElement("script"); x.src = "quiz-zh.js"; x.onload = () => drawLearn(); x.onerror = () => { qzAsked = false; x.remove(); }; document.head.append(x); }
 function curQ() { return learn.gen || QUIZ[learn.q]; }
 // word familiarity: 0 = new / not yet, each "know" adds 1; 1+ counts as mastered
 let wordLv = store.get("sdb.words", {});
@@ -4716,7 +4722,8 @@ function pickQ(k, seen) {
 })();
 
 function drawLearn() {
-  const ui = UI[lang], w = WORDS[learn.word], q = curQ();
+  loadZh(); const raw = curQ(), ui = UI[lang], w = WORDS[learn.word], q = inLang(raw);
+  $("qLang").hidden = !zhOf(raw); $("qLang").textContent = qEnglish ? "中文" : "English";
   $("wWord").textContent = w[0]; $("wPos").textContent = w[1];
   $("wZh").textContent = w[2]; $("wNat").textContent = meanOf(w[0]); $("wNat").hidden = !meanOf(w[0]); $("wNat").lang = locale();
   const ask = !!wordLv[w[0]] && isDue(w[0]) && learn.shown !== w[0]; // a review: try to remember first
@@ -4746,7 +4753,7 @@ function drawLearn() {
   $("qScore").textContent = ui.score(sc.correct, sc.total);
   $("qText").textContent = q[1];
   const done = learn.picked !== null;
-  const order = optOrder(q);
+  const order = optOrder(raw); // same order in both languages
   $("qOpts").innerHTML = order.map((i, k) => {
     const o = q[2][i];
     const cls = done ? (i === q[3] ? " right" : i === learn.picked ? " wrong" : "") : "";
@@ -4834,15 +4841,15 @@ function drawExam() {
     const bad = exam.qs.filter(x => x.a !== x.q[3]), best = Math.max(...store.get("sdb.exams", []).map(h => h.s), exam.done.score);
     el.innerHTML = `<h3>${t.score}</h3><div class="exscore">${exam.done.score}</div><p class="tmsg">${t.sub(exam.done.c, n, fmtTime(exam.done.secs))} · ${t.best(best)}</p>
       <div class="qacts"><button class="chip" type="button" data-ex="again">${t.again}</button><button class="chip" type="button" data-ex="close">${t.done}</button></div>
-      ${bad.length ? `<h3 style="margin-top:18px">${t.rev}</h3><ul class="exrev">${bad.map(x => `<li><b>${esc(x.q[1])}</b>
-        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(x.q[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(x.q[2][x.q[3]])}</strong></div><div>${esc(x.q[4])}</div>${stepsOf(x.q) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${stepsOf(x.q).map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
+      ${bad.length ? `<h3 style="margin-top:18px">${t.rev}</h3><ul class="exrev">${bad.map(x => `<li><b>${esc(inLang(x.q)[1])}</b>
+        <div>${t.yours}: ${x.a === null ? t.none : `<span class="bad">${esc(inLang(x.q)[2][x.a])}</span>`}</div><div>${t.ans}: <strong>${esc(inLang(x.q)[2][x.q[3]])}</strong></div><div>${esc(inLang(x.q)[4])}</div>${stepsOf(inLang(x.q)) ? `<details class="fold"><summary>${ui.stepShow}</summary><div class="steps"><ol>${stepsOf(inLang(x.q)).map(l => `<li>${esc(l)}</li>`).join("")}</ol></div></details>` : ""}</li>`).join("")}</ul>` : `<p>${t.all}</p>`}`;
     return;
   }
   const x = exam.qs[exam.i], open = exam.qs.filter(y => y.a === null).length;
   el.innerHTML = `<div class="exhead"><span>${exam.i + 1} / ${n}</span><span class="tag">${esc(ui.subj[x.q[0]] || "")}</span><span id="exLeft">${fmtTime(examLeft())}</span></div>
     <div class="exdots">${exam.qs.map((y, i) => `<button type="button" data-exgo="${i}" class="${y.a !== null ? "has" : ""}" aria-current="${i === exam.i}">${i + 1}</button>`).join("")}</div>
-    <p class="qtext">${esc(x.q[1])}</p>
-    <div class="opts">${x.o.map((o, k) => `<button class="opt${x.a === o ? " picked" : ""}" type="button" data-exopt="${o}" aria-pressed="${x.a === o}">${L(k)}. ${esc(x.q[2][o])}</button>`).join("")}</div>
+    <p class="qtext">${esc(inLang(x.q)[1])}</p>
+    <div class="opts">${x.o.map((o, k) => `<button class="opt${x.a === o ? " picked" : ""}" type="button" data-exopt="${o}" aria-pressed="${x.a === o}">${L(k)}. ${esc(inLang(x.q)[2][o])}</button>`).join("")}</div>
     <div class="qacts"><button class="chip" type="button" data-ex="prev"${exam.i ? "" : " disabled"}>${t.prev}</button><button class="chip" type="button" data-ex="next"${exam.i < n - 1 ? "" : " disabled"}>${t.next}</button>
     <button class="chip acmain" type="button" data-ex="submit">${examArm === "submit" ? t.sure(open) : t.submit}</button><button class="chip" type="button" data-ex="quit">${examArm === "quit" ? t.quitSure : t.quit}</button></div>`;
 }
@@ -4893,6 +4900,7 @@ function nextQuestion() {
   learn.gen = x.id < 0 ? x.q : null; learn.q = x.id; learn.picked = null; drawLearn();
 }
 $("qStepBtn").onclick = () => { learn.step++; drawLearn(); };
+$("qLang").onclick = () => { qEnglish = !qEnglish; store.set("sdb.qen", qEnglish); drawLearn(); };
 $("qNext").onclick = nextQuestion;
 $("qSubs").onclick = () => { learn.picking = true; learn.wrongOnly = false; drawLearn(); };
 // show what is chosen without redrawing, so open rows stay open
