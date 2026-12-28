@@ -922,6 +922,19 @@
   [data-ic="waves"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0%22/%3E%3C/svg%3E"); }
   [data-ic="stream"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3.5c3.5 4.300 5.5 7.300 5.5 10a5.5 5.5 0 0 1-11 0c0-2.700 2-5.700 5.5-10z%22/%3E%3C/svg%3E"); }
   [data-ic="white"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4%22/%3E%3C/svg%3E"); }
+  [data-ic="eye"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.800%22/%3E%3C/svg%3E"); }
+  [data-ic="up"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 14.500l6-6 6 6%22/%3E%3C/svg%3E"); }
+  /* what covers the view can be folded away, and each fold says in words how to get it back */
+  .todaycard .top { flex-wrap: nowrap; } .todaycard .brand { min-width: 0; flex-wrap: wrap; row-gap: 2px; } .peekbtn { flex: none; min-height: 40px; padding: 6px 14px; font-size: .84rem; white-space: nowrap; }
+  .peekhint { display: none; margin: 12px 0 0; text-align: center; font-size: .84rem; line-height: 1.5; color: var(--muted); } .peekhint span { display: block; } body:not(.live3d) #peekLook { display: none; }
+  body.peek[data-page="today"] .wrap { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); touch-action: pinch-zoom; cursor: grab; -webkit-user-select: none; user-select: none; } body.peek[data-page="today"] .wrap.grab { cursor: grabbing; }
+  body.peek .todaycard { margin-top: auto; padding: 16px 20px; cursor: auto; } body.peek .todaycard :is(.quote, .hub, .fold, .backrow) { display: none; } body.peek .todaycard .city { margin-top: 4px; } body.peek .todaycard .nav { margin-top: 14px; } body.peek .peekhint { display: block; } body.peek[data-page="today"] #hint { display: none; }
+  .nav .round { transition: opacity .2s ease, visibility .2s; } .nav .round:disabled { opacity: 0; visibility: hidden; } .nav:not(:has(.round:enabled)) .round { display: none; }
+  body .wrap { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
+  .bnav { transition: translate .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility .32s; } .navmin .bnav { translate: 0 120%; opacity: 0; visibility: hidden; }
+  .navpill { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; transform: translateX(-50%); display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px 0 15px; border: 0; border-radius: 99px; font: inherit; font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); background: rgba(11,15,34,.9); box-shadow: inset 0 0 0 1px var(--hair), 0 10px 28px rgba(0,0,0,.4); cursor: pointer; opacity: 0; visibility: hidden; translate: 0 120%; transition: translate .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility .32s; }
+  body.light .navpill { background: rgba(248,250,255,.94); } .navmin .navpill { opacity: 1; visibility: visible; translate: 0 0; } body.zen .navpill { display: none; }
+  @media (prefers-reduced-motion: reduce) { .bnav, .navpill { transition: none; } }
   #favBtn[aria-pressed="true"] { color: var(--accent); }
   .melist .chip[data-ic] { justify-content: flex-start; } .melist .chip[data-ic]::after { margin-left: auto; } .melist .chip[data-ic]::before, #notifyLbl::before { margin-right: 14px; opacity: .85 !important; }
   .bnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; font-size: .74rem; line-height: 1.2; font-variant-numeric: tabular-nums; } .bnav button::before { width: 23px; height: 23px; margin: 0; }
@@ -983,7 +996,7 @@
         <h1 id="heading"></h1>
         <span class="streak" id="streak"></span>
       </div>
-
+      <button class="chip peekbtn" id="peekBtn" data-ic="eye" type="button" aria-expanded="true" aria-controls="content"></button>
     </div>
 
     <section class="content" id="content" aria-live="polite">
@@ -1044,6 +1057,7 @@
       <button class="btn" id="btn" type="button"></button>
       <button class="round" id="nextBtn" type="button" aria-label="Forward"><span class="chev"></span></button>
     </div>
+    <p class="peekhint" id="peekHint"><span id="peekLook"></span><span id="peekBack"></span></p>
     <div class="backrow"><button class="aclink" id="modeDaily" type="button" hidden></button></div>
   </section>
 
@@ -1214,6 +1228,7 @@
   <p class="hint" id="hint"></p>
 </main>
 
+<button class="navpill" id="navPill" data-ic="up" type="button" aria-controls="bnav"></button>
 <nav class="bnav" id="bnav" aria-label="pages">
   <button type="button" data-page="today" data-ic="city"></button>
   <button type="button" data-page="focus" data-ic="focus"></button>
@@ -1636,7 +1651,7 @@ Object.assign(UI.zh, {
   subj: { arith: "算術", alg: "代數與幾何", stat: "統計與機率", calc: "微積分", num: "數字系統", logic: "數位邏輯", arch: "電腦結構", ds: "資料結構", net: "網路", db: "資料庫", prog: "程式與作業系統", sci: "自然科學", ai: "人工智慧", sec: "資訊安全", phys: "物理", chem: "化學", bio: "生物", astro: "天文", earth: "地球與環境", body: "人體與健康", nutri: "營養與飲食", psych: "心理學", civ: "社會與政治", law: "法律", phil: "哲學", relig: "宗教與神話", biz: "商業與行銷", acct: "會計", art: "美術", music: "音樂", lit: "文學", film: "電影與攝影", des: "設計與建築", eng: "工程", sport: "運動", ling: "世界語言", geo: "世界地理", hist: "歷史", money: "理財與經濟", en: "英文", cs: "電腦科學", zh: "國文" },
   grp: { math: "數學", comp: "電腦科學", nat: "自然科學", health: "健康與心理", soc: "人文與社會", biz: "商業與理財", arts: "藝術與文化", life: "工程與運動", lang: "語言", own: "自己加的題目" }, allOf: "全部", pickT: "想練什麼？可以選好幾個。", pickGo: "開始",
   all: "全部", wrongBook: n => `錯題本 ${n}`, wrongEmpty: "錯題本是空的，太強了！", wrongCleared: "這題已從錯題本移除",
-  cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", hub: { start: m => `開始 ${m} 分鐘`, again: m => `今天 ${m} 分鐘`, left: t => `剩 ${t}`, paused: t => `暫停 ${t}`, words: "單字", wGo: "學幾個新單字", due: n => `${n} 個該複習了`, wDone: n => `今天看了 ${n} 個`, quiz: "測驗", qGo: n => `${n} 科任你選`, qDone: (n, c) => `今天答對 ${c}／${n}`, goals: "今天目標", gGo: "寫下一件事", gDone: (a, b) => `完成 ${a}／${b}`, co: n => `認識科技公司：${n}`, show: "先想一下，再看意思", throwHint: "也可以滑卡片：右滑認識，左滑還不熟" }, soundBox: "音樂與螢幕", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
+  cityMore: n => `更多關於${n}`, pickL: "固定顯示的城市", hub: { peek: "看城市", open: "展開", look: "拖動畫面可以轉看城市", back: "點「展開」回到全部功能", menu: "選單", start: m => `開始 ${m} 分鐘`, again: m => `今天 ${m} 分鐘`, left: t => `剩 ${t}`, paused: t => `暫停 ${t}`, words: "單字", wGo: "學幾個新單字", due: n => `${n} 個該複習了`, wDone: n => `今天看了 ${n} 個`, quiz: "測驗", qGo: n => `${n} 科任你選`, qDone: (n, c) => `今天答對 ${c}／${n}`, goals: "今天目標", gGo: "寫下一件事", gDone: (a, b) => `完成 ${a}／${b}`, co: n => `認識科技公司：${n}`, show: "先想一下，再看意思", throwHint: "也可以滑卡片：右滑認識，左滑還不熟" }, soundBox: "音樂與螢幕", ownMus: "用自己的歌單", skip: "跳過", lWords: "單字", lQuiz: "測驗",
   stepShow: "看分步驟詳解", rTimeL: "提醒時間", stepNext: (a, b) => `下一步（${a}／${b}）`,
   due: n => `今天要複習 ${n} 個`, noDue: "今天的複習都完成了",
   ex: { t: "模擬考", d: "依你選的科目平均出題，每題 1 分鐘，交卷後才公布答案。", n: n => `考 ${n} 題`, prev: "上一題", next: "下一題", submit: "交卷", quit: "離開", sure: n => `還有 ${n} 題沒寫，再按一次交卷`, quitSure: "再按一次離開", score: "模擬考成績", sub: (c, n, m) => `答對 ${c}／${n} 題，用時 ${m}`, best: b => `最近最高 ${b} 分`, all: "全部答對，太強了。", rev: "錯題解析", yours: "你的答案", none: "未作答", ans: "正確答案", again: "再考一次", done: "回到練習", few: "這個科目目前沒有題目。" },
@@ -1728,7 +1743,7 @@ Object.assign(UI.en, {
   subj: { arith: "Arithmetic", alg: "Algebra & geometry", stat: "Statistics", calc: "Calculus", num: "Number systems", logic: "Logic gates", arch: "Computer architecture", ds: "Data structures", net: "Networks", db: "Databases", prog: "Programming & OS", sci: "Science", ai: "AI", sec: "Cybersecurity", phys: "Physics", chem: "Chemistry", bio: "Biology", astro: "Astronomy", earth: "Earth & environment", body: "Body & health", nutri: "Food & nutrition", psych: "Psychology", civ: "Society & politics", law: "Law", phil: "Philosophy", relig: "Religion & myths", biz: "Business & marketing", acct: "Accounting", art: "Art", music: "Music", lit: "Literature", film: "Film & photography", des: "Design & architecture", eng: "Engineering", sport: "Sports", ling: "World languages", geo: "World geography", hist: "History", money: "Money & economics", en: "English", cs: "Computer science", zh: "Chinese" },
   grp: { math: "Math", comp: "Computer science", nat: "Natural science", health: "Health & mind", soc: "Humanities & society", biz: "Business & money", arts: "Arts & culture", life: "Engineering & sports", lang: "Language", own: "Your own questions" }, allOf: "All", pickT: "What do you want to practice? Pick as many as you like.", pickGo: "Start",
   all: "All", wrongBook: n => `Mistakes ${n}`, wrongEmpty: "No mistakes to review. Nice!", wrongCleared: "Removed from your mistakes",
-  cityMore: n => `More about ${n}`, pickL: "Always show", hub: { start: m => `Start ${m} min`, again: m => `${m} min today`, left: t => `${t} left`, paused: t => `Paused ${t}`, words: "Words", wGo: "Learn new ones", due: n => `${n} to review`, wDone: n => `${n} seen today`, quiz: "Quiz", qGo: n => `${n} subjects`, qDone: (n, c) => `${c} of ${n} right`, goals: "Goals", gGo: "Write one", gDone: (a, b) => `${a} of ${b} done`, co: n => `Meet a tech company: ${n}`, show: "Think first, then show the meaning", throwHint: "You can also swipe: right if you know it, left if not" }, soundBox: "Music & screen", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
+  cityMore: n => `More about ${n}`, pickL: "Always show", hub: { peek: "See the city", open: "Open", look: "Drag the picture to look around", back: "Tap “Open” to bring everything back", menu: "Menu", start: m => `Start ${m} min`, again: m => `${m} min today`, left: t => `${t} left`, paused: t => `Paused ${t}`, words: "Words", wGo: "Learn new ones", due: n => `${n} to review`, wDone: n => `${n} seen today`, quiz: "Quiz", qGo: n => `${n} subjects`, qDone: (n, c) => `${c} of ${n} right`, goals: "Goals", gGo: "Write one", gDone: (a, b) => `${a} of ${b} done`, co: n => `Meet a tech company: ${n}`, show: "Think first, then show the meaning", throwHint: "You can also swipe: right if you know it, left if not" }, soundBox: "Music & screen", ownMus: "Use my own playlist", skip: "Skip", lWords: "Words", lQuiz: "Quiz",
   stepShow: "Show the steps", rTimeL: "Reminder time", stepNext: (a, b) => `Next step (${a}/${b})`,
   due: n => `${n} to review today`, noDue: "All reviews done for today",
   ex: { t: "Mock exam", d: "Spread evenly over the subjects you chose. One minute per question, answers shown after you submit.", n: n => `${n} questions`, prev: "Previous", next: "Next", submit: "Submit", quit: "Leave", sure: n => `${n} unanswered. Tap again to submit`, quitSure: "Tap again to leave", score: "Mock exam score", sub: (c, n, m) => `${c} of ${n} correct in ${m}`, best: b => `Recent best: ${b}`, all: "Every answer correct. Superb.", rev: "Review your mistakes", yours: "Your answer", none: "Not answered", ans: "Correct answer", again: "Try another", done: "Back to practice", few: "No questions in this subject yet." },
@@ -2130,7 +2145,7 @@ function render(animate) {
   $("heading").textContent = ui.heading;
   $("langBtn").textContent = ui.lang;
   $("editBtn").textContent = ui.edit; $("setBtn").textContent = ui.set;
-  drawEditor(); drawWorld(); drawSettings(); drawZen(); drawReview();
+  drawPeek(); drawEditor(); drawWorld(); drawSettings(); drawZen(); drawReview();
   if (window.sdbSyncLabel) window.sdbSyncLabel();
   if (window.sdbDrawAccount) window.sdbDrawAccount();
   $("btn").textContent = ui.btn;
@@ -2445,7 +2460,7 @@ function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${S
 function drawTimer() {
   const ui = UI[lang];
   $("tNum").textContent = fmtTime(timer.left);
-  if (page === "today") drawHub(); if (page !== "focus") navText(document.querySelector("#bnav [data-page=focus]"));
+  if (navIsMin()) drawPill(); if (page === "today") drawHub(); if (page !== "focus") navText(document.querySelector("#bnav [data-page=focus]"));
   $("ringBar").style.strokeDashoffset = CIRC * (1 - timer.left / timer.total);
   $("ringHead").style.transform = `rotate(${360 * timer.left / timer.total}deg)`;
   document.querySelector(".ring").classList.toggle("live", timer.running);
@@ -2583,6 +2598,34 @@ $("goals").addEventListener("input", e => {
 });
 
 /* a running timer shows in the menu, so it can be seen from every page */
+/* today's card folds down to a small one so the city can be seen */
+let peek = store.get("sdb.peek", false);
+const cityView = () => page === "today" && peek ? "zen" : page;
+function drawPeek() {
+  const h = UI[lang].hub; document.body.classList.toggle("peek", peek);
+  $("peekBtn").textContent = peek ? h.open : h.peek; $("peekBtn").dataset.ic = peek ? "up" : "eye"; $("peekBtn").setAttribute("aria-expanded", !peek);
+  $("peekLook").textContent = h.look; $("peekBack").textContent = h.back; drawPill();
+}
+$("peekBtn").onclick = () => {
+  peek = !peek; store.set("sdb.peek", peek); drawPeek(); navMin(false); window.scrollTo(0, 0); if (window.City3D) City3D.view(cityView());
+  if (!reduceMotion) todayCard.animate([{ opacity: 0, translate: peek ? "0 -40px" : "0 40px" }, { opacity: 1, translate: "0 0" }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
+};
+/* the menu steps aside while scrolling down; a labelled button stays. Scrolling up or tapping it brings the menu back */
+let navY = 0;
+const navIsMin = () => document.body.classList.contains("navmin");
+function drawPill() { const t = UI[lang].hub.menu + (timer.running ? " · " + fmtTime(timer.left) : ""); if ($("navPill").textContent !== t) $("navPill").textContent = t; }
+function navMin(on) { navY = window.scrollY; if (on !== navIsMin()) { document.body.classList.toggle("navmin", on); drawPill(); } }
+window.addEventListener("scroll", () => {
+  const end = document.documentElement.scrollHeight - innerHeight, y = Math.max(0, Math.min(window.scrollY, end)), min = navIsMin();
+  if (y < 40 || end - y < 40) { /* at the top and at the very end there is room for it */ if (min) navMin(false); navY = y; }
+  else if (min ? navY - y > 24 : y - navY > 24) navMin(!min);
+  else navY = min ? Math.max(navY, y) : Math.min(navY, y);
+}, { passive: true });
+$("navPill").onclick = () => { navMin(false); document.querySelector("#bnav [aria-current]").focus({ preventScroll: true }); };
+/* bring a button that is under the menu, or below the screen, into view without losing what is above it */
+function reveal(el, keep) {
+  requestAnimationFrame(() => { if (!el.offsetWidth) return; const over = el.getBoundingClientRect().bottom + 16 - $("bnav").offsetTop, room = keep.getBoundingClientRect().top - 16; if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: reduceMotion ? "auto" : "smooth" }); });
+}
 function navText(b) { const p = b.dataset.page, t = p === "focus" && page !== "focus" && timer.running ? fmtTime(timer.left) : UI[lang].pages[p]; if (b.textContent !== t) b.textContent = t; }
 /* the four big buttons on the first page: what you can do, and how it is going today */
 function drawHub() {
@@ -2789,7 +2832,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "75";
+const APP_VERSION = "76";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2821,8 +2864,8 @@ window.addEventListener("popstate", e => {
   if (p !== page) showPage(p, true, true);
 });
 function showPage(p, scroll = true, fromBack = false) {
-  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page; let enter = null; if (window.City3D && $("zen").hidden) City3D.view(p);
-  page = p; store.set("sdb.page", p); document.body.dataset.page = p;
+  const dir = PAGE_ORDER.indexOf(p) >= PAGE_ORDER.indexOf(page) ? "r" : "l", changed = p !== page; let enter = null; page = p; if (window.City3D && $("zen").hidden) City3D.view(cityView());
+  store.set("sdb.page", p); document.body.dataset.page = p;
   if (changed && scroll) {
     const els = p === "today" ? [document.querySelector(".todaycard")] : p === "me" ? [$("meCard"), $("toolsPanel")] : [$("toolsPanel")];
     els.forEach(el => el.classList.remove("page-in-r", "page-in-l"));
@@ -2838,7 +2881,7 @@ function showPage(p, scroll = true, fromBack = false) {
   if (p === "focus") tab = "focus";
   else if (p === "learn") tab = "learn";
   else if (p === "me" && (tab === "focus" || tab === "learn")) tab = "goals";
-  renderTools();
+  renderTools(); navMin(false);
   if (scroll && window.scrollY) window.scrollTo({ top: 0, behavior: changed || reduceMotion ? "auto" : "smooth" });
   requestAnimationFrame(() => { lensTo(page); segSyncAll(true); if (enter) enter(); });
 }
@@ -4778,7 +4821,7 @@ $("qOpts").onclick = e => {
   const ok = learn.picked === curQ()[3];
   if (recordAnswer(learn.q, curQ()[0], ok)) toast(UI[lang].wrongCleared);
   if (learn.q >= 0) store.set("sdb.quizToday", { date: todayKey(), q: learn.q, picked: learn.picked });
-  drawLearn();
+  drawLearn(); reveal($("qNext"), $("qText"));
 };
 // one place that counts an answer: totals, subject accuracy, mistakes notebook, daily log
 function recordAnswer(id, subj, ok) {
@@ -4899,7 +4942,7 @@ function nextQuestion() {
   learn.recent = [...learn.recent, x.q[1]].slice(-15);
   learn.gen = x.id < 0 ? x.q : null; learn.q = x.id; learn.picked = null; drawLearn();
 }
-$("qStepBtn").onclick = () => { learn.step++; drawLearn(); };
+$("qStepBtn").onclick = () => { learn.step++; drawLearn(); reveal($("qNext"), $("qStepList").lastElementChild); };
 $("qLang").onclick = () => { qEnglish = !qEnglish; store.set("sdb.qen", qEnglish); drawLearn(); };
 $("qNext").onclick = nextQuestion;
 $("qSubs").onclick = () => { learn.picking = true; learn.wrongOnly = false; drawLearn(); };
@@ -5371,14 +5414,14 @@ function enterZen() {
   try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
 }
 function exitZen() {
-  $("zen").hidden = true; document.body.classList.remove("zen"); if (window.City3D) City3D.view(page);
+  $("zen").hidden = true; document.body.classList.remove("zen"); if (window.City3D) City3D.view(cityView());
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
 }
-/* full screen: drag to look around the city */
-{ let g = null; const z = $("zen");
-  z.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; g = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0 }; z.classList.add("grab"); try { z.setPointerCapture(e.pointerId); } catch (x) {} });
+/* full screen, or the card folded away: drag to look around the city */
+[[$("zen"), e => !e.target.closest("button")], [wrapEl, e => peek && page === "today" && !e.target.closest(".card,.panel,button,a")]].forEach(([z, may]) => { let g = null;
+  z.addEventListener("pointerdown", e => { if (!may(e)) return; g = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0 }; z.classList.add("grab"); try { z.setPointerCapture(e.pointerId); } catch (x) {} });
   z.addEventListener("pointermove", e => { if (!g || !window.City3D) return; const t = performance.now(), dx = e.clientX - g.x, dy = e.clientY - g.y; g.v = dx / Math.max(8, t - g.t) * 1000; City3D.drag(dx, dy, 0); g.x = e.clientX; g.y = e.clientY; g.t = t; });
-  ["pointerup", "pointercancel"].forEach(k => z.addEventListener(k, () => { if (g && window.City3D && performance.now() - g.t < 80 && !reduceMotion) City3D.drag(0, 0, g.v); g = null; z.classList.remove("grab"); })); }
+  ["pointerup", "pointercancel"].forEach(k => z.addEventListener(k, () => { if (g && window.City3D && performance.now() - g.t < 80 && !reduceMotion) City3D.drag(0, 0, g.v); g = null; z.classList.remove("grab"); })); });
 $("zenBtn").onclick = enterZen;
 $("zExit").onclick = exitZen;
 $("zStart").onclick = () => { startPause(); drawZen(); };
