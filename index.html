@@ -2832,7 +2832,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "77";
+const APP_VERSION = "78";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -4462,6 +4462,8 @@ const qgSUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "�
 const qgSup = n => String(n).split("").map(c => qgSUP[c] || c).join("");
 const qgTerm = (c, k) => k === 0 ? String(c) : (c === 1 ? "" : String(c)) + "x" + (k === 1 ? "" : qgSup(k));
 function qgMake(subj, text, correct, wrongs, exp, steps) {
+  const one = t => String(t).replace(/(^|[^\d.\/])1x/g, "$1x"); // write x, not 1x
+  if (subj === "calc" || subj === "alg") { text = one(text); correct = one(correct); wrongs = wrongs.map(one); exp = one(exp); if (steps) steps = steps.map(one); }
   const uniq = [...new Set(wrongs.map(String))].filter(w => w !== String(correct));
   if (uniq.length < 3) return null;
   const opts = uniq.slice(0, 3);
@@ -4721,7 +4723,7 @@ function optOrder(q) {
 /* questions in Chinese where there is a translation; one tap goes back to English */
 let qEnglish = store.get("sdb.qen", false);
 const zhOf = q => lang !== "zh" || !window.SDB_QG ? null : Object.hasOwn(SDB_QZ, q[1]) ? SDB_QZ[q[1]] : SDB_QG(q);
-const inLang = q => { const z = qEnglish ? null : zhOf(q); return z ? [q[0], z[0], z[1], q[3], z[2], z[3] || stepsOf(q)] : q; };
+const inLang = q => { const z = qEnglish ? null : zhOf(q); return z ? [q[0], z[0], z[1], q[3], z[2], z[3] || (stepsOf(q) || null)?.map(SDB_QS)] : q; };
 let qzAsked = false;
 function loadZh() { if (lang !== "zh" || qzAsked) return; qzAsked = true; const x = document.createElement("script"); x.src = "quiz-zh.js"; x.onload = () => drawLearn(); x.onerror = () => { qzAsked = false; x.remove(); }; document.head.append(x); }
 function curQ() { return learn.gen || QUIZ[learn.q]; }
