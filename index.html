@@ -1996,7 +1996,7 @@ function buildLayer(cfg, depth, color, period) {
 }
 
 // cities drawn with the sea, a river or a lake in front
-const WATER = new Set("New York,San Francisco,Chicago,Seattle,Miami,Boston,Honolulu,Tokyo,Osaka,Hong Kong,Shanghai,Singapore,Mumbai,Dubai,Doha,Istanbul,Toronto,Vancouver,Cape Town,Sydney,Auckland,Melbourne,Rio de Janeiro,Lagos,Casablanca,Stockholm,Amsterdam,London".split(","));
+const WATER = new Set("New York,San Francisco,Chicago,Seattle,Miami,Boston,Honolulu,Tokyo,Osaka,Hong Kong,Shanghai,Singapore,Mumbai,Dubai,Doha,Istanbul,Toronto,Vancouver,Cape Town,Sydney,Auckland,Melbourne,Rio de Janeiro,Lagos,Casablanca,Stockholm,Amsterdam,London,Karachi,Colombo,Lisbon,Accra,Dakar,Panama City,Montevideo,Suva".split(","));
 let liveTried = false;
 /* the live 3D city, if this browser can run it and it is switched on; otherwise the still picture */
 function liveScene() {
@@ -2832,7 +2832,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "79";
+const APP_VERSION = "80";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -5269,7 +5269,43 @@ const WORLD_CITIES = [
   W("里約熱內盧", "Rio de Janeiro", "America/Sao_Paulo", [-22.91, -43.17], "mountains", 0.5, 20, "", "巴西海濱大城，基督像俯瞰著山丘、海灣與沙灘。", "Brazil's seaside city, where Christ the Redeemer looks over hills, bays and beaches.", ["基督像", "科帕卡瓦納海灘", "嘉年華"], ["Christ the Redeemer", "Copacabana", "Carnival"],
     [["O Globo", "https://oglobo.globo.com"]]),
   W("斯德哥爾摩", "Stockholm", "Europe/Stockholm", [59.33, 18.07], "flat", 0.35, 16, "", "瑞典首都，建在 14 座島嶼上，由許多橋梁相連。", "Sweden's capital is built on 14 islands joined by many bridges.", ["14 座島", "老城", "諾貝爾獎"], ["14 islands", "Old Town", "Nobel Prize"],
-    [["Radio Sweden", "https://www.sverigesradio.se"]])
+    [["Radio Sweden", "https://www.sverigesradio.se"]]),
+  W("吉隆坡", "Kuala Lumpur", "Asia/Kuala_Lumpur", [3.14, 101.69], "hills", 0.8, 24, "tower", "馬來西亞首都，雙子星塔矗立在市中心，馬來、華人與印度文化在街頭交會。", "Malaysia's capital, where the Petronas Towers rise over streets that mix Malay, Chinese and Indian culture.", ["雙子星塔", "黑風洞", "街頭美食"], ["Petronas Towers", "Batu Caves", "Street food"],
+    [["The Star", "https://www.thestar.com.my"]]),
+  W("河內", "Hanoi", "Asia/Bangkok", [21.03, 105.85], "flat", 0.4, 20, "", "越南首都，湖泊散布全城，老城區的街道熱鬧而有歷史。", "Vietnam's capital, a city of lakes with a lively and historic Old Quarter.", ["還劍湖", "老城區", "河粉"], ["Hoan Kiem Lake", "Old Quarter", "Pho"],
+    [["Viet Nam News", "https://vietnamnews.vn"]]),
+  W("喀拉蚩", "Karachi", "Asia/Karachi", [24.86, 67.01], "flat", 0.45, 22, "", "巴基斯坦最大的城市，也是阿拉伯海邊的主要海港。", "Pakistan's largest city and main seaport, on the Arabian Sea.", ["克利夫頓海灘", "真納墓", "海港"], ["Clifton Beach", "Mazar-e-Quaid", "Seaport"],
+    [["Dawn", "https://www.dawn.com"]]),
+  W("達卡", "Dhaka", "Asia/Dhaka", [23.81, 90.41], "flat", 0.4, 24, "", "孟加拉首都，位於布里甘加河畔，街上滿是色彩繽紛的三輪車。", "Bangladesh's capital on the Buriganga River, its streets full of colorful rickshaws.", ["布里甘加河", "拉爾巴格堡", "三輪車"], ["Buriganga River", "Lalbagh Fort", "Rickshaws"],
+    [["The Daily Star", "https://www.thedailystar.net"]]),
+  W("可倫坡", "Colombo", "Asia/Colombo", [6.93, 79.86], "flat", 0.55, 18, "tower", "斯里蘭卡最大的城市，面向印度洋，傍晚人們喜歡到海邊的草坪散步。", "Sri Lanka's largest city faces the Indian Ocean, and people stroll on its seaside green at sunset.", ["加勒菲斯綠地", "蓮花塔", "錫蘭紅茶"], ["Galle Face Green", "Lotus Tower", "Ceylon tea"],
+    [["Daily Mirror", "https://www.dailymirror.lk"]]),
+  W("阿拉木圖", "Almaty", "Asia/Almaty", [43.24, 76.89], "mountains", 0.4, 18, "", "哈薩克最大的城市，坐落在天山山腳，抬頭就能看見雪山。", "Kazakhstan's largest city lies at the foot of the Tian Shan, with snowy peaks in view.", ["天山", "麥迪奧溜冰場", "蘋果"], ["Tian Shan", "Medeu ice rink", "Apples"],
+    [["The Astana Times", "https://astanatimes.com"]]),
+  W("利雅德", "Riyadh", "Asia/Riyadh", [24.71, 46.68], "flat", 0.65, 20, "", "沙烏地阿拉伯首都，沙漠高原上的現代大城，天際線以王國中心大樓聞名。", "Saudi Arabia's capital, a modern city on a desert plateau known for the Kingdom Centre.", ["王國中心", "德拉伊耶", "沙漠"], ["Kingdom Centre", "Diriyah", "Desert"],
+    [["Arab News", "https://www.arabnews.com"]]),
+  W("雅典", "Athens", "Europe/Athens", [37.98, 23.73], "hills", 0.3, 18, "", "希臘首都，也是世界最古老的城市之一，帕德嫩神廟俯瞰全城。", "Greece's capital and one of the world's oldest cities, watched over by the Parthenon.", ["衛城", "帕德嫩神廟", "普拉卡老城"], ["Acropolis", "Parthenon", "Plaka"],
+    [["Kathimerini English Edition", "https://www.ekathimerini.com"]]),
+  W("華沙", "Warsaw", "Europe/Warsaw", [52.23, 21.01], "flat", 0.6, 18, "", "波蘭首都，位於維斯瓦河畔，老城在二次大戰後依原貌重建。", "Poland's capital on the Vistula River, whose Old Town was rebuilt after the Second World War.", ["重建的老城", "維斯瓦河", "蕭邦"], ["Rebuilt Old Town", "Vistula River", "Chopin"],
+    [["Notes from Poland", "https://notesfrompoland.com"]]),
+  W("里斯本", "Lisbon", "Europe/Lisbon", [38.72, -9.14], "hills", 0.3, 18, "", "葡萄牙首都，建在太加斯河口的山丘上，黃色電車穿梭在磁磚牆之間。", "Portugal's capital, built on hills by the Tagus River, where yellow trams pass tiled walls.", ["黃色電車", "貝倫塔", "花磚"], ["Yellow trams", "Belém Tower", "Tiles"],
+    [["The Portugal News", "https://www.theportugalnews.com"]]),
+  W("約翰尼斯堡", "Johannesburg", "Africa/Johannesburg", [-26.2, 28.05], "hills", 0.65, 22, "tower", "南非最大的城市，因 1886 年發現黃金而興起，市區綠樹成蔭。", "South Africa's largest city grew after gold was found in 1886, and is full of trees.", ["黃金之城", "索維托", "藍花楹"], ["City of Gold", "Soweto", "Jacarandas"],
+    [["News24", "https://www.news24.com"]]),
+  W("阿克拉", "Accra", "Africa/Accra", [5.6, -0.19], "flat", 0.35, 18, "palms", "迦納首都，位於幾內亞灣岸邊，以熱鬧的市集和音樂聞名。", "Ghana's capital on the Gulf of Guinea, known for busy markets and music.", ["馬科拉市場", "黑星廣場", "幾內亞灣"], ["Makola Market", "Black Star Square", "Gulf of Guinea"],
+    [["Graphic Online", "https://www.graphic.com.gh"]]),
+  W("阿迪斯阿貝巴", "Addis Ababa", "Africa/Addis_Ababa", [9.03, 38.74], "mountains", 0.4, 18, "", "衣索比亞首都，海拔超過 2,300 公尺，也是非洲聯盟總部所在地。", "Ethiopia's capital sits more than 2,300 meters above the sea and hosts the African Union.", ["非洲聯盟", "高原", "咖啡"], ["African Union", "Highlands", "Coffee"],
+    [["Addis Standard", "https://addisstandard.com"]]),
+  W("達喀爾", "Dakar", "Africa/Dakar", [14.69, -17.45], "flat", 0.3, 16, "", "塞內加爾首都，位於伸入大西洋的半島上，靠近非洲大陸的最西端。", "Senegal's capital on an Atlantic peninsula, close to the westernmost point of mainland Africa.", ["大西洋", "戈雷島", "非洲復興紀念碑"], ["Atlantic Ocean", "Gorée Island", "African Renaissance Monument"],
+    [["Le Soleil", "https://lesoleil.sn"]]),
+  W("基多", "Quito", "America/Guayaquil", [-0.18, -78.47], "mountains", 0.35, 18, "", "厄瓜多首都，位於安地斯山間、鄰近赤道，保有大片殖民時期老城。", "Ecuador's capital lies high in the Andes near the equator, with a large colonial old town.", ["安地斯山", "赤道", "老城"], ["Andes", "Equator", "Old town"],
+    [["El Comercio", "https://www.elcomercio.com"]]),
+  W("巴拿馬市", "Panama City", "America/Panama", [8.98, -79.52], "flat", 0.85, 22, "", "巴拿馬首都，摩天大樓面向太平洋，運河的入口就在旁邊。", "Panama's capital, where skyscrapers face the Pacific beside the entrance to the canal.", ["巴拿馬運河", "老城區", "太平洋"], ["Panama Canal", "Casco Viejo", "Pacific Ocean"],
+    [["La Prensa", "https://www.prensa.com"]]),
+  W("蒙特維多", "Montevideo", "America/Montevideo", [-34.9, -56.16], "flat", 0.4, 18, "", "烏拉圭首都，長長的濱海步道沿著拉布拉他河口延伸。", "Uruguay's capital, with a long promenade along the Río de la Plata.", ["濱海步道", "瑪黛茶", "老城"], ["Rambla", "Mate", "Old City"],
+    [["El País Uruguay", "https://www.elpais.com.uy"]]),
+  W("蘇瓦", "Suva", "Pacific/Fiji", [-18.14, 178.44], "hills", 0.25, 14, "palms", "斐濟首都，位於維提島上的南太平洋港口，四周是翠綠的山丘。", "Fiji's capital, a South Pacific port on the island of Viti Levu, set among green hills.", ["南太平洋", "港口", "斐濟博物館"], ["South Pacific", "Harbor", "Fiji Museum"],
+    [["The Fiji Times", "https://www.fijitimes.com.fj"]])
 ];
 const US_COUNT = cities.length;
 WORLD_CITIES.forEach((w, i) => {

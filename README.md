@@ -30,7 +30,7 @@
 
 | | |
 | --- | --- |
-| 🌆 **A city** | 52 cities across the US and the world, drawn as a skyline with landmark silhouettes. The sky follows the city's real local time: dawn, day, dusk, night, with real rain, snow or fog. |
+| 🌆 **A city** | 70 cities across the US and the world, drawn as a skyline with landmark silhouettes. The sky follows the city's real local time: dawn, day, dusk, night, with real rain, snow or fog. |
 | 🌤 **Live details** | Local time, current weather, time difference, distance and flight time from where you are, and a link to local news. |
 | 💬 **A quote** | Short, practical encouragement. Save favorites, copy them, or make a share card. |
 | 🏢 **A tech company** | 51 companies from around the world, each with a short profile, a learning tip and a link to its official site. |
