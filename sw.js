@@ -1,6 +1,7 @@
 // Offline support: serve cached files, refresh them in the background.
-const CACHE = "sdb-v80";
-const FILES = ["./", "index.html", "firebase-config.js", "sync.js", "scene.js", "city3d.js", "lang-es.js", "lang-ja.js", "quiz-zh.js", "manifest.webmanifest", "icon-192.png", "icon.svg", "apple-touch-icon.png", "icon-512.png"];
+const CACHE = "sdb-v81";
+const FILES = ["./", "index.html", "firebase-config.js", "sync.js", "scene.js", "city3d.js", "lang-es.js", "lang-ja.js", "quiz.js", "quiz-zh.js", "manifest.webmanifest", "icon-192.png", "icon.svg", "apple-touch-icon.png", "icon-512.png"];
+let slowUntil = 0;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
@@ -12,10 +13,14 @@ self.addEventListener("fetch", e => {
   // pages and scripts: network first so updates show right away; cache only when offline
   const url = new URL(e.request.url);
   if (e.request.mode === "navigate" || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")) {
-    e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
+    const net = fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
-    }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html"))));
+    });
+    e.waitUntil(net.catch(() => {}));
+    // a crawling connection: after a short wait open the saved copy, the new one is still stored for next time
+    const saved = new Promise(go => setTimeout(go, Date.now() < slowUntil ? 50 : 2500)).then(() => caches.match(e.request)).then(hit => { if (!hit) return net; slowUntil = Date.now() + 15000; return hit; });
+    e.respondWith(Promise.race([net, saved]).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html"))));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => {
