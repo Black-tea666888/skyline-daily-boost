@@ -877,7 +877,7 @@
   .steps { margin-top: 14px; } .steps ol, .panel .steps ol { list-style: none; margin: 0; padding: 0 0 0 18px; display: block; border-left: 2px solid var(--a2); }
   .steps li, .panel .steps li, .panel .exrev .steps li { display: block; margin: 0; padding: 7px 0; background: none; border-radius: 0; font-size: 1.02rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
   .steps li:last-child { font-weight: 600; } .steps li.new { animation: rise .4s cubic-bezier(.2, .9, .3, 1) both; }
-  .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } #qGroups { margin-top: 10px; } #qGroups .fold:first-child > summary { border-top: 0; } #qGroups summary .qn { margin-left: auto; font-size: .82rem; font-weight: 500; color: var(--muted); } .qpick .qacts { gap: 7px; margin: 0 0 14px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { visibility: hidden; } .qpick .aclink { display: block; margin: 8px auto 0; }
+  .qpick .chip { min-height: 38px; padding: 7px 14px; } .qpick .qtext { margin: 16px 0 0; } #qGroups { margin-top: 10px; } #qGroups .fold:first-child > summary { border-top: 0; } #qGroups summary .qn { margin-left: auto; font-size: .82rem; font-weight: 500; color: var(--muted); } .qpick .qacts { gap: 7px; margin: 0 0 14px; } .qpick .btn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; width: 100%; margin-top: 24px; } .qpick .btn:disabled { position: static; opacity: .5; box-shadow: none; filter: saturate(.4); cursor: default; } .qpick .aclink { display: block; margin: 8px auto 0; }
   .qsubs { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sGrid { grid-template-columns: minmax(0, 1fr); } #sGrid .srow { min-width: 0; } #sGrid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
   #langSel { margin: 0; } .now span { display: inline-block; white-space: pre; } .now span:not(:empty) + span:not(:empty)::before { content: none; } .now span:not(:empty):has(+ span:not(:empty))::after { content: " · "; } :lang(ja) { word-break: auto-phrase; }
@@ -930,11 +930,26 @@
   body.peek[data-page="today"] .wrap { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); touch-action: pinch-zoom; cursor: grab; -webkit-user-select: none; user-select: none; } body.peek[data-page="today"] .wrap.grab { cursor: grabbing; }
   body.peek .todaycard { margin-top: auto; padding: 16px 20px; cursor: auto; } body.peek .todaycard :is(.quote, .hub, .fold, .backrow) { display: none; } body.peek .todaycard .city { margin-top: 4px; } body.peek .todaycard .nav { margin-top: 14px; } body.peek .peekhint { display: block; } body.peek[data-page="today"] #hint { display: none; }
   .nav .round { transition: opacity .2s ease, visibility .2s; } .nav .round:disabled { opacity: 0; visibility: hidden; } .nav:not(:has(.round:enabled)) .round { display: none; }
+  /* nothing may stick out of its card */
+  .tsound, .goals, .musplayer { grid-template-columns: minmax(0, 1fr); } .musgrid, .musmoods { grid-template-columns: repeat(2, minmax(0, 1fr)); } .musmoods { grid-template-columns: repeat(3, minmax(0, 1fr)); } .musmoods button, .musgrid a { min-width: 0; overflow-wrap: anywhere; } .musform { margin-top: 10px; } .musform .chip { flex: none; }
+  .goal input[type=text], .addrow input { min-width: 0; } .addrow .btn { flex: none; width: auto; white-space: nowrap; } .panel .segtabs .chip { padding-inline: 4px; } .ehead .chip { flex: none; } @media (max-width: 340px) { .panel .segtabs .chip { font-size: .8rem; } }
   body .wrap { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
   .bnav { transition: translate .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility .32s; } .navmin .bnav { translate: 0 120%; opacity: 0; visibility: hidden; }
   .navpill { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; transform: translateX(-50%); display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px 0 15px; border: 0; border-radius: 99px; font: inherit; font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); background: rgba(11,15,34,.9); box-shadow: inset 0 0 0 1px var(--hair), 0 10px 28px rgba(0,0,0,.4); cursor: pointer; opacity: 0; visibility: hidden; translate: 0 120%; transition: translate .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility .32s; }
   body.light .navpill { background: rgba(248,250,255,.94); } .navmin .navpill { opacity: 1; visibility: visible; translate: 0 0; } body.zen .navpill { display: none; }
   @media (prefers-reduced-motion: reduce) { .bnav, .navpill { transition: none; } }
+  /* a phone on its side: the menu stands at the left edge, so nothing lies over the page */
+  @media (orientation: landscape) and (max-height: 520px) and (min-width: 540px) {
+    .bnav { left: calc(12px + env(safe-area-inset-left)); right: auto; top: 50%; bottom: auto; width: 78px; max-width: none; flex-direction: column; gap: 2px; padding: 6px; border-radius: 28px; transform: translateY(-50%); }
+    .bnav button { flex: none; width: 100%; min-height: 62px; justify-content: center; border-radius: 22px; } .lens { left: 0; top: 0; bottom: auto; height: 62px; border-radius: 22px; transform: translate(var(--x), var(--y)); }
+    .navmin .bnav { translate: none; opacity: 1; visibility: visible; } .navpill { display: none; }
+    body .wrap, body.peek[data-page="today"] .wrap { padding: 16px calc(16px + env(safe-area-inset-right)) 20px calc(106px + env(safe-area-inset-left)); } .qpick .btn { bottom: 14px; }
+    .timer { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 28px; align-items: start; justify-items: center; max-width: none; } .tctl { width: 100%; }
+    body.peek .todaycard { width: 290px; align-self: flex-start; padding: 12px 16px; } body.peek .todaycard .brand { display: none; } body.peek .todaycard .top { position: absolute; top: 12px; right: 12px; margin: 0; } body.peek .todaycard .city { font-size: 1.5rem; margin: 6px 96px 0 0; } body.peek .todaycard .nav { margin-top: 8px; } body.peek .todaycard .nav .btn { min-height: 44px; padding-block: 8px; } body.peek .peekhint { margin-top: 10px; font-size: .78rem; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) and (min-width: 540px) and (max-width: 720px) {
+    .timer { grid-template-columns: 150px minmax(0, 1fr); gap: 18px; } .ring, .ring svg { width: 150px; height: 150px; } .ring .num { font-size: 2.1rem; } .minrow .chip { padding-inline: 7px; font-size: .78rem; } .tctl { min-width: 0; } .sndpick .chip, .sndpick button { min-width: 0; padding-inline: 3px; font-size: .74rem; }
+  }
   #favBtn[aria-pressed="true"] { color: var(--accent); }
   .melist .chip[data-ic] { justify-content: flex-start; } .melist .chip[data-ic]::after { margin-left: auto; } .melist .chip[data-ic]::before, #notifyLbl::before { margin-right: 14px; opacity: .85 !important; }
   .bnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; font-size: .74rem; line-height: 1.2; font-variant-numeric: tabular-nums; } .bnav button::before { width: 23px; height: 23px; margin: 0; }
@@ -2612,9 +2627,10 @@ $("peekBtn").onclick = () => {
 };
 /* the menu steps aside while scrolling down; a labelled button stays. Scrolling up or tapping it brings the menu back */
 let navY = 0;
+const sideways = matchMedia("(orientation: landscape) and (max-height: 520px) and (min-width: 540px)"); // the menu is at the side then
 const navIsMin = () => document.body.classList.contains("navmin");
 function drawPill() { const t = UI[lang].hub.menu + (timer.running ? " · " + fmtTime(timer.left) : ""); if ($("navPill").textContent !== t) $("navPill").textContent = t; }
-function navMin(on) { navY = window.scrollY; if (on !== navIsMin()) { document.body.classList.toggle("navmin", on); drawPill(); } }
+function navMin(on) { navY = window.scrollY; on = on && !sideways.matches; if (on !== navIsMin()) { document.body.classList.toggle("navmin", on); drawPill(); } }
 window.addEventListener("scroll", () => {
   const end = document.documentElement.scrollHeight - innerHeight, y = Math.max(0, Math.min(window.scrollY, end)), min = navIsMin();
   if (y < 40 || end - y < 40) { /* at the top and at the very end there is room for it */ if (min) navMin(false); navY = y; }
@@ -2624,7 +2640,7 @@ window.addEventListener("scroll", () => {
 $("navPill").onclick = () => { navMin(false); document.querySelector("#bnav [aria-current]").focus({ preventScroll: true }); };
 /* bring a button that is under the menu, or below the screen, into view without losing what is above it */
 function reveal(el, keep) {
-  requestAnimationFrame(() => { if (!el.offsetWidth) return; const over = el.getBoundingClientRect().bottom + 16 - $("bnav").offsetTop, room = keep.getBoundingClientRect().top - 16; if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: reduceMotion ? "auto" : "smooth" }); });
+  requestAnimationFrame(() => { if (!el.offsetWidth) return; const over = el.getBoundingClientRect().bottom + 16 - (sideways.matches ? innerHeight : $("bnav").offsetTop), room = keep.getBoundingClientRect().top - 16; if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: reduceMotion ? "auto" : "smooth" }); });
 }
 function navText(b) { const p = b.dataset.page, t = p === "focus" && page !== "focus" && timer.running ? fmtTime(timer.left) : UI[lang].pages[p]; if (b.textContent !== t) b.textContent = t; }
 /* the four big buttons on the first page: what you can do, and how it is going today */
@@ -2832,7 +2848,7 @@ $("musForm").onsubmit = e => {
   if (!parseMusic(v)) { toast(UI[lang].musBad, "error"); return; }
   store.set("sdb.music", v.trim()); $("musUrl").value = ""; drawMusic();
 };
-const APP_VERSION = "81";
+const APP_VERSION = "82";
 $("toolsPanel").after($("appVer"));
 // page views: counted once per app open on this device
 let views = 0;
@@ -2891,7 +2907,7 @@ function lensTo(p, animate = true) {
   const lens = $("lens");
   if (!animate) lens.style.transition = "none";
   lens.style.width = b.offsetWidth + "px";
-  lens.style.setProperty("--x", b.offsetLeft + "px");
+  lens.style.setProperty("--x", b.offsetLeft + "px"); lens.style.setProperty("--y", b.offsetTop + "px");
   if (!animate) { lens.offsetWidth; lens.style.transition = ""; }
 }
 $("bnav").onclick = e => { const b = e.target.closest("[data-page]"); if (b) showPage(b.dataset.page); };

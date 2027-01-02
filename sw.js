@@ -1,5 +1,5 @@
 // Offline support: serve cached files, refresh them in the background.
-const CACHE = "sdb-v81";
+const CACHE = "sdb-v82";
 const FILES = ["./", "index.html", "firebase-config.js", "sync.js", "scene.js", "city3d.js", "lang-es.js", "lang-ja.js", "quiz.js", "quiz-zh.js", "manifest.webmanifest", "icon-192.png", "icon.svg", "apple-touch-icon.png", "icon-512.png"];
 let slowUntil = 0;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
